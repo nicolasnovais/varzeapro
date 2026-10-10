@@ -30,3 +30,25 @@ test('fallback genérico', () => {
   assert.equal(translateError(null), MESSAGES.GENERIC);
   assert.equal(translateError({ message: 'qualquer coisa' }), MESSAGES.GENERIC);
 });
+
+test('erros de time da Fase 2', () => {
+  assert.equal(translateError({ message: 'VP_TEAM_FULL' }), MESSAGES.VP_TEAM_FULL);
+  assert.equal(translateError({ code: 'P0001', message: 'VP_NOT_TEAM_STAFF' }), 'Só o capitão ou um vice pode fazer isso.');
+  assert.equal(translateError({ message: 'VP_INVITE_EXPIRED' }), 'Este convite expirou.');
+  for (const key of [
+    'VP_INVALID_TEAM', 'VP_TEAM_NAME_TAKEN', 'VP_ALREADY_CAPTAIN', 'VP_TARGET_IS_CAPTAIN', 'VP_ALREADY_MEMBER',
+    'VP_INCLUSION_PENDING', 'VP_PLAYER_NOT_FOUND', 'VP_NOT_CAPTAIN', 'VP_NOT_MEMBER', 'VP_CAPTAIN_CANNOT_LEAVE',
+    'VP_VICE_LIMIT', 'VP_REQUEST_PENDING', 'VP_REQUEST_CLOSED', 'VP_REFUSE_WINDOW_CLOSED', 'VP_INVITE_REVOKED',
+    'VP_INVITE_NOT_FOUND', 'VP_TEAM_DISSOLVED',
+  ]) {
+    assert.ok(MESSAGES[key], `falta mensagem para ${key}`);
+    assert.equal(translateError({ message: key }), MESSAGES[key]);
+  }
+});
+
+test('índices únicos de times viram mensagens claras', () => {
+  const dup = (index) => ({ code: '23505', message: `duplicate key value violates unique constraint "${index}"` });
+  assert.equal(translateError(dup('teams_name_active')), MESSAGES.VP_TEAM_NAME_TAKEN);
+  assert.equal(translateError(dup('requests_one_pending')), MESSAGES.VP_REQUEST_PENDING);
+  assert.equal(translateError(dup('team_members_one_active')), MESSAGES.CONFLICT);
+});

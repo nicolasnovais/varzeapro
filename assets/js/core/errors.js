@@ -16,6 +16,27 @@ export const MESSAGES = {
   VP_IMAGE_UNREADABLE: 'Não foi possível ler essa imagem. Tente uma foto JPG ou PNG.',
   VP_IMAGE_TOO_BIG: 'A foto ficou grande demais mesmo após reduzir. Tente outra imagem.',
   VP_NOT_CONFIGURED: 'O app ainda não foi configurado. Avise o administrador.',
+  CONFLICT: 'Alguém mexeu nesse elenco ao mesmo tempo. Atualize a página e tente de novo.',
+  VP_INVALID_TEAM: 'Confira os dados do time.',
+  VP_TEAM_NAME_TAKEN: 'Já existe um time com esse nome.',
+  VP_TEAM_FULL: 'O elenco está cheio (máximo de 30 no campo, 20 no society e 15 no futsal).',
+  VP_ALREADY_CAPTAIN: 'Você é capitão de outro time. Transfira a capitania ou dissolva o time antes.',
+  VP_TARGET_IS_CAPTAIN: 'Esse jogador é capitão de outro time e não pode ser incluído.',
+  VP_ALREADY_MEMBER: 'Esse jogador já está no time.',
+  VP_INCLUSION_PENDING: 'Esse jogador tem uma inclusão em outro time ainda em aberto. Tente depois do prazo.',
+  VP_PLAYER_NOT_FOUND: 'Nenhum jogador com esse @username.',
+  VP_NOT_TEAM_STAFF: 'Só o capitão ou um vice pode fazer isso.',
+  VP_NOT_CAPTAIN: 'Só o capitão pode fazer isso.',
+  VP_NOT_MEMBER: 'Esse jogador não está no time.',
+  VP_CAPTAIN_CANNOT_LEAVE: 'Transfira a capitania ou dissolva o time antes de sair.',
+  VP_VICE_LIMIT: 'O time já tem 2 vices.',
+  VP_REQUEST_PENDING: 'Você já tem um pedido pendente para esse time.',
+  VP_REQUEST_CLOSED: 'Esse pedido já foi respondido ou cancelado.',
+  VP_REFUSE_WINDOW_CLOSED: 'O prazo para recusar já passou.',
+  VP_INVITE_EXPIRED: 'Este convite expirou.',
+  VP_INVITE_REVOKED: 'Este convite foi cancelado pelo time.',
+  VP_INVITE_NOT_FOUND: 'Convite não encontrado.',
+  VP_TEAM_DISSOLVED: 'Este time não existe mais.',
 };
 
 const AUTH_PATTERNS = [
@@ -35,7 +56,13 @@ export function translateError(err) {
   const vp = message.match(/VP_[A-Z_]+/);
   if (vp && MESSAGES[vp[0]]) return MESSAGES[vp[0]];
 
-  if (err.code === '23505') return message.includes('username') ? MESSAGES.USERNAME_TAKEN : MESSAGES.DUPLICATE;
+  if (err.code === '23505') {
+    if (message.includes('username')) return MESSAGES.USERNAME_TAKEN;
+    if (message.includes('teams_name_active')) return MESSAGES.VP_TEAM_NAME_TAKEN;
+    if (message.includes('requests_one_pending')) return MESSAGES.VP_REQUEST_PENDING;
+    if (message.includes('team_members_')) return MESSAGES.CONFLICT;
+    return MESSAGES.DUPLICATE;
+  }
   if (err.code === '42501' || /row-level security|permission denied/i.test(message)) return MESSAGES.VP_FORBIDDEN;
   if (err.status === 429 || /rate limit/i.test(message)) return MESSAGES.RATE_LIMIT;
 
