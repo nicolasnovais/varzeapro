@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   normalizeUsername, validateUsername, validatePassword, validateEmail,
-  validateBasics, validatePositionFoot, validateAttributes, isEmpty,
+  validateBasics, validatePositionFoot, validateAttributes, validateTeam, isEmpty,
 } from '../assets/js/lib/validate.js';
 
 const TODAY = new Date(2026, 9, 10); // 10/10/2026
@@ -74,4 +74,27 @@ test('validateAttributes respeita faixa, soma e overall', () => {
   assert.match(validateAttributes('MEI', { ...ok, pac: 0 }), /entre 1 e 99/);
   assert.match(validateAttributes('MEI', { ...ok, pac: 61 }), /soma/i);
   assert.match(validateAttributes('ATA', { pac: 70, sho: 80, pas: 50, dri: 65, def: 30, phy: 60 }), /overall/i);
+});
+
+const validTeam = {
+  name: 'Unidos da Vila', tag: 'UNV', modality: 'society', region_id: 1, neighborhood: 'Vila Galvão',
+  founded_year: 1998, color_primary: '#00FF87', color_secondary: '#0B0F1A',
+};
+
+test('validateTeam aceita time válido e opcionais vazios', () => {
+  assert.deepEqual(validateTeam(validTeam, TODAY), {});
+  assert.deepEqual(validateTeam({ ...validTeam, neighborhood: '', founded_year: null }, TODAY), {});
+});
+
+test('validateTeam aponta cada campo inválido', () => {
+  const errors = validateTeam({
+    name: 'AB', tag: 'Co1', modality: 'toString', region_id: null, neighborhood: 'x'.repeat(61),
+    founded_year: 2027, color_primary: '#00ff8', color_secondary: 'preto',
+  }, TODAY);
+  assert.deepEqual(Object.keys(errors).sort(), [
+    'color_primary', 'color_secondary', 'founded_year', 'modality', 'name', 'neighborhood', 'region_id', 'tag',
+  ]);
+  assert.match(errors.founded_year, /1900 e 2026/);
+  assert.equal(validateTeam({ ...validTeam, founded_year: 1899 }, TODAY).founded_year !== undefined, true);
+  assert.equal(validateTeam({ ...validTeam, name: 'x'.repeat(41) }, TODAY).name !== undefined, true);
 });

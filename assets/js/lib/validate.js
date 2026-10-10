@@ -3,6 +3,7 @@
 import {
   ATTR_KEYS, ATTR_MIN, ATTR_MAX, CAP, POSITIONS, FOOT_LABELS, attrSum, computeOverall,
 } from './overall.js';
+import { MODALITIES } from './team.js';
 
 export const RESERVED_USERNAMES = ['admin', 'master', 'varzeapro', 'suporte', 'moderador', 'root'];
 const USERNAME_RE = /^[a-z0-9_]{3,20}$/;
@@ -94,4 +95,24 @@ export function validateAttributes(position, attrs) {
 
 export function isEmpty(errors) {
   return Object.keys(errors).length === 0;
+}
+
+const TAG_RE = /^[A-Z]{3}$/;
+const COLOR_RE = /^#[0-9A-F]{6}$/;
+
+export function validateTeam(values, today = new Date()) {
+  const errors = {};
+  const year = today.getFullYear();
+  if (!lengthBetween(values.name, 3, 40)) errors.name = 'O nome do time precisa ter de 3 a 40 caracteres.';
+  if (!TAG_RE.test(String(values.tag ?? ''))) errors.tag = 'A sigla tem 3 letras sem acento (ex.: COR).';
+  if (!Object.hasOwn(MODALITIES, values.modality ?? '')) errors.modality = 'Escolha a modalidade.';
+  if (!values.region_id) errors.region_id = 'Escolha a cidade.';
+  if (values.neighborhood && String(values.neighborhood).trim().length > 60) errors.neighborhood = 'Use até 60 caracteres.';
+  if (values.founded_year != null
+      && !(Number.isInteger(values.founded_year) && values.founded_year >= 1900 && values.founded_year <= year)) {
+    errors.founded_year = `Informe um ano entre 1900 e ${year}.`;
+  }
+  if (!COLOR_RE.test(String(values.color_primary ?? ''))) errors.color_primary = 'Escolha uma cor válida.';
+  if (!COLOR_RE.test(String(values.color_secondary ?? ''))) errors.color_secondary = 'Escolha uma cor válida.';
+  return errors;
 }
