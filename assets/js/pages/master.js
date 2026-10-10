@@ -1,0 +1,123 @@
+import { boot } from '../components/boot.js';
+import { h } from '../components/dom.js';
+import { requireAuth, requireRole } from '../core/guard.js';
+import {
+  getRegions, adminListUsers, adminGrantRole, adminRevokeRole, adminSetBanned, getAuditLog,
+} from '../core/api.js';
+import { renderNavbar } from '../components/navbar.js';
+import { confirmDialog } from '../components/modal.js';
+import { showToast, notifyError } from '../components/toast.js';
+
+boot();
+
+const { profile } = await requireAuth();
+const roles = await requireRole('master');
+renderNavbar({ profile, roles });
+
+const PAGE_SIZE = 50;
+const ROLE_LABELS = { master: 'Master', moderator: 'Moderador', partner: 'Parceiro' };
+const ACTION_LABELS = {
+  grant_role: 'concedeu papel', revoke_role: 'removeu papel', ban: 'baniu', unban: 'reativou',
+};
+
+const regions = await getRegions();
+const searchForm = document.querySelector('#search-form');
+const regionSelect = document.querySelector('#f-region');
+const list = document.querySelector('#user-list');
+const moreButton = document.querySelector('#more-btn');
+const auditList = document.querySelector('#audit-list');
+
+regionSelect.append(
+  ...regions.map((r) => h('option', { value: r.id }, `${r.name}/${r.state}`)),
+  h('option', { value: '' }, 'Global (todas as regiões)'));
+
+const knownUsers = new Map();
+let offset = 0;
+
+function selectedRegion() {
+  return regionSelect.value ? Number(regionSelect.value) : null;
+}
+
+async function runAction({ title, message, danger = false, action, success }) {
+  if (!(await confirmDialog({ title, message, confirmLabel: 'Confirmar', danger }))) return;
+  try {
+    await action();
+    showToast(success, 'success');
+    await Promise.all([loadUsers({ reset: true }), loadAudit()]);
+  } catch (err) {
+    notifyError(err, 'master-action');
+  }
+}
+
+function userRow(user) {
+  const isMasterUser = user.roles.includes('master');
+  const isModerator = user.roles.includes('moderator');
+  const isPartner = user.roles.includes('partner');
+  const name = user.username ? `@${user.username}` : '(sem username)';
+
+  const actions = isMasterUser ? [] : [
+    h('button', {
+      class: 'btn btn--secondary btn--sm', type: 'button',
+      onclick: () => runAction(isModerator
+        ? { title: 'Remover moderador', message: `Remover ${name} da moderação?`, action: () => adminRevokeRole(user.id, 'moderator'), success: 'Moderador removido.' }
+        : { title: 'Nomear moderador', message: `Nomear ${name} moderador?`, action: () => adminGrantRole(user.id, 'moderator', selectedRegion()), success: 'Moderador nomeado.' }),
+    }, isModerator ? 'Remover moderador' : 'Tornar moderador'),
+    h('button', {
+      class: 'btn btn--secondary btn--sm', type: 'button',
+      onclick: () => runAction(isPartner
+        ? { title: 'Remover parceiro', message: `Remover ${name} dos parceiros?`, action: () => adminRevokeRole(user.id, 'partner'), success: 'Parceiro removido.' }
+        : { title: 'Aprovar parceiro', message: `Aprovar ${name} como parceiro?`, action: () => adminGrantRole(user.id, 'partner'), success: 'Parceiro aprovado.' }),
+    }, isPartner ? 'Remover parceiro' : 'Tornar parceiro'),
+    h('button', {
+      class: `btn btn--sm ${user.banned ? 'btn--secondary' : 'btn--danger'}`, type: 'button',
+      onclick: () => runAction(user.banned
+        ? { title: 'Reativar conta', message: `Reativar a conta de ${name}?`, action: () => adminSetBanned(user.id, false), success: 'Conta reativada.' }
+        : { title: 'Banir conta', message: `Banir ${name}? A pessoa perde o acesso ao app.`, danger: true, action: () => adminSetBanned(user.id, true), success: 'Conta banida.' }),
+    }, user.banned ? 'Reativar' : 'Banir'),
+  ];
+
+  return h('li', { class: 'user-row' },
+    h('div', {},
+      h('strong', {}, user.full_name || '(sem nome)'), ' ',
+      h('span', { class: 'muted' }, name)),
+    user.email ? h('small', { class: 'muted' }, user.email) : null,
+    h('div', { class: 'user-row__actions' },
+      user.roles.map((role) => h('span', { class: `badge ${role === 'master' ? 'badge--gold' : 'badge--neon'}` }, ROLE_LABELS[role] ?? role)),
+      user.banned ? h('span', { class: 'badge badge--danger' }, 'Banido') : null,
+      user.onboarding_done ? null : h('span', { class: 'badge' }, 'Perfil incompleto')),
+    actions.length ? h('div', { class: 'user-row__actions' }, actions) : null);
+}
+
+async function loadUsers({ reset = false } = {}) {
+  if (reset) {
+    offset = 0;
+    list.replaceChildren();
+  }
+  const users = await adminListUsers({ search: searchForm.search.value.trim(), limit: PAGE_SIZE, offset });
+  users.forEach((user) => knownUsers.set(user.id, user));
+  list.append(...users.map(userRow));
+  if (reset && users.length === 0) list.append(h('li', { class: 'muted' }, 'Nenhum usuário encontrado.'));
+  offset += users.length;
+  moreButton.hidden = users.length < PAGE_SIZE;
+}
+
+async function loadAudit() {
+  const entries = await getAuditLog(20);
+  auditList.replaceChildren(...(entries.length ? entries.map((entry) => {
+    const target = knownUsers.get(entry.target_id);
+    const targetName = target?.username ? `@${target.username}` : entry.target_id?.slice(0, 8);
+    const role = entry.payload?.role ? ` (${ROLE_LABELS[entry.payload.role] ?? entry.payload.role})` : '';
+    return h('li', {},
+      h('time', { datetime: entry.created_at }, new Date(entry.created_at).toLocaleString('pt-BR')),
+      `@${entry.actor?.username ?? 'sistema'} ${ACTION_LABELS[entry.action] ?? entry.action} ${targetName}${role}`);
+  }) : [h('li', {}, 'Nenhuma ação registrada ainda.')]));
+}
+
+searchForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  loadUsers({ reset: true }).catch((err) => notifyError(err, 'master-search'));
+});
+moreButton.addEventListener('click', () => loadUsers().catch((err) => notifyError(err, 'master-more')));
+
+await loadUsers({ reset: true });
+await loadAudit();
