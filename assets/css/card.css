@@ -1,0 +1,92 @@
+/* Carta do jogador estilo FC. Frente com overall e atributos, verso com detalhes. */
+.pcard {
+  --card-w: 260px;
+  --card-bg: var(--div-bronze);
+  --card-ink: var(--div-bronze-ink);
+  width: var(--card-w);
+  aspect-ratio: 5 / 7;
+  perspective: 1200px;
+  filter: drop-shadow(var(--shadow-card));
+}
+.pcard--sm { --card-w: 180px; }
+.pcard--lg { --card-w: 300px; }
+.pcard--prata { --card-bg: var(--div-prata); --card-ink: var(--div-prata-ink); }
+.pcard--ouro { --card-bg: var(--div-ouro); --card-ink: var(--div-ouro-ink); }
+.pcard--elite { --card-bg: var(--div-elite); --card-ink: var(--div-elite-ink); }
+.pcard--lenda { --card-bg: var(--div-lenda); --card-ink: var(--div-lenda-ink); }
+.pcard--icone { --card-bg: var(--div-icone); --card-ink: var(--div-icone-ink); }
+
+.pcard__inner {
+  position: relative;
+  width: 100%; height: 100%;
+  transform-style: preserve-3d;
+  transition: transform .6s cubic-bezier(.2, .8, .2, 1);
+}
+.pcard--flippable { cursor: pointer; }
+.pcard.is-flipped .pcard__inner { transform: rotateY(180deg); }
+@media (hover: hover) {
+  .pcard--flippable:hover .pcard__inner { transform: rotateY(180deg); }
+}
+
+.pcard__face {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  padding: calc(var(--card-w) * .08) calc(var(--card-w) * .09) calc(var(--card-w) * .12);
+  background: var(--card-bg);
+  color: var(--card-ink);
+  clip-path: polygon(50% 0, 100% 5%, 100% 86%, 50% 100%, 0 86%, 0 5%);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+}
+/* Brilho que passa pela carta */
+.pcard__face::after {
+  content: '';
+  position: absolute; inset: -50%;
+  background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, .35) 50%, transparent 60%);
+  transform: translateX(-60%);
+  animation: pcard-shine 4s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes pcard-shine { 0%, 60% { transform: translateX(-60%); } 100% { transform: translateX(60%); } }
+.pcard__back { transform: rotateY(180deg); justify-content: center; gap: calc(var(--card-w) * .03); }
+
+.pcard__top { display: flex; align-items: flex-start; gap: calc(var(--card-w) * .03); }
+.pcard__rating { display: grid; justify-items: center; line-height: 1; padding-top: calc(var(--card-w) * .04); }
+.pcard__overall { font: 700 calc(var(--card-w) * .2) var(--font-display); }
+.pcard__pos { font: 600 calc(var(--card-w) * .07) var(--font-display); letter-spacing: .05em; }
+.pcard__photo {
+  flex: 1;
+  aspect-ratio: 1;
+  min-width: 0;
+  object-fit: cover;
+  border-radius: 50% 50% 12% 12%;
+  background: rgba(0, 0, 0, .15);
+}
+.pcard__name {
+  margin-top: calc(var(--card-w) * .03);
+  padding-bottom: calc(var(--card-w) * .02);
+  border-bottom: 1px solid currentColor;
+  text-align: center;
+  font: 700 calc(var(--card-w) * .095) var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.pcard__attrs {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: calc(var(--card-w) * .01) calc(var(--card-w) * .06);
+  margin: calc(var(--card-w) * .03) 0 0; padding: 0;
+  list-style: none;
+  font: 500 calc(var(--card-w) * .065) var(--font-display);
+}
+.pcard__attrs b { font-weight: 700; }
+.pcard__foot {
+  margin-top: auto;
+  text-align: center;
+  font: 600 calc(var(--card-w) * .05) var(--font-display);
+  text-transform: uppercase; letter-spacing: .08em;
+}
+.pcard__back-title { font: 700 calc(var(--card-w) * .08) var(--font-display); text-transform: uppercase; text-align: center; margin: 0; }
+.pcard__back-list { margin: 0; padding: 0; list-style: none; font-size: calc(var(--card-w) * .05); display: grid; gap: calc(var(--card-w) * .015); }
+.pcard__back-list b { font-family: var(--font-display); text-transform: uppercase; }

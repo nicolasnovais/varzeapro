@@ -1,0 +1,51 @@
+/* VarzeaPro: tokens de design. Tema escuro único, estilo FC. */
+:root {
+  color-scheme: dark;
+
+  --bg: #0B0F1A;
+  --bg-2: #111727;
+  --surface: #161E33;
+  --surface-2: #1E2843;
+  --border: #2A3553;
+  --text: #E8ECF5;
+  --text-2: #9AA4BF;
+  --neon: #00FF87;
+  --neon-dim: #00C46A;
+  --gold: #F5C542;
+  --danger: #FF4D6D;
+  --info: #4DA3FF;
+  --on-neon: #04110A;
+
+  --font-display: 'Oswald', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 72px;
+
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 20px;
+
+  --shadow-card: 0 12px 32px rgba(0, 0, 0, .45);
+  --shadow-glow: 0 0 24px rgba(0, 255, 135, .35);
+
+  /* Divisões da carta: gradiente e cor do texto. */
+  --div-bronze: linear-gradient(160deg, #6E4520 0%, #C98B4F 45%, #8C5A2B 100%);
+  --div-bronze-ink: #FFF3E6;
+  --div-prata: linear-gradient(160deg, #8E9AAF 0%, #E9EEF5 45%, #A7B1C2 100%);
+  --div-prata-ink: #1B2233;
+  --div-ouro: linear-gradient(160deg, #A87B05 0%, #F5C542 45%, #C9971B 100%);
+  --div-ouro-ink: #2B1F00;
+  --div-elite: linear-gradient(160deg, #2E0F63 0%, #9B5DE5 50%, #4B1D8F 100%);
+  --div-elite-ink: #F5ECFF;
+  --div-lenda: linear-gradient(160deg, #1D4ED8 0%, #BDE0FE 50%, #3A86FF 100%);
+  --div-lenda-ink: #071A3A;
+  --div-icone: linear-gradient(160deg, #F5F5F5 0%, #F5C542 50%, #FFFFFF 100%);
+  --div-icone-ink: #2B1F00;
+}
