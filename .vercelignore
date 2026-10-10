@@ -1,0 +1,7 @@
+docs/
+supabase/
+tests/
+apps-script/
+dev/
+package.json
+README.md

@@ -1,0 +1,9 @@
+{
+  "name": "varzeapro",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "dev": "npx --yes http-server@14.1.1 . -p 3000 -c-1"
+  }
+}
