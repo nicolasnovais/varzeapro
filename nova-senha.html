@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nova senha · VarzeaPro</title>
+  <meta name="description" content="VarzeaPro: sua carta de jogador, seu time e a várzea de Guarulhos num só lugar.">
+  <meta name="theme-color" content="#0B0F1A">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="/assets/css/tokens.css">
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/components.css">
+  <link rel="stylesheet" href="/assets/css/card.css">
+  <script type="module" src="/assets/js/pages/nova-senha.js"></script>
+</head>
+<body>
+  <main class="container container--narrow page">
+    <div id="new-password-panel" class="panel stack auth-card">
+      <h1>Nova senha</h1>
+      <p id="status" class="muted">Validando o link...</p>
+      <form id="new-password-form" class="stack" novalidate hidden>
+        <div class="field">
+          <label for="f-password">Nova senha</label>
+          <input id="f-password" name="password" type="password" autocomplete="new-password" minlength="8" required>
+          <small class="field-hint">Pelo menos 8 caracteres, com letra e número.</small>
+          <small class="field-error" data-error-for="password"></small>
+        </div>
+        <div class="field">
+          <label for="f-password2">Repita a nova senha</label>
+          <input id="f-password2" name="password2" type="password" autocomplete="new-password" required>
+          <small class="field-error" data-error-for="password2"></small>
+        </div>
+        <button class="btn btn--primary btn--block" type="submit">Salvar nova senha</button>
+      </form>
+    </div>
+  </main>
+</body>
+</html>

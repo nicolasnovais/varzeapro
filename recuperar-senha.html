@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Recuperar senha · VarzeaPro</title>
+  <meta name="description" content="VarzeaPro: sua carta de jogador, seu time e a várzea de Guarulhos num só lugar.">
+  <meta name="theme-color" content="#0B0F1A">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="/assets/css/tokens.css">
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/components.css">
+  <link rel="stylesheet" href="/assets/css/card.css">
+  <script type="module" src="/assets/js/pages/recuperar-senha.js"></script>
+</head>
+<body>
+  <main class="container container--narrow page">
+    <p><a href="/login.html">← Voltar ao login</a></p>
+    <div id="reset-panel" class="panel stack auth-card">
+      <h1>Recuperar senha</h1>
+      <p class="muted">Informe o e-mail da sua conta. Enviaremos um link para criar uma senha nova.</p>
+      <form id="reset-form" class="stack" novalidate>
+        <div class="field">
+          <label for="f-email">E-mail</label>
+          <input id="f-email" name="email" type="email" autocomplete="email" required>
+          <small class="field-error" data-error-for="email"></small>
+        </div>
+        <button class="btn btn--primary btn--block" type="submit">Enviar link</button>
+      </form>
+    </div>
+  </main>
+</body>
+</html>

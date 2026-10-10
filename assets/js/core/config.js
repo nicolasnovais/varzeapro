@@ -1,2 +1,2 @@
-export const SUPABASE_URL = 'https://SEU-PROJETO.supabase.co';
-export const SUPABASE_ANON_KEY = 'COLE-AQUI-A-ANON-KEY';
+export const SUPABASE_URL = 'https://aizyaoygqafvdyzdmobo.supabase.co';
+export const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFpenlhb3lncWFmdmR5emRtb2JvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE2NDYzNzgsImV4cCI6MjEwNzIyMjM3OH0.xH6_ZfI5G54yxUsTQryhwUcH_V-sEtogJ4tDdChynfg';

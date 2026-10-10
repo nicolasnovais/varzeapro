@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entrar · VarzeaPro</title>
+  <meta name="description" content="VarzeaPro: sua carta de jogador, seu time e a várzea de Guarulhos num só lugar.">
+  <meta name="theme-color" content="#0B0F1A">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="/assets/css/tokens.css">
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/components.css">
+  <link rel="stylesheet" href="/assets/css/card.css">
+  <script type="module" src="/assets/js/pages/login.js"></script>
+</head>
+<body>
+  <main class="container container--narrow page">
+    <p><a href="/">← VarzeaPro</a></p>
+    <div class="panel stack auth-card">
+      <h1>Entrar</h1>
+      <button id="google-btn" class="btn btn--google btn--block" type="button">Entrar com Google</button>
+      <p class="divider">ou</p>
+      <form id="login-form" class="stack" novalidate>
+        <div class="field">
+          <label for="f-email">E-mail</label>
+          <input id="f-email" name="email" type="email" autocomplete="email" required>
+          <small class="field-error" data-error-for="email"></small>
+        </div>
+        <div class="field">
+          <label for="f-password">Senha</label>
+          <input id="f-password" name="password" type="password" autocomplete="current-password" required>
+          <small class="field-error" data-error-for="password"></small>
+        </div>
+        <button class="btn btn--primary btn--block" type="submit">Entrar</button>
+      </form>
+      <p><a href="/recuperar-senha.html">Esqueci minha senha</a></p>
+      <p class="muted">Ainda não tem conta? <a href="/cadastro.html">Criar minha carta</a></p>
+    </div>
+  </main>
+</body>
+</html>
