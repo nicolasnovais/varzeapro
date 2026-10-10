@@ -1,0 +1,64 @@
+import { boot } from '../components/boot.js';
+import { h } from '../components/dom.js';
+import { requireAuth, requireOnboarding } from '../core/guard.js';
+import { getMyRoles, getRegions, updateMyProfile, uploadMyAvatar, isUsernameAvailable } from '../core/api.js';
+import { renderNavbar } from '../components/navbar.js';
+import { renderPlayerCard } from '../components/player-card.js';
+import { createAvatarUpload } from '../components/avatar-upload.js';
+import { basicsFieldset, readBasics, attributesFieldset, readAttributes } from '../components/profile-fields.js';
+import { showToast } from '../components/toast.js';
+import { clearFieldErrors, showFieldErrors, withBusy } from '../components/form-utils.js';
+import { validateBasics, validatePositionFoot, validateAttributes, isEmpty } from '../lib/validate.js';
+import { attrsFromProfile } from '../lib/overall.js';
+
+boot();
+
+let { profile } = await requireAuth();
+await requireOnboarding(profile);
+const [roles, regions] = await Promise.all([getMyRoles(), getRegions()]);
+renderNavbar({ profile, roles });
+
+const preview = document.querySelector('#preview');
+const form = document.querySelector('#profile-form');
+
+const draft = () => ({ ...profile, ...readBasics(form), ...readAttributes(form), overall: undefined });
+const refresh = () => preview.replaceChildren(renderPlayerCard(draft(), { size: 'lg' }));
+
+const upload = createAvatarUpload({
+  currentUrl: profile.avatar_url,
+  onProcessed: async (blob) => {
+    profile = await uploadMyAvatar(blob);
+    refresh();
+    showToast('Foto atualizada!', 'success');
+    return profile.avatar_url;
+  },
+});
+document.querySelector('#avatar-slot').append(upload.el);
+
+form.append(
+  basicsFieldset(profile, regions),
+  attributesFieldset(profile),
+  h('button', { class: 'btn btn--primary btn--block', type: 'submit' }, 'Salvar alterações'));
+form.addEventListener('input', refresh);
+refresh();
+
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  clearFieldErrors(form);
+  const basics = readBasics(form);
+  const attributes = readAttributes(form);
+  const errors = { ...validateBasics(basics), ...validatePositionFoot(attributes) };
+  const attrError = validateAttributes(attributes.position, attrsFromProfile(attributes));
+  if (attrError) errors.attributes = attrError;
+  if (!isEmpty(errors)) return showFieldErrors(form, errors);
+
+  await withBusy(form, async () => {
+    if (basics.username !== profile.username && !(await isUsernameAvailable(basics.username, profile.id))) {
+      showFieldErrors(form, { username: 'Esse nome de usuário já está em uso.' });
+      return;
+    }
+    profile = await updateMyProfile({ ...basics, ...attributes });
+    refresh();
+    showToast('Perfil atualizado!', 'success');
+  }, 'profile-save');
+});
