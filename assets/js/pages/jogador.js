@@ -1,0 +1,57 @@
+import { boot } from '../components/boot.js';
+import { h } from '../components/dom.js';
+import { requireAuth, requireOnboarding } from '../core/guard.js';
+import { getMyRoles, getRegions, getProfileByUsername } from '../core/api.js';
+import { renderNavbar } from '../components/navbar.js';
+import { renderPlayerCard } from '../components/player-card.js';
+import { showToast, notifyError } from '../components/toast.js';
+import { usernameFromLocation } from '../lib/url.js';
+import { POSITION_LABELS, FOOT_LABELS, divisionForLevel } from '../lib/overall.js';
+
+boot();
+
+const { profile: me } = await requireAuth();
+await requireOnboarding(me);
+const [roles, regions] = await Promise.all([getMyRoles(), getRegions()]);
+renderNavbar({ profile: me, roles });
+
+const root = document.querySelector('#player');
+const username = usernameFromLocation(window.location.pathname, window.location.search);
+const player = username ? await getProfileByUsername(username) : null;
+
+if (!player) {
+  document.title = 'Jogador não encontrado · VarzeaPro';
+  root.replaceChildren(h('div', { class: 'panel stack' },
+    h('h1', {}, 'Jogador não encontrado'),
+    h('p', { class: 'muted' }, 'Confira o nome de usuário ou volte ao painel.'),
+    h('a', { class: 'btn btn--secondary', href: '/app/painel.html' }, 'Voltar ao painel')));
+} else {
+  document.title = `${player.nickname} · VarzeaPro`;
+  const region = regions.find((r) => r.id === player.region_id);
+  const division = divisionForLevel(player.level);
+  const shareUrl = `${window.location.origin}/jogador/${player.username}`;
+  const item = (label, value) => (value ? [h('dt', {}, label), h('dd', {}, String(value))] : []);
+
+  root.replaceChildren(
+    h('div', { class: 'editor__preview' }, renderPlayerCard(player, { size: 'lg' })),
+    h('section', { class: 'panel stack' },
+      h('h1', {}, player.nickname),
+      h('p', { class: 'muted' }, `@${player.username}`),
+      h('dl', { class: 'detail-list' },
+        item('Nome', player.full_name),
+        item('Posição', POSITION_LABELS[player.position]),
+        item('Pé', FOOT_LABELS[player.foot]),
+        item('Altura', player.height_cm ? `${player.height_cm} cm` : null),
+        item('Cidade', region ? `${region.name}/${region.state}` : null),
+        item('Bairro', player.neighborhood),
+        item('Nível', `${player.level} · ${division.label}`),
+        item('Overall', player.overall)),
+      player.bio ? h('p', {}, player.bio) : null,
+      h('button', {
+        class: 'btn btn--secondary btn--block', type: 'button',
+        onclick: () => navigator.clipboard.writeText(shareUrl)
+          .then(() => showToast('Link copiado!', 'success'))
+          .catch((err) => notifyError(err, 'clipboard')),
+      }, 'Copiar link do perfil'),
+      player.id === me.id ? h('a', { class: 'btn btn--primary btn--block', href: '/app/perfil.html' }, 'Editar perfil') : null));
+}
