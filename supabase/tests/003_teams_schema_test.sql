@@ -99,9 +99,9 @@ select vp_test.expect_rows($q$select 1 from public.team_members m join public.te
 select vp_test.expect_rows($q$select 1 from public.team_invites where code = 'TESTE23456'$q$, 0, 'T13 D não vê convites');
 select vp_test.expect_rows($q$select 1 from public.requests where requester_id = '00000000-0000-4000-a000-000000000103'$q$, 0, 'T14 D não vê pedidos alheios');
 select vp_test.expect_rows($q$select 1 from public.notifications$q$, 0, 'T15 D não vê avisos alheios');
-select vp_test.expect_error($q$insert into public.teams (slug, name, tag, modality, region_id, color_primary, color_secondary) values ('vpt-d', 'VPT D', 'DDD', 'campo', 1, '#000000', '#000000')$q$, 'row-level security', 'T16 D não cria time direto');
-select vp_test.expect_rows($q$update public.team_members set role = 'captain' where profile_id = '00000000-0000-4000-a000-000000000102'$q$, 0, 'T17 D não muda elenco direto');
-select vp_test.expect_rows($q$update public.notifications set read_at = now()$q$, 0, 'T18 D não mexe em avisos');
+select vp_test.expect_error($q$insert into public.teams (slug, name, tag, modality, region_id, color_primary, color_secondary) values ('vpt-d', 'VPT D', 'DDD', 'campo', 1, '#000000', '#000000')$q$, 'permission denied', 'T16 D não cria time direto');
+select vp_test.expect_error($q$update public.team_members set role = 'captain' where profile_id = '00000000-0000-4000-a000-000000000102'$q$, 'permission denied', 'T17 D não muda elenco direto');
+select vp_test.expect_error($q$update public.notifications set read_at = now()$q$, 'permission denied', 'T18 D não mexe em avisos');
 select vp_test.expect_error($q$select public.vp_settle('00000000-0000-4000-a000-000000000104')$q$, 'permission denied', 'T19 helper interno bloqueado');
 do $$ begin
   if public.can_manage_crest((select id::text from public.teams where slug = 'vpt-esquema')) then raise exception 'FAIL T20 D gerencia escudo'; end if;

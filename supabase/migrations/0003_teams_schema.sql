@@ -150,6 +150,10 @@ create policy requests_read on public.requests
 create policy notifications_read on public.notifications
   for select to authenticated using (profile_id = auth.uid());
 
+-- Privilégios explícitos: leitura para quem está logado, nenhuma escrita direta.
+revoke all on public.teams, public.team_members, public.team_invites, public.requests, public.notifications from anon, authenticated;
+grant select on public.teams, public.team_members, public.team_invites, public.requests, public.notifications to authenticated;
+
 -- Storage de escudos: leitura pública, escrita por capitão e vices em {team_id}/
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('crests', 'crests', true, 2097152, array['image/webp', 'image/jpeg', 'image/png'])
