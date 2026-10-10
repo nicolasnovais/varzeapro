@@ -1,5 +1,6 @@
 import { h } from './dom.js';
 import { notifyError } from './toast.js';
+import { enhancePasswordFields } from './password-toggle.js';
 
 // Chamado no topo de toda página.
 export function boot() {
@@ -10,6 +11,8 @@ export function boot() {
   window.addEventListener('online', update);
   window.addEventListener('offline', update);
   update();
+
+  enhancePasswordFields();
 
   window.addEventListener('unhandledrejection', (event) => notifyError(event.reason, 'unhandled'));
   window.addEventListener('error', (event) => notifyError(event.error ?? event.message, 'error'));

@@ -139,3 +139,23 @@ input[type='range'] { padding: 0; min-height: 32px; background: transparent; bor
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Campo de senha com botão de mostrar/esconder */
+.password-field { position: relative; }
+.password-field input { padding-right: 52px; }
+.password-field__toggle {
+  position: absolute; top: 0; right: 0;
+  display: grid; place-items: center;
+  width: 48px; height: 100%; min-height: 44px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0 var(--r-sm) var(--r-sm) 0;
+  color: var(--text-2);
+  cursor: pointer;
+}
+.password-field__toggle:hover, .password-field__toggle[aria-pressed='true'] { color: var(--neon); }
+.password-field__toggle svg {
+  width: 20px; height: 20px;
+  fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
