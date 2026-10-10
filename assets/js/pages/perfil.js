@@ -1,6 +1,7 @@
 import { boot } from '../components/boot.js';
 import { h } from '../components/dom.js';
 import { requireAuth, requireOnboarding } from '../core/guard.js';
+import { updatePassword } from '../core/auth.js';
 import { getMyRoles, getRegions, updateMyProfile, uploadMyAvatar, isUsernameAvailable } from '../core/api.js';
 import { renderNavbar } from '../components/navbar.js';
 import { renderPlayerCard } from '../components/player-card.js';
@@ -8,7 +9,9 @@ import { createAvatarUpload } from '../components/avatar-upload.js';
 import { basicsFieldset, readBasics, attributesFieldset, readAttributes } from '../components/profile-fields.js';
 import { showToast } from '../components/toast.js';
 import { clearFieldErrors, showFieldErrors, withBusy } from '../components/form-utils.js';
-import { validateBasics, validatePositionFoot, validateAttributes, isEmpty } from '../lib/validate.js';
+import {
+  validateBasics, validatePositionFoot, validateAttributes, validatePassword, isEmpty,
+} from '../lib/validate.js';
 import { attrsFromProfile } from '../lib/overall.js';
 
 boot();
@@ -61,4 +64,22 @@ form.addEventListener('submit', async (event) => {
     refresh();
     showToast('Perfil atualizado!', 'success');
   }, 'profile-save');
+});
+
+const passwordForm = document.querySelector('#password-form');
+passwordForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  clearFieldErrors(passwordForm);
+  const password = passwordForm.password.value;
+  const errors = {};
+  const passwordError = validatePassword(password);
+  if (passwordError) errors.password = passwordError;
+  if (passwordForm.password2.value !== password) errors.password2 = 'As senhas não conferem.';
+  if (!isEmpty(errors)) return showFieldErrors(passwordForm, errors);
+
+  await withBusy(passwordForm, async () => {
+    await updatePassword(password);
+    passwordForm.reset();
+    showToast('Senha alterada!', 'success');
+  }, 'password-change');
 });

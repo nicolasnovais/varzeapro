@@ -27,6 +27,25 @@
           <div id="avatar-slot"></div>
         </section>
         <form id="profile-form" class="stack" novalidate></form>
+        <section class="panel stack" aria-labelledby="security-title">
+          <h2 id="security-title">Segurança</h2>
+          <p class="muted">Troque sua senha a qualquer momento. Se entrou pelo Google, isso cria uma senha para entrar também com e-mail.</p>
+          <form id="password-form" class="stack" novalidate>
+            <div class="field">
+              <label for="f-new-password">Nova senha</label>
+              <input id="f-new-password" name="password" type="password" autocomplete="new-password" minlength="8" required>
+              <small class="field-hint">Pelo menos 8 caracteres, com letra e número.</small>
+              <small class="field-error" data-error-for="password"></small>
+            </div>
+            <div class="field">
+              <label for="f-new-password2">Repita a nova senha</label>
+              <input id="f-new-password2" name="password2" type="password" autocomplete="new-password" required>
+              <small class="field-error" data-error-for="password2"></small>
+            </div>
+            <button class="btn btn--secondary btn--block" type="submit">Alterar senha</button>
+          </form>
+          <p class="field-hint">Esqueceu a senha atual? Saia da conta e use <a href="/recuperar-senha.html">Esqueci minha senha</a> na tela de login.</p>
+        </section>
       </div>
     </div>
   </main>

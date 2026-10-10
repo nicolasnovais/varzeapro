@@ -14,6 +14,9 @@ Rode no celular (ou DevTools a 375 px) e no desktop. Marque cada item.
 - [ ] Entrar com Google funciona e pede aceite dos termos no onboarding.
 - [ ] Senha errada mostra "E-mail ou senha incorretos."
 - [ ] Recuperar senha envia e-mail; o link permite criar senha nova.
+- [ ] Login e cadastro têm o link "Esqueci minha senha".
+- [ ] O olho dos campos de senha mostra e esconde o texto.
+- [ ] Perfil → Segurança troca a senha; o login seguinte funciona com a nova.
 
 ## Onboarding e perfil
 - [ ] Username reservado ou repetido é recusado.
