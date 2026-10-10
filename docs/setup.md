@@ -63,7 +63,7 @@ Em "Reset password":
   ```
   http://localhost:3000/**
   https://varzeapro.vercel.app/**
-  https://*-nicolasnovais.vercel.app/**
+  https://varzeapro-*-turbo-charge.vercel.app/**
   ```
 
 ### 3.5 Envio de e-mails em produção
