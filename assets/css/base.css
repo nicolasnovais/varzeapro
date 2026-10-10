@@ -124,8 +124,11 @@ input:focus, select:focus, textarea:focus {
 }
 .input-prefix input { border-radius: 0 var(--r-sm) var(--r-sm) 0; }
 input[type='range'] { padding: 0; min-height: 32px; background: transparent; border: 0; box-shadow: none; accent-color: var(--neon); }
+/* iOS Safari: o campo de data ignora a largura, encolhe vazio e centraliza o texto */
+input[type='date'] { -webkit-appearance: none; appearance: none; display: block; min-width: 0; height: 44px; text-align: left; }
+input[type='date']::-webkit-date-and-time-value { text-align: left; min-height: 1.5em; }
 
-.fieldset { border: 1px solid var(--border); border-radius: var(--r-md); padding: var(--s-4); margin: 0; }
+.fieldset { border: 1px solid var(--border); border-radius: var(--r-md); padding: var(--s-4); margin: 0; min-width: 0; }
 .fieldset > * + * { margin-top: var(--s-4); }
 .fieldset legend { font-family: var(--font-display); text-transform: uppercase; letter-spacing: .04em; padding: 0 var(--s-2); }
 
