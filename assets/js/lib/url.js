@@ -22,3 +22,39 @@ export function usernameFromLocation(pathname, search) {
   const raw = match ? decodeURIComponent(match[1]) : new URLSearchParams(search).get('u');
   return raw ? raw.trim().toLowerCase() : null;
 }
+
+const SLUG_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const INVITE_RE = /^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{10}$/;
+
+function fromPathOrQuery(pathname, search, prefix, param) {
+  const match = pathname.match(new RegExp(`^/${prefix}/([^/]+)/?$`));
+  try {
+    return match ? decodeURIComponent(match[1]) : new URLSearchParams(search).get(param);
+  } catch {
+    return null;
+  }
+}
+
+// Lê o slug de /time/{slug} (Vercel) ou de ?t={slug} (local).
+export function teamSlugFromLocation(pathname, search) {
+  const slug = (fromPathOrQuery(pathname, search, 'time', 't') ?? '').trim().toLowerCase();
+  return SLUG_RE.test(slug) ? slug : null;
+}
+
+// Lê o código de /convite/{codigo} (Vercel) ou de ?c={codigo} (local).
+export function inviteCodeFromLocation(pathname, search) {
+  const code = (fromPathOrQuery(pathname, search, 'convite', 'c') ?? '').trim().toUpperCase();
+  return INVITE_RE.test(code) ? code : null;
+}
+
+export function teamHref(slug) {
+  return `/app/time.html?t=${encodeURIComponent(slug)}`;
+}
+
+export function teamShareUrl(origin, slug) {
+  return `${origin}/time/${encodeURIComponent(slug)}`;
+}
+
+export function inviteUrl(origin, code) {
+  return `${origin}/convite/${code}`;
+}

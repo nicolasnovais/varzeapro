@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { safeNextPath, usernameFromLocation } from '../assets/js/lib/url.js';
+import {
+  safeNextPath, usernameFromLocation, teamSlugFromLocation, inviteCodeFromLocation, teamHref, teamShareUrl, inviteUrl,
+} from '../assets/js/lib/url.js';
 
 const FALLBACK = '/app/painel.html';
 
@@ -24,4 +26,26 @@ test('usernameFromLocation lê caminho bonito e query string', () => {
   assert.equal(usernameFromLocation('/app/jogador.html', '?u=craque'), 'craque');
   assert.equal(usernameFromLocation('/jogador/ze/', ''), 'ze');
   assert.equal(usernameFromLocation('/app/jogador.html', ''), null);
+});
+
+test('teamSlugFromLocation lê caminho bonito e query string', () => {
+  assert.equal(teamSlugFromLocation('/time/unidos-fc', ''), 'unidos-fc');
+  assert.equal(teamSlugFromLocation('/time/Unidos-FC/', ''), 'unidos-fc');
+  assert.equal(teamSlugFromLocation('/app/time.html', '?t=vila-2'), 'vila-2');
+  assert.equal(teamSlugFromLocation('/app/time.html', ''), null);
+  assert.equal(teamSlugFromLocation('/time/a%2Fb', ''), null);
+  assert.equal(teamSlugFromLocation('/time/%E0%A4%A', ''), null);
+});
+
+test('inviteCodeFromLocation aceita só o alfabeto do convite', () => {
+  assert.equal(inviteCodeFromLocation('/convite/abcdefghjk', ''), 'ABCDEFGHJK');
+  assert.equal(inviteCodeFromLocation('/app/convite.html', '?c=XYZ2345678'), 'XYZ2345678');
+  assert.equal(inviteCodeFromLocation('/convite/ABCDEFGHI0', ''), null); // I e 0 são ambíguos
+  assert.equal(inviteCodeFromLocation('/convite/CURTO', ''), null);
+});
+
+test('links de time e convite', () => {
+  assert.equal(teamHref('unidos-fc'), '/app/time.html?t=unidos-fc');
+  assert.equal(teamShareUrl('https://varzeapro.vercel.app', 'unidos-fc'), 'https://varzeapro.vercel.app/time/unidos-fc');
+  assert.equal(inviteUrl('https://varzeapro.vercel.app', 'ABCDEFGHJK'), 'https://varzeapro.vercel.app/convite/ABCDEFGHJK');
 });
