@@ -243,8 +243,8 @@ input[type='range'] { padding: 0; min-height: 32px; background: transparent; bor
   font-size: .9rem;
 }
 .navbar__links { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-3); }
-.navbar__links a { color: var(--text-2); text-decoration: none; font-weight: 600; font-size: .9rem; padding: var(--s-2) var(--s-1); }
-.navbar__links a:hover, .navbar__links a[aria-current='page'] { color: var(--neon); }
+.navbar__links a:not(.btn) { color: var(--text-2); text-decoration: none; font-weight: 600; font-size: .9rem; padding: var(--s-2) var(--s-1); }
+.navbar__links a:not(.btn):hover, .navbar__links a[aria-current='page'] { color: var(--neon); }
 
 /* Toast */
 .toast-host {

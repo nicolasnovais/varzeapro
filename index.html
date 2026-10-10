@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Futebol de várzea com cara de FC · VarzeaPro</title>
+  <meta name="description" content="VarzeaPro: sua carta de jogador, seu time e a várzea de Guarulhos num só lugar.">
+  <meta name="theme-color" content="#0B0F1A">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="/assets/css/tokens.css">
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/components.css">
+  <link rel="stylesheet" href="/assets/css/card.css">
+  <script type="module" src="/assets/js/pages/landing.js"></script>
+</head>
+<body>
+  <header class="navbar">
+    <a class="navbar__brand" href="/"><span class="brand-mark">VP</span>VarzeaPro</a>
+    <nav class="navbar__links" aria-label="Principal">
+      <a href="/login.html" data-cta-login>Entrar</a>
+      <a class="btn btn--primary btn--sm" href="/cadastro.html" data-cta>Criar minha carta</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <h1>A várzea de <span>Guarulhos</span> agora tem carta, ranking e temporada.</h1>
+        <p>Crie sua carta de jogador, monte seu time, marque jogos em quadras do bairro e suba de nível a cada partida.</p>
+        <div class="hero__cta">
+          <a class="btn btn--primary" href="/cadastro.html" data-cta>Criar minha carta grátis</a>
+          <a class="btn btn--secondary" href="#como-funciona">Como funciona</a>
+        </div>
+      </div>
+      <div id="demo-card" class="editor__preview" aria-label="Exemplo de carta"></div>
+    </section>
+
+    <section class="section" id="como-funciona">
+      <h2>Como funciona</h2>
+      <ol class="how">
+        <li class="panel"><h3>Crie sua carta</h3><p class="muted">Foto, posição e atributos. Sua carta nasce Bronze e evolui com os jogos.</p></li>
+        <li class="panel"><h3>Entre num time</h3><p class="muted">Capitães montam elencos, marcam amistosos e reservam quadras por hora.</p></li>
+        <li class="panel"><h3>Suba de nível</h3><p class="muted">Ganhe XP jogando, desbloqueie divisões e troque metas por brindes de parceiros.</p></li>
+      </ol>
+    </section>
+
+    <section class="section" id="planos">
+      <h2>Planos</h2>
+      <p class="muted">Jogar é grátis. Os planos pagos chegam em breve.</p>
+      <div class="plans">
+        <article class="panel plan"><h3>Várzea</h3><strong>Grátis</strong><ul><li>Carta e perfil</li><li>1 time</li><li>Ranking</li></ul></article>
+        <article class="panel plan plan--featured"><h3>Craque</h3><strong>R$ 4,90/mês</strong><ul><li>Carta especial</li><li>Estatísticas detalhadas</li><li>Palpites ilimitados</li></ul></article>
+        <article class="panel plan"><h3>Capitão</h3><strong>R$ 9,90/mês</strong><ul><li>Gestão do elenco</li><li>Amistosos ilimitados</li><li>Reserva de quadra</li></ul></article>
+        <article class="panel plan"><h3>Quadra</h3><strong>R$ 14,90/mês</strong><ul><li>Agenda por horário</li><li>Reservas online</li><li>Destaque na busca</li></ul></article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>VarzeaPro · Guarulhos/SP</p>
+      <nav aria-label="Rodapé"><a href="/termos.html">Termos de Uso</a><a href="/privacidade.html">Privacidade</a></nav>
+    </div>
+  </footer>
+</body>
+</html>
