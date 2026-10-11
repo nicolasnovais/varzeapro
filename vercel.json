@@ -1,6 +1,7 @@
 {
   "rewrites": [
-    { "source": "/jogador/:username", "destination": "/app/jogador.html" }
+    { "source": "/jogador/:username", "destination": "/app/jogador.html" },
+    { "source": "/time/:slug", "destination": "/app/time.html" }
   ],
   "headers": [
     {
