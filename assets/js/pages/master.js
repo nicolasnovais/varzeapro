@@ -18,6 +18,12 @@ const PAGE_SIZE = 50;
 const ROLE_LABELS = { master: 'Master', moderator: 'Moderador', partner: 'Parceiro' };
 const ACTION_LABELS = {
   grant_role: 'concedeu papel', revoke_role: 'removeu papel', ban: 'baniu', unban: 'reativou',
+  team_create: 'criou o time', team_update: 'editou o time', team_crest: 'trocou o escudo do',
+  team_dissolve: 'dissolveu o time', team_include: 'incluiu jogador no', team_inclusion_accept: 'aceitou entrar no',
+  team_inclusion_refuse: 'recusou entrar no', team_release_reservation: 'liberou vaga no', team_remove: 'removeu jogador do',
+  team_leave: 'saiu do', team_set_vice: 'mudou vice no', team_transfer_captaincy: 'passou a capitania do',
+  team_request: 'pediu para entrar no', team_request_answer: 'respondeu pedido no', team_request_cancel: 'cancelou pedido no',
+  team_invite_create: 'criou convite do', team_invite_revoke: 'revogou convite do', team_join_invite: 'entrou por convite no',
 };
 
 const regions = await getRegions();
@@ -105,7 +111,10 @@ async function loadAudit() {
   const entries = await getAuditLog(20);
   auditList.replaceChildren(...(entries.length ? entries.map((entry) => {
     const target = knownUsers.get(entry.target_id);
-    const targetName = target?.username ? `@${target.username}` : entry.target_id?.slice(0, 8);
+    const player = entry.payload?.player ? ` (@${entry.payload.player})` : '';
+    const targetName = entry.payload?.team_name
+      ? `${entry.payload.team_name}${player}`
+      : (target?.username ? `@${target.username}` : entry.target_id?.slice(0, 8));
     const role = entry.payload?.role ? ` (${ROLE_LABELS[entry.payload.role] ?? entry.payload.role})` : '';
     return h('li', {},
       h('time', { datetime: entry.created_at }, new Date(entry.created_at).toLocaleString('pt-BR')),

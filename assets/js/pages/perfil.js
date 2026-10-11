@@ -2,12 +2,12 @@ import { boot } from '../components/boot.js';
 import { h } from '../components/dom.js';
 import { requireAuth, requireOnboarding } from '../core/guard.js';
 import { updatePassword } from '../core/auth.js';
-import { getMyRoles, getRegions, updateMyProfile, uploadMyAvatar, isUsernameAvailable } from '../core/api.js';
+import { getMyRoles, getRegions, updateMyProfile, uploadMyAvatar, isUsernameAvailable, getMyMembership } from '../core/api.js';
 import { renderNavbar } from '../components/navbar.js';
 import { renderPlayerCard } from '../components/player-card.js';
 import { createAvatarUpload } from '../components/avatar-upload.js';
 import { basicsFieldset, readBasics, attributesFieldset, readAttributes } from '../components/profile-fields.js';
-import { showToast } from '../components/toast.js';
+import { showToast, notifyError } from '../components/toast.js';
 import { clearFieldErrors, showFieldErrors, withBusy } from '../components/form-utils.js';
 import {
   validateBasics, validatePositionFoot, validateAttributes, validatePassword, isEmpty,
@@ -18,14 +18,14 @@ boot();
 
 let { profile } = await requireAuth();
 await requireOnboarding(profile);
-const [roles, regions] = await Promise.all([getMyRoles(), getRegions()]);
+const [roles, regions, membership] = await Promise.all([getMyRoles(), getRegions(), getMyMembership()]);
 renderNavbar({ profile, roles });
 
 const preview = document.querySelector('#preview');
 const form = document.querySelector('#profile-form');
 
 const draft = () => ({ ...profile, ...readBasics(form), ...readAttributes(form), overall: undefined });
-const refresh = () => preview.replaceChildren(renderPlayerCard(draft(), { size: 'lg' }));
+const refresh = () => preview.replaceChildren(renderPlayerCard(draft(), { size: 'lg', team: membership?.team }));
 
 const upload = createAvatarUpload({
   currentUrl: profile.avatar_url,
@@ -82,4 +82,19 @@ passwordForm.addEventListener('submit', async (event) => {
     passwordForm.reset();
     showToast('Senha alterada!', 'success');
   }, 'password-change');
+});
+
+const emailToggle = document.querySelector('#f-email-notif');
+emailToggle.checked = profile.email_notifications !== false;
+emailToggle.addEventListener('change', async () => {
+  emailToggle.disabled = true;
+  try {
+    profile = await updateMyProfile({ email_notifications: emailToggle.checked });
+    showToast(emailToggle.checked ? 'E-mails de aviso ligados.' : 'E-mails de aviso desligados.', 'success');
+  } catch (err) {
+    emailToggle.checked = !emailToggle.checked;
+    notifyError(err, 'email-notifications');
+  } finally {
+    emailToggle.disabled = false;
+  }
 });

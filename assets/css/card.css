@@ -90,3 +90,4 @@
 .pcard__back-title { font: 700 calc(var(--card-w) * .08) var(--font-display); text-transform: uppercase; text-align: center; margin: 0; }
 .pcard__back-list { margin: 0; padding: 0; list-style: none; font-size: calc(var(--card-w) * .05); display: grid; gap: calc(var(--card-w) * .015); }
 .pcard__back-list b { font-family: var(--font-display); text-transform: uppercase; }
+.pcard__rating .team-crest { width: calc(var(--card-w) * .13); height: calc(var(--card-w) * .13); margin-top: calc(var(--card-w) * .03); }

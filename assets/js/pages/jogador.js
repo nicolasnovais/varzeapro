@@ -1,7 +1,9 @@
 import { boot } from '../components/boot.js';
 import { h } from '../components/dom.js';
 import { requireAuth, requireOnboarding } from '../core/guard.js';
-import { getMyRoles, getRegions, getProfileByUsername } from '../core/api.js';
+import { getMyRoles, getRegions, getProfileByUsername, getMembershipOf } from '../core/api.js';
+import { renderTeamCrest } from '../components/team-crest.js';
+import { teamHref } from '../lib/url.js';
 import { renderNavbar } from '../components/navbar.js';
 import { renderPlayerCard } from '../components/player-card.js';
 import { showToast, notifyError } from '../components/toast.js';
@@ -18,6 +20,7 @@ renderNavbar({ profile: me, roles });
 const root = document.querySelector('#player');
 const username = usernameFromLocation(window.location.pathname, window.location.search);
 const player = username ? await getProfileByUsername(username) : null;
+const membership = player ? await getMembershipOf(player.id) : null;
 
 if (!player) {
   document.title = 'Jogador não encontrado · VarzeaPro';
@@ -33,10 +36,14 @@ if (!player) {
   const item = (label, value) => (value ? [h('dt', {}, label), h('dd', {}, String(value))] : []);
 
   root.replaceChildren(
-    h('div', { class: 'editor__preview' }, renderPlayerCard(player, { size: 'lg' })),
+    h('div', { class: 'editor__preview' }, renderPlayerCard(player, { size: 'lg', team: membership?.team })),
     h('section', { class: 'panel stack' },
       h('h1', {}, player.nickname),
       h('p', { class: 'muted' }, `@${player.username}`),
+      membership?.team
+        ? h('a', { class: 'mini-team', href: teamHref(membership.team.slug) },
+          renderTeamCrest(membership.team, { size: 'xs' }), membership.team.name)
+        : null,
       h('dl', { class: 'detail-list' },
         item('Nome', player.full_name),
         item('Posição', POSITION_LABELS[player.position]),

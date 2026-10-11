@@ -1,11 +1,12 @@
 import { h } from './dom.js';
+import { renderTeamCrest } from './team-crest.js';
 import {
   ATTR_KEYS, ATTR_LABELS, POSITION_LABELS, FOOT_LABELS, attrsFromProfile, computeOverall, divisionForLevel,
 } from '../lib/overall.js';
 
 const PLACEHOLDER = '/assets/img/avatar-placeholder.svg';
 
-export function renderPlayerCard(profile, { flippable = true, size = 'md' } = {}) {
+export function renderPlayerCard(profile, { flippable = true, size = 'md', team = null } = {}) {
   const attrs = attrsFromProfile(profile);
   const overall = profile.overall ?? computeOverall(profile.position, attrs);
   const level = profile.level ?? 1;
@@ -16,7 +17,8 @@ export function renderPlayerCard(profile, { flippable = true, size = 'md' } = {}
     h('div', { class: 'pcard__top' },
       h('div', { class: 'pcard__rating' },
         h('span', { class: 'pcard__overall' }, String(overall)),
-        h('span', { class: 'pcard__pos' }, profile.position ?? '—')),
+        h('span', { class: 'pcard__pos' }, profile.position ?? '—'),
+        team ? renderTeamCrest(team, { size: 'xs' }) : null),
       h('img', {
         class: 'pcard__photo', src: profile.avatar_url || PLACEHOLDER, alt: `Foto de ${name}`, referrerpolicy: 'no-referrer',
       })),
