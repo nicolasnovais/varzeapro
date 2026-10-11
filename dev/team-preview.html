@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prévia de times · VarzeaPro</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="/assets/css/tokens.css">
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/components.css">
+</head>
+<body>
+  <main class="container page stack">
+    <h1>Escudos</h1>
+    <div id="crests" class="team-hero"></div>
+    <h2>Cards</h2>
+    <ul id="cards" class="team-list"></ul>
+  </main>
+  <script type="module">
+    import { renderTeamCrest } from '/assets/js/components/team-crest.js';
+    import { renderTeamCard } from '/assets/js/components/team-card.js';
+
+    const teams = [
+      { id: 1, slug: 'unidos-fc', name: 'Unidos FC', tag: 'UNI', modality: 'society', neighborhood: 'Pimentas', color_primary: '#00FF87', color_secondary: '#0B0F1A', roster_count: 12, roster_max: 20, my_request_id: null, is_mine: true },
+      { id: 2, slug: 'leoes-da-vila', name: 'Leões da Vila', tag: 'LEO', modality: 'campo', neighborhood: '', color_primary: '#F5C542', color_secondary: '#B00020', roster_count: 30, roster_max: 30, my_request_id: null, is_mine: false },
+      { id: 3, slug: 'noturno', name: 'Noturno Futsal', tag: 'NOT', modality: 'futsal', neighborhood: 'Centro', color_primary: '#0B0F1A', color_secondary: '#FFFFFF', roster_count: 6, roster_max: 15, my_request_id: 9, is_mine: false },
+      { id: 4, slug: 'branco', name: 'Time Branco com nome bem comprido para testar quebra', tag: 'BRA', modality: 'society', neighborhood: 'Vila Galvão', color_primary: '#FFFFFF', color_secondary: '#4DA3FF', roster_count: 3, roster_max: 20, my_request_id: null, is_mine: false },
+    ];
+    document.querySelector('#crests').append(...['xs', 'sm', 'md', 'lg'].flatMap((size) => teams.map((t) => renderTeamCrest(t, { size }))));
+    document.querySelector('#cards').append(...teams.map((t) => renderTeamCard(t, {
+      regionName: 'Guarulhos/SP', onRequest: (x) => alert(`pedir ${x.name}`), onCancel: (x) => alert(`cancelar ${x.name}`),
+    })));
+  </script>
+</body>
+</html>
