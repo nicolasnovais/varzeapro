@@ -1,7 +1,8 @@
 {
   "rewrites": [
     { "source": "/jogador/:username", "destination": "/app/jogador.html" },
-    { "source": "/time/:slug", "destination": "/app/time.html" }
+    { "source": "/time/:slug", "destination": "/app/time.html" },
+    { "source": "/convite/:code", "destination": "/app/convite.html" }
   ],
   "headers": [
     {

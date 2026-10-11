@@ -13,12 +13,14 @@ import { showToast } from '../components/toast.js';
 import { clearFieldErrors, showFieldErrors, withBusy } from '../components/form-utils.js';
 import { validateBasics, validatePositionFoot, validateAttributes, isEmpty } from '../lib/validate.js';
 import { attrsFromProfile } from '../lib/overall.js';
+import { safeNextPath } from '../lib/url.js';
 
 boot();
+const nextPath = safeNextPath(new URLSearchParams(window.location.search).get('next'), null);
 
 let { profile } = await requireAuth();
 if (profile.onboarding_done) {
-  window.location.replace('/app/painel.html');
+  window.location.replace(nextPath ?? '/app/painel.html');
   await halt();
 }
 
@@ -111,7 +113,7 @@ function stepAttributes() {
     await withBusy(form, async () => {
       profile = await updateMyProfile(values);
       await completeOnboarding();
-      window.location.replace('/app/painel.html?bemvindo=1');
+      window.location.replace(nextPath ?? '/app/painel.html?bemvindo=1');
     }, 'onboarding-attributes');
   });
 
