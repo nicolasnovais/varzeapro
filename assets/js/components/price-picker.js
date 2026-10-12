@@ -10,7 +10,7 @@ function priceSelect(label, value) {
 export function createPricePicker({ prices = [] }) {
   const rows = DURATIONS.map((minutes) => {
     const current = prices.find((p) => p.minutes === minutes);
-    const offer = h('input', { type: 'checkbox', checked: Boolean(current) });
+    const offer = h('input', { type: 'checkbox', checked: Boolean(current), 'aria-label': `Oferecer ${DURATION_LABELS[minutes]}` });
     const normal = priceSelect(`${DURATION_LABELS[minutes]}: preço normal por jogador`, current?.price_cents ?? 1000);
     const peak = priceSelect(`${DURATION_LABELS[minutes]}: preço de pico por jogador`, current?.peak_price_cents ?? 1500);
     const sync = () => { normal.disabled = !offer.checked; peak.disabled = !offer.checked; };

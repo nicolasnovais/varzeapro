@@ -20,7 +20,7 @@ export function createRangesEditor({ title, ranges = [], startKey, endKey, empty
     const startSelect = timeSelect(`${WEEKDAY_LABELS[weekday]}: início`, start);
     const endSelect = timeSelect(`${WEEKDAY_LABELS[weekday]}: fim`, end);
     const item = h('li', { class: 'range-item' }, startSelect, h('span', { 'aria-hidden': 'true' }, 'às'), endSelect,
-      h('button', { class: 'btn btn--ghost btn--sm', type: 'button', 'aria-label': 'Remover faixa', onclick: () => { item.remove(); sync(); } }, '✕'));
+      h('button', { class: 'btn btn--ghost btn--sm', type: 'button', 'aria-label': `Remover faixa de ${WEEKDAY_LABELS[weekday]}`, onclick: () => { item.remove(); sync(); } }, '✕'));
     item.dataset.weekday = String(weekday);
     row.list.append(item);
     sync();
@@ -37,7 +37,7 @@ export function createRangesEditor({ title, ranges = [], startKey, endKey, empty
     return h('div', { class: 'range-day' },
       h('span', { class: 'range-day__label' }, WEEKDAY_LABELS[weekday]),
       h('div', { class: 'range-day__body' }, empty, list,
-        h('button', { class: 'btn btn--ghost btn--sm', type: 'button', onclick: () => addRange(weekday) }, 'Adicionar faixa')));
+        h('button', { class: 'btn btn--ghost btn--sm', type: 'button', 'aria-label': `Adicionar faixa: ${WEEKDAY_LABELS[weekday]}`, onclick: () => addRange(weekday) }, 'Adicionar faixa')));
   });
 
   for (const r of ranges) addRange(r.weekday, short(r[startKey]), short(r[endKey]));

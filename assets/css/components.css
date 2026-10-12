@@ -349,7 +349,9 @@
 .range-item select { width: auto; min-width: 84px; }
 .range-empty { font-size: .85rem; }
 .price-picker { display: grid; gap: var(--s-2); }
-.price-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-2); align-items: end; }
-.price-row__offer { display: flex; gap: var(--s-1); align-items: center; font-weight: 600; }
+.price-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-2); align-items: end; }
+.price-row__offer { grid-column: 1 / -1; display: flex; gap: var(--s-1); align-items: center; font-weight: 600; }
 .price-row__offer input { width: auto; min-height: auto; accent-color: var(--neon); }
 .price-row__field { display: grid; gap: 2px; }
+.range-editor > * + *, .price-picker > * + * { margin-top: 0; }
+@media (min-width: 560px) { .price-row { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr); } .price-row__offer { grid-column: auto; } }
