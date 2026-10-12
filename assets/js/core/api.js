@@ -312,7 +312,7 @@ const COURT_COLUMNS = 'id,name,modality,active,hours:court_hours(weekday,opens,c
   + 'prices:court_prices(minutes,price_cents,peak_price_cents),extras:court_extra_windows(id,day,starts,ends),'
   + 'blocks:court_blocks(id,starts_at,ends_at,reason)';
 const VENUE_FULL = `${VENUE_COLUMNS},photos:venue_photos(id,url,kind,position),courts(${COURT_COLUMNS}),`
-  + `operators:venue_operators(profile:profiles(${PUBLIC_COLUMNS}))`;
+  + `operators:venue_operators(profile:profiles!venue_operators_profile_id_fkey(${PUBLIC_COLUMNS}))`;
 
 function sortVenue(venue) {
   if (!venue) return venue;
