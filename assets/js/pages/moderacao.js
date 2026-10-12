@@ -5,7 +5,7 @@ import { getRegions, getVenuesByStatus, reviewVenue, setVenueStatus, venuesNear 
 import { renderNavbar } from '../components/navbar.js';
 import { confirmDialog, promptDialog } from '../components/modal.js';
 import { showToast, notifyError } from '../components/toast.js';
-import { googleMapsUrl, formatCep } from '../lib/venue.js';
+import { googleMapsUrl, formatCep, formatPhone } from '../lib/venue.js';
 import { venueHref } from '../lib/url.js';
 
 boot();
@@ -58,6 +58,8 @@ function pendingCard(v) {
     h('strong', {}, v.name),
     h('span', { class: 'muted' }, `${regionName(v.region_id)} · por @${v.owner?.username ?? '?'}`),
     h('span', {}, address(v)),
+    h('span', {}, v.phone ? formatPhone(v.phone) : 'Sem telefone'),
+    h('a', { href: venueHref(v.slug) }, 'Ver página do local'),
     h('a', { href: googleMapsUrl(v.lat, v.lng), target: '_blank', rel: 'noopener' }, 'Conferir no Google Maps'),
     near,
     h('div', { class: 'moderation-card__actions' },

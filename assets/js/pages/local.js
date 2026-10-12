@@ -232,7 +232,7 @@ function photosSection() {
 function pixSection() {
   const form = h('form', { class: 'panel stack', novalidate: true },
     h('h2', {}, '3. Pix para receber dos times'),
-    h('p', { class: 'field-hint' }, 'O pagamento vai direto para esta chave. A chave só aparece para você, seus operadores e quem tiver reserva confirmada.'),
+    h('p', { class: 'field-hint' }, 'O pagamento vai direto para esta chave. Ela só aparece para você, seus operadores, a moderação e quem tiver reserva confirmada.'),
     h('div', { class: 'field' },
       h('label', { for: 'f-pix-type' }, 'Tipo de chave'),
       h('select', { id: 'f-pix-type', name: 'pix_type' },
@@ -308,14 +308,20 @@ async function reload() {
   render();
 }
 
-venue = venueId ? await getVenueById(venueId) : null;
-if (!venue || venue.owner_id !== profile.id) {
+let loadFailed = false;
+try {
+  venue = venueId ? await getVenueById(venueId) : null;
+  if (venue && venue.owner_id === profile.id) pix = await getVenuePrivate(venueId);
+} catch (err) {
+  notifyError(err, 'venue-manage');
+  loadFailed = true;
+}
+if (loadFailed || !venue || venue.owner_id !== profile.id) {
   root.replaceChildren(h('div', { class: 'panel stack' },
     h('h1', {}, 'Local não encontrado'),
     h('p', { class: 'muted' }, 'Só o dono gerencia o local.'),
     h('a', { class: 'btn btn--secondary', href: '/app/local-novo.html' }, 'Meus locais')));
 } else {
-  pix = await getVenuePrivate(venueId);
   render();
   if (new URLSearchParams(window.location.search).get('novo') === '1') {
     showToast('Local criado. Complete as seções e envie para análise.', 'success');

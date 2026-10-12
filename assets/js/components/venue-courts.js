@@ -6,6 +6,7 @@ import { createPricePicker } from './price-picker.js';
 import {
   saveCourt, setCourtHours, setCourtPeaks, setCourtPrices, addCourtExtra, removeCourtExtra, addCourtBlock, removeCourtBlock,
 } from '../core/api.js';
+import { withBusy } from './form-utils.js';
 import { MODALITIES } from '../lib/team.js';
 import { saoPauloToday, fromMinutes, SLOT_STEP } from '../lib/schedule.js';
 
@@ -42,10 +43,10 @@ function courtForm(venue, court, onChange) {
       showToast('Dê um nome à quadra (2 a 30 caracteres).', 'error');
       return;
     }
-    run(() => saveCourt(venue.id, {
+    withBusy(form, () => run(() => saveCourt(venue.id, {
       id: court?.id, name, modality: form.elements.namedItem('modality').value,
       active: court ? form.elements.namedItem('active').checked : true,
-    }), court ? 'Quadra salva.' : 'Quadra adicionada.', 'court-save', onChange);
+    }), court ? 'Quadra salva.' : 'Quadra adicionada.', 'court-save', onChange), 'court-save');
   });
   return form;
 }
@@ -61,8 +62,8 @@ function extrasBlock(court, onChange) {
     event.preventDefault();
     const get = (n) => form.elements.namedItem(n).value;
     if (!get('day')) return showToast('Escolha a data.', 'error');
-    return run(() => addCourtExtra(court.id, { day: get('day'), starts: get('starts'), ends: get('ends') }),
-      'Horário extra aberto.', 'court-extra', onChange);
+    return withBusy(form, () => run(() => addCourtExtra(court.id, { day: get('day'), starts: get('starts'), ends: get('ends') }),
+      'Horário extra aberto.', 'court-extra', onChange), 'court-extra');
   });
   const upcoming = (court.extras ?? []).filter((e) => e.day >= today).sort((a, b) => a.day.localeCompare(b.day));
   return h('div', { class: 'stack' },
@@ -87,8 +88,8 @@ function blocksBlock(court, onChange) {
     if (!get('starts') || !get('ends')) return showToast('Informe início e fim.', 'error');
     // datetime-local vem sem fuso: a agenda é sempre de São Paulo.
     const iso = (v) => new Date(`${v}:00-03:00`).toISOString();
-    return run(() => addCourtBlock(court.id, { startsAt: iso(get('starts')), endsAt: iso(get('ends')), reason: get('reason') }),
-      'Horário bloqueado.', 'court-block', onChange);
+    return withBusy(form, () => run(() => addCourtBlock(court.id, { startsAt: iso(get('starts')), endsAt: iso(get('ends')), reason: get('reason') }),
+      'Horário bloqueado.', 'court-block', onChange), 'court-block');
   });
   const upcoming = (court.blocks ?? []).filter((b) => new Date(b.ends_at) > new Date())
     .sort((a, b) => a.starts_at.localeCompare(b.starts_at));
@@ -107,7 +108,7 @@ function courtCard(venue, court, onChange) {
   const peaks = createRangesEditor({ title: 'Horário de pico', ranges: court.peaks ?? [], startKey: 'starts', endKey: 'ends', emptyLabel: 'Sem pico' });
   const prices = createPricePicker({ prices: court.prices ?? [] });
 
-  const saveSchedule = () => {
+  const saveSchedule = async () => {
     if (!hours.valid() || !peaks.valid()) {
       showToast('Confira os horários: o fim depois do início e sem faixas sobrepostas.', 'error');
       return;
@@ -117,12 +118,18 @@ function courtCard(venue, court, onChange) {
       showToast('Marque ao menos uma duração com preço.', 'error');
       return;
     }
-    run(async () => {
-      await setCourtHours(court.id, hours.read());
-      await setCourtPeaks(court.id, peaks.read());
-      await setCourtPrices(court.id, list);
-    }, 'Agenda e preços salvos.', 'court-schedule', onChange);
+    saveBtn.disabled = true;
+    try {
+      await run(async () => {
+        await setCourtHours(court.id, hours.read());
+        await setCourtPeaks(court.id, peaks.read());
+        await setCourtPrices(court.id, list);
+      }, 'Agenda e preços salvos.', 'court-schedule', onChange);
+    } finally {
+      saveBtn.disabled = false;
+    }
   };
+  const saveBtn = h('button', { class: 'btn btn--primary btn--block', type: 'button', onclick: saveSchedule }, 'Salvar agenda e preços');
 
   return h('details', { class: 'court-card', open: !(court.hours?.length) },
     h('summary', {}, h('strong', {}, court.name), ` · ${MODALITIES[court.modality]?.label ?? court.modality}`,
@@ -130,7 +137,7 @@ function courtCard(venue, court, onChange) {
     h('div', { class: 'stack' },
       courtForm(venue, court, onChange),
       hours.el, peaks.el, prices.el,
-      h('button', { class: 'btn btn--primary btn--block', type: 'button', onclick: saveSchedule }, 'Salvar agenda e preços'),
+      saveBtn,
       extrasBlock(court, onChange),
       blocksBlock(court, onChange)));
 }

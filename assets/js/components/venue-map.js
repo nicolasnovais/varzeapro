@@ -7,7 +7,7 @@ export const DEFAULT_CENTER = { lat: -23.4538, lng: -46.5333 }; // Guarulhos
 
 let leaflet = null;
 function loadLeaflet() {
-  leaflet ??= import(LEAFLET_URL);
+  leaflet ??= import(LEAFLET_URL).catch((err) => { leaflet = null; throw err; });
   return leaflet;
 }
 

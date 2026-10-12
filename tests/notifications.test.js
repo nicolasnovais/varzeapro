@@ -60,6 +60,7 @@ test('avisos de locais levam à gestão do local', () => {
     'Seu local Arena Centro precisa de ajustes: Foto escura');
   assert.equal(describeNotification({ type: 'venue_suspended', payload: { ...venue, note: 'Denúncia' } }).text,
     'Seu local Arena Centro foi suspenso: Denúncia');
-  assert.equal(describeNotification({ type: 'venue_operator_added', payload: venue }).text,
-    'Você agora é operador do local Arena Centro.');
+  const added = describeNotification({ type: 'venue_operator_added', payload: venue });
+  assert.equal(added.text, 'Você agora é operador do local Arena Centro.');
+  assert.equal(added.href, '/app/quadra.html?q=arena-centro');
 });

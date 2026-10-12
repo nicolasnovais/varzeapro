@@ -46,6 +46,9 @@ O plano está dividido em arquivos. Execute as tarefas na ordem numérica.
 6. **Chave Pix na 3A** sai por `venue_private(venue)` só para o dono, os operadores e a moderação. A 3B acrescenta quem está na lista de uma reserva confirmada.
 7. **Página pública só para quem está logado,** como as páginas de time: `/quadra/{slug}` sem sessão leva ao login e volta.
 8. **Fotos usam `processAvatar`** (quadrado de até 512 px, WebP), como manda a spec.
+9. **Endereço, pino, região e fachada travam já no envio** (status `pending`), não só depois da aprovação: a moderação revisa um endereço estável.
+10. **A identidade do dono (`owner_id` e perfil público) é pública na 3A,** como a do capitão de um time. A restrição de "nome do dono" da spec vale para o nome do titular Pix exibido junto ao BR Code na 3C.
+11. **Migration `0007b_venues_hardening.sql`** (após a revisão final) audita horários extras e bloqueios, impede moderador banido de ler a chave Pix e proíbe moderar o próprio local. As migrations 0008/0009 continuam reservadas à 3B/3C, como na spec.
 
 ## Mapa de arquivos
 
@@ -64,7 +67,9 @@ varzeapro/
 │       └── pages/  local-novo.js  local.js  quadras.js  quadra.js  moderacao.js  (novos);
 │                   master.js (alterado: rótulos de auditoria de locais)
 ├── supabase/migrations/0007_venues.sql               (novo)
+├── supabase/migrations/0007b_venues_hardening.sql    (novo)
 ├── supabase/tests/007_venues_test.sql                (novo); cleanup.sql (alterado)
+├── supabase/tests/007b_venues_hardening_test.sql     (novo)
 ├── apps-script/avisos-email.gs                       # + venue_approved / venue_rejected
 ├── tests/  venue.test.js  schedule.test.js  (novos); url.test.js  errors.test.js  notifications.test.js  (alterados)
 └── docs/  checklist-manual.md  setup.md                # + seção "Locais"

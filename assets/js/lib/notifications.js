@@ -1,5 +1,5 @@
 // Texto e destino de cada aviso. Usado pelo sino e pela página de notificações.
-import { teamHref, venueManageHref } from './url.js';
+import { teamHref, venueManageHref, venueHref } from './url.js';
 import { formatDeadline } from './format.js';
 
 const FALLBACK = { text: 'Você tem um novo aviso.', href: '/app/notificacoes.html', canRespond: false };
@@ -42,7 +42,7 @@ export function describeNotification(n) {
     case 'venue_suspended':
       return result(`Seu local ${p.venue_name} foi suspenso: ${p.note}`, { href: venueManageHref(p.venue_id) });
     case 'venue_operator_added':
-      return result(`Você agora é operador do local ${p.venue_name}.`, { href: venueManageHref(p.venue_id) });
+      return result(`Você agora é operador do local ${p.venue_name}.`, { href: venueHref(p.venue_slug) });
     default:
       return { ...FALLBACK };
   }
