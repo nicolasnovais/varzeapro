@@ -54,8 +54,21 @@ Rode no celular (ou DevTools a 375 px) e no desktop. Marque cada item.
 - [ ] Painel mostra "Meu time"; a carta mostra o escudo do time.
 - [ ] Master → "Últimas ações" mostra as ações de time com o nome do time.
 
+## Polimento
+- [ ] Cadastro: o medidor muda enquanto digita (Fraca, Média, Forte, Muito forte) e o checklist marca cada item.
+- [ ] "Gerar senha forte" preenche os dois campos, mostra a senha e "Copiar" funciona; o cadastro aceita a senha gerada.
+- [ ] O auxílio de senha aparece também em "Nova senha" (link de recuperação) e em Perfil → Segurança.
+- [ ] Onboarding, passo "Sua foto": "Criar avatar" abre o editor; salvar libera "Continuar" e a carta mostra o avatar.
+- [ ] Editor: a galeria tem 12 prontos; pele, cabelo, barba, camisa e detalhe mudam a prévia na hora; "Aleatório" não apaga o número.
+- [ ] Perfil: reabrir o editor traz os ajustes salvos; depois de enviar uma foto, o editor começa na galeria.
+- [ ] Com time, "Usar cores do meu time" pinta a camisa nas cores do time.
+- [ ] O número da camisa aparece na carta, no perfil público e no elenco; 0 e 100 são recusados.
+- [ ] Criar time: bolinhas de cor e combinações prontas trocam as cores e a prévia acompanha; "Outra cor" abre o seletor do sistema.
+- [ ] O escudo gerado (M3) mostra a sigla legível em cores claras e escuras, com a faixa diagonal e as três estrelas.
+- [ ] Editor de avatar, seletor de cores e auxílio de senha a 375 px sem rolagem horizontal.
+
 ## Produção
 - [ ] /jogador/{username} abre o perfil na URL da Vercel.
 - [ ] Console do navegador sem erros de CSP.
 - [ ] /time/{slug} e /convite/{codigo} abrem na URL da Vercel.
-- [ ] `npm test` passa; `supabase/tests/001` a `005` retornam OK.
+- [ ] `npm test` passa; `supabase/tests/001` a `006` retornam OK.
