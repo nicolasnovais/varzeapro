@@ -58,3 +58,17 @@ export function teamShareUrl(origin, slug) {
 export function inviteUrl(origin, code) {
   return `${origin}/convite/${code}`;
 }
+
+// Lê o slug de /quadra/{slug} (Vercel) ou de ?q={slug} (local).
+export function venueSlugFromLocation(pathname, search) {
+  const slug = (fromPathOrQuery(pathname, search, 'quadra', 'q') ?? '').trim().toLowerCase();
+  return SLUG_RE.test(slug) ? slug : null;
+}
+
+export function venueHref(slug) {
+  return `/app/quadra.html?q=${encodeURIComponent(slug)}`;
+}
+
+export function venueManageHref(id) {
+  return `/app/local.html?id=${encodeURIComponent(id)}`;
+}

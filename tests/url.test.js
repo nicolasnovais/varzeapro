@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   safeNextPath, usernameFromLocation, teamSlugFromLocation, inviteCodeFromLocation, teamHref, teamShareUrl, inviteUrl,
+  venueSlugFromLocation, venueHref, venueManageHref,
 } from '../assets/js/lib/url.js';
 
 const FALLBACK = '/app/painel.html';
@@ -48,4 +49,13 @@ test('links de time e convite', () => {
   assert.equal(teamHref('unidos-fc'), '/app/time.html?t=unidos-fc');
   assert.equal(teamShareUrl('https://varzeapro.vercel.app', 'unidos-fc'), 'https://varzeapro.vercel.app/time/unidos-fc');
   assert.equal(inviteUrl('https://varzeapro.vercel.app', 'ABCDEFGHJK'), 'https://varzeapro.vercel.app/convite/ABCDEFGHJK');
+});
+
+test('slug de quadra pelo caminho ou pela query', () => {
+  assert.equal(venueSlugFromLocation('/quadra/arena-vila-galvao', ''), 'arena-vila-galvao');
+  assert.equal(venueSlugFromLocation('/app/quadra.html', '?q=Arena-Centro'), 'arena-centro');
+  assert.equal(venueSlugFromLocation('/quadra/%E0%A4%A', ''), null);
+  assert.equal(venueSlugFromLocation('/app/quadra.html', '?q=<script>'), null);
+  assert.equal(venueHref('arena-centro'), '/app/quadra.html?q=arena-centro');
+  assert.equal(venueManageHref(12), '/app/local.html?id=12');
 });
