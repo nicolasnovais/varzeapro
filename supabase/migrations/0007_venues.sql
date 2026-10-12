@@ -134,7 +134,7 @@ create table public.court_prices (
 -- Helpers de leitura usados pelas políticas
 create or replace function public.can_moderate_region(p_region bigint)
 returns boolean language sql stable security definer set search_path = public
-as $$ select public.has_role('master') or public.has_role('moderator', p_region) $$;
+as $$ select public.has_role('master') or (p_region is not null and public.has_role('moderator', p_region)) $$;
 
 create or replace function public.is_venue_owner(p_venue bigint)
 returns boolean language sql stable security definer set search_path = public
@@ -143,8 +143,9 @@ as $$ select exists (select 1 from public.venues where id = p_venue and owner_id
 create or replace function public.is_venue_staff(p_venue bigint)
 returns boolean language sql stable security definer set search_path = public
 as $$
-  select public.is_venue_owner(p_venue)
-      or exists (select 1 from public.venue_operators where venue_id = p_venue and profile_id = auth.uid())
+  select not public.current_user_banned() and (
+         public.is_venue_owner(p_venue)
+      or exists (select 1 from public.venue_operators where venue_id = p_venue and profile_id = auth.uid()))
 $$;
 
 create or replace function public.can_see_venue(p_venue bigint)
@@ -153,8 +154,9 @@ as $$
   select exists (
     select 1 from public.venues v
      where v.id = p_venue
-       and (v.status = 'approved' or v.owner_id = auth.uid() or public.can_moderate_region(v.region_id)
-            or exists (select 1 from public.venue_operators o where o.venue_id = v.id and o.profile_id = auth.uid())))
+       and (v.status = 'approved' or (not public.current_user_banned() and (v.owner_id = auth.uid()
+            or public.can_moderate_region(v.region_id)
+            or exists (select 1 from public.venue_operators o where o.venue_id = v.id and o.profile_id = auth.uid())))))
 $$;
 
 create or replace function public.can_see_court(p_court bigint)
@@ -436,7 +438,7 @@ declare
   v public.venues := public.vp_require_venue_owner(p_venue);
   v_id bigint;
 begin
-  if p_kind not in ('facade', 'other') or char_length(coalesce(p_url, '')) > 500
+  if p_kind is null or p_kind not in ('facade', 'other') or char_length(coalesce(p_url, '')) > 500
      or coalesce(p_url, '') !~ ('/storage/v1/object/public/venues/' || v.id || '/[^/?]+(\?v=[0-9]+)?$') then
     raise exception 'VP_INVALID_VENUE';
   end if;
@@ -505,7 +507,7 @@ $$;
 create or replace function public.venues_near(
   p_lat double precision, p_lng double precision, p_meters int default 100, p_exclude bigint default null
 ) returns table (id bigint, name text, street text, number text, neighborhood text, status text, meters int)
-language plpgsql stable security definer set search_path = public
+language plpgsql volatile security definer set search_path = public
 as $$
 #variable_conflict use_column
 begin
@@ -515,9 +517,9 @@ begin
     select d.id, d.name, d.street, d.number, d.neighborhood, d.status, round(d.meters)::int
       from (
         select v.id, v.name, v.street, v.number, v.neighborhood, v.status,
-               2 * 6371000 * asin(sqrt(
+               2 * 6371000 * asin(least(1, sqrt(
                  power(sin(radians(v.lat - p_lat) / 2), 2)
-                 + cos(radians(p_lat)) * cos(radians(v.lat)) * power(sin(radians(v.lng - p_lng) / 2), 2))) as meters
+                 + cos(radians(p_lat)) * cos(radians(v.lat)) * power(sin(radians(v.lng - p_lng) / 2), 2)))) as meters
           from public.venues v
          where v.status in ('pending', 'approved') and v.lat is not null and v.id is distinct from p_exclude
       ) d
@@ -534,6 +536,7 @@ declare
   v public.venues := public.vp_require_moderator(p_venue);
   v_note text := nullif(btrim(p_note), '');
 begin
+  if p_approve is null then raise exception 'VP_INVALID_VENUE'; end if;
   if v.status <> 'pending' then raise exception 'VP_VENUE_STATE'; end if;
   if not p_approve and v_note is null then raise exception 'VP_NOTE_REQUIRED'; end if;
   if char_length(coalesce(v_note, '')) > 500 then raise exception 'VP_INVALID_VENUE'; end if;
@@ -554,11 +557,16 @@ declare
   v public.venues := public.vp_require_moderator(p_venue);
   v_note text := nullif(btrim(p_note), '');
 begin
+  if p_status is null then raise exception 'VP_VENUE_STATE'; end if;
   if not ((v.status = 'approved' and p_status = 'suspended') or (v.status = 'suspended' and p_status = 'approved')) then
     raise exception 'VP_VENUE_STATE';
   end if;
   if p_status = 'suspended' and v_note is null then raise exception 'VP_NOTE_REQUIRED'; end if;
   if char_length(coalesce(v_note, '')) > 500 then raise exception 'VP_INVALID_VENUE'; end if;
+  if p_status = 'approved' and exists (select 1 from public.venues x where x.id <> v.id and x.cep = v.cep
+       and x.number = v.number and x.status in ('pending', 'approved')) then
+    raise exception 'VP_VENUE_DUPLICATE';
+  end if;
   update public.venues
      set status = p_status, review_note = v_note, reviewed_by = auth.uid(), reviewed_at = now(), updated_at = now()
    where id = v.id;
@@ -612,7 +620,7 @@ declare
   v_name text := btrim(p_name);
   v_id bigint;
 begin
-  if char_length(coalesce(v_name, '')) not between 2 and 30 or p_modality not in ('campo', 'society', 'futsal') then
+  if char_length(coalesce(v_name, '')) not between 2 and 30 or p_modality is null or p_modality not in ('campo', 'society', 'futsal') then
     raise exception 'VP_INVALID_VENUE';
   end if;
   if p_court is null then
