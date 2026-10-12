@@ -16,6 +16,9 @@ const roles = await requireAnyRole(['master', 'moderator']);
 renderNavbar({ profile, roles });
 
 const regions = await getRegions();
+const modRegions = new Set(roles.filter((r) => r.role === 'moderator' && r.region_id != null).map((r) => r.region_id));
+const canModerateAll = roles.some((r) => r.role === 'master' || (r.role === 'moderator' && r.region_id == null));
+const canModerate = (v) => canModerateAll || modRegions.has(v.region_id);
 const regionName = (id) => regions.find((r) => r.id === id)?.name ?? '';
 const lists = {
   pending: document.querySelector('#pending-list'),
@@ -48,9 +51,10 @@ function pendingCard(v) {
     })
     .catch(() => { near.textContent = 'Não deu para checar duplicatas.'; });
   return h('li', { class: 'moderation-card' },
-    h('div', { class: 'moderation-card__photos' }, (v.photos ?? []).map((p) => h('figure', {},
+    (v.photos ?? []).length ? h('div', { class: 'moderation-card__photos' }, (v.photos ?? []).map((p) => h('figure', {},
       h('img', { src: p.url, alt: p.kind === 'facade' ? 'Fachada' : 'Foto', loading: 'lazy' }),
-      h('figcaption', {}, p.kind === 'facade' ? 'Fachada' : 'Foto')))),
+      h('figcaption', {}, p.kind === 'facade' ? 'Fachada' : 'Foto'))))
+      : h('p', { class: 'muted' }, 'Sem fotos.'),
     h('strong', {}, v.name),
     h('span', { class: 'muted' }, `${regionName(v.region_id)} · por @${v.owner?.username ?? '?'}`),
     h('span', {}, address(v)),
@@ -102,9 +106,9 @@ function suspendedCard(v) {
 async function loadAll() {
   const [pending, approved, suspended] = await Promise.all(['pending', 'approved', 'suspended'].map(getVenuesByStatus));
   const fill = (el, rows, card, empty) => el.replaceChildren(...(rows.length ? rows.map(card) : [h('li', { class: 'muted' }, empty)]));
-  fill(lists.pending, pending, pendingCard, 'Nenhum local aguardando.');
-  fill(lists.approved, approved, approvedCard, 'Nenhum local aprovado.');
-  fill(lists.suspended, suspended, suspendedCard, 'Nenhum local suspenso.');
+  fill(lists.pending, pending.filter(canModerate), pendingCard, 'Nenhum local aguardando.');
+  fill(lists.approved, approved.filter(canModerate), approvedCard, 'Nenhum local aprovado.');
+  fill(lists.suspended, suspended.filter(canModerate), suspendedCard, 'Nenhum local suspenso.');
 }
 
 loadAll().catch((err) => notifyError(err, 'venue-moderation'));
