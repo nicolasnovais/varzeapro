@@ -331,3 +331,9 @@
 }
 
 .avatar-upload__actions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+
+/* Mapa */
+.venue-map { height: 280px; border-radius: var(--r-md); border: 1px solid var(--border); overflow: hidden; background: var(--bg-2); }
+.venue-map--tall { height: 360px; }
+.map-popup { display: grid; gap: var(--s-1); color: #0B0F1A; min-width: 160px; }
+.map-error { color: var(--text-2); font-size: .85rem; }
