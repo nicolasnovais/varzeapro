@@ -54,3 +54,12 @@ export async function requireRole(role) {
   }
   return roles;
 }
+
+export async function requireAnyRole(wanted) {
+  const roles = await getMyRoles();
+  if (!roles.some((r) => wanted.includes(r.role))) {
+    renderBlocked('Acesso negado', 'Você não tem permissão para ver esta página.', false);
+    return halt();
+  }
+  return roles;
+}

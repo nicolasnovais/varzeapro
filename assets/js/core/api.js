@@ -350,11 +350,13 @@ export async function getVenuePrivate(id) {
   return rows?.[0] ?? null;
 }
 
-export async function getPendingVenues() {
+export async function getVenuesByStatus(status) {
   return unwrap(await supabase.from('venues')
     .select(`${VENUE_COLUMNS},photos:venue_photos(url,kind,position),owner:profiles!venues_owner_id_fkey(username)`)
-    .eq('status', 'pending').order('submitted_at')).map(sortVenue);
+    .eq('status', status).order('submitted_at')).map(sortVenue);
 }
+
+export const getPendingVenues = () => getVenuesByStatus('pending');
 
 export async function createVenue(name, regionId) {
   const rows = unwrap(await supabase.rpc('create_venue', { p_name: name, p_region_id: regionId }));

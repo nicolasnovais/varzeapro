@@ -1,0 +1,110 @@
+import { boot } from '../components/boot.js';
+import { h } from '../components/dom.js';
+import { requireAuth, requireOnboarding, requireAnyRole } from '../core/guard.js';
+import { getRegions, getVenuesByStatus, reviewVenue, setVenueStatus, venuesNear } from '../core/api.js';
+import { renderNavbar } from '../components/navbar.js';
+import { confirmDialog, promptDialog } from '../components/modal.js';
+import { showToast, notifyError } from '../components/toast.js';
+import { googleMapsUrl, formatCep } from '../lib/venue.js';
+import { venueHref } from '../lib/url.js';
+
+boot();
+
+const { profile } = await requireAuth();
+await requireOnboarding(profile);
+const roles = await requireAnyRole(['master', 'moderator']);
+renderNavbar({ profile, roles });
+
+const regions = await getRegions();
+const regionName = (id) => regions.find((r) => r.id === id)?.name ?? '';
+const lists = {
+  pending: document.querySelector('#pending-list'),
+  approved: document.querySelector('#approved-list'),
+  suspended: document.querySelector('#suspended-list'),
+};
+
+async function act(action, success) {
+  try {
+    await action();
+    showToast(success, 'success');
+    await loadAll();
+  } catch (err) {
+    notifyError(err, 'venue-moderation');
+  }
+}
+
+function address(v) {
+  return [v.street, v.number, v.complement, v.neighborhood, `${v.city ?? ''}/${v.state ?? ''}`, formatCep(v.cep)].filter(Boolean).join(', ');
+}
+
+function pendingCard(v) {
+  const near = h('p', { class: 'field-hint' }, 'Procurando locais próximos...');
+  venuesNear(v.lat, v.lng, v.id)
+    .then((rows) => {
+      near.textContent = rows.length
+        ? `Possíveis duplicatas: ${rows.map((n) => `${n.name} (${n.status === 'approved' ? 'aprovado' : 'em análise'}, ~${n.meters} m)`).join('; ')}`
+        : 'Nenhum outro local a menos de 100 m.';
+      near.classList.toggle('moderation-alert', rows.length > 0);
+    })
+    .catch(() => { near.textContent = 'Não deu para checar duplicatas.'; });
+  return h('li', { class: 'moderation-card' },
+    h('div', { class: 'moderation-card__photos' }, (v.photos ?? []).map((p) => h('figure', {},
+      h('img', { src: p.url, alt: p.kind === 'facade' ? 'Fachada' : 'Foto', loading: 'lazy' }),
+      h('figcaption', {}, p.kind === 'facade' ? 'Fachada' : 'Foto')))),
+    h('strong', {}, v.name),
+    h('span', { class: 'muted' }, `${regionName(v.region_id)} · por @${v.owner?.username ?? '?'}`),
+    h('span', {}, address(v)),
+    h('a', { href: googleMapsUrl(v.lat, v.lng), target: '_blank', rel: 'noopener' }, 'Conferir no Google Maps'),
+    near,
+    h('div', { class: 'moderation-card__actions' },
+      h('button', {
+        class: 'btn btn--primary btn--sm', type: 'button',
+        onclick: async () => {
+          if (await confirmDialog({ title: 'Aprovar local', message: `${v.name} vai aparecer na busca.`, confirmLabel: 'Aprovar' })) {
+            await act(() => reviewVenue(v.id, true, null), 'Local aprovado.');
+          }
+        },
+      }, 'Aprovar'),
+      h('button', {
+        class: 'btn btn--ghost btn--sm', type: 'button',
+        onclick: async () => {
+          const note = await promptDialog({ title: 'Recusar local', label: 'O que o dono precisa ajustar?', confirmLabel: 'Recusar', required: true, danger: true });
+          if (note) await act(() => reviewVenue(v.id, false, note), 'Local recusado.');
+        },
+      }, 'Recusar')));
+}
+
+function approvedCard(v) {
+  return h('li', { class: 'moderation-row' },
+    h('a', { href: venueHref(v.slug) }, v.name), h('span', { class: 'muted' }, regionName(v.region_id)),
+    h('button', {
+      class: 'btn btn--ghost btn--sm', type: 'button',
+      onclick: async () => {
+        const note = await promptDialog({ title: 'Suspender local', label: 'Motivo da suspensão', confirmLabel: 'Suspender', required: true, danger: true });
+        if (note) await act(() => setVenueStatus(v.id, 'suspended', note), 'Local suspenso.');
+      },
+    }, 'Suspender'));
+}
+
+function suspendedCard(v) {
+  return h('li', { class: 'moderation-row' },
+    h('strong', {}, v.name), h('span', { class: 'muted' }, v.review_note ?? ''),
+    h('button', {
+      class: 'btn btn--secondary btn--sm', type: 'button',
+      onclick: async () => {
+        if (await confirmDialog({ title: 'Reativar local', message: `${v.name} volta à busca.`, confirmLabel: 'Reativar' })) {
+          await act(() => setVenueStatus(v.id, 'approved', null), 'Local reativado.');
+        }
+      },
+    }, 'Reativar'));
+}
+
+async function loadAll() {
+  const [pending, approved, suspended] = await Promise.all(['pending', 'approved', 'suspended'].map(getVenuesByStatus));
+  const fill = (el, rows, card, empty) => el.replaceChildren(...(rows.length ? rows.map(card) : [h('li', { class: 'muted' }, empty)]));
+  fill(lists.pending, pending, pendingCard, 'Nenhum local aguardando.');
+  fill(lists.approved, approved, approvedCard, 'Nenhum local aprovado.');
+  fill(lists.suspended, suspended, suspendedCard, 'Nenhum local suspenso.');
+}
+
+loadAll().catch((err) => notifyError(err, 'venue-moderation'));

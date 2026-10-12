@@ -24,6 +24,10 @@ const ACTION_LABELS = {
   team_leave: 'saiu do', team_set_vice: 'mudou vice no', team_transfer_captaincy: 'passou a capitania do',
   team_request: 'pediu para entrar no', team_request_answer: 'respondeu pedido no', team_request_cancel: 'cancelou pedido no',
   team_invite_create: 'criou convite do', team_invite_revoke: 'revogou convite do', team_join_invite: 'entrou por convite no',
+  venue_create: 'criou o local', venue_submit: 'enviou para análise o local', venue_approve: 'aprovou o local',
+  venue_reject: 'recusou o local', venue_suspend: 'suspendeu o local', venue_reactivate: 'reativou o local',
+  venue_operator_add: 'adicionou operador no local', venue_operator_remove: 'removeu operador do local',
+  court_update: 'mexeu na agenda do local',
 };
 
 const regions = await getRegions();
@@ -112,8 +116,9 @@ async function loadAudit() {
   auditList.replaceChildren(...(entries.length ? entries.map((entry) => {
     const target = knownUsers.get(entry.target_id);
     const player = entry.payload?.player ? ` (@${entry.payload.player})` : '';
-    const targetName = entry.payload?.team_name
-      ? `${entry.payload.team_name}${player}`
+    const groupName = entry.payload?.team_name ?? entry.payload?.venue_name;
+    const targetName = groupName
+      ? `${groupName}${player}`
       : (target?.username ? `@${target.username}` : entry.target_id?.slice(0, 8));
     const role = entry.payload?.role ? ` (${ROLE_LABELS[entry.payload.role] ?? entry.payload.role})` : '';
     return h('li', {},
