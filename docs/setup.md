@@ -151,3 +151,5 @@ O `pg_cron` do Supabase encerra os prazos de 48 horas e expira pedidos antigos a
 minutos (job `vp-team-deadlines`). Para conferir, rode no SQL Editor:
 
     select jobname, schedule, active from cron.job;
+
+**Atualização (Fase 3A):** o arquivo passou a mandar também os e-mails da moderação de locais (`venue_approved` e `venue_rejected`). Depois de cada mudança em `apps-script/avisos-email.gs`, abra o projeto `VarzeaPro Resumo` no Apps Script, substitua todo o conteúdo do arquivo `avisos-email.gs` pelo do repositório e salve. O gatilho de 15 minutos continua o mesmo.

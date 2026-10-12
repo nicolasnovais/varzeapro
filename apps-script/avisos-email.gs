@@ -1,5 +1,5 @@
 /**
- * VarzeaPro · E-mails dos avisos importantes: inclusão em time, pedido de entrada e capitania.
+ * VarzeaPro · E-mails dos avisos importantes: inclusão em time, pedido de entrada, capitania e moderação de locais.
  * Fica no mesmo projeto do resumo diário e usa as mesmas propriedades do script.
  * Instalação: docs/setup.md, seção 8.
  */
@@ -58,6 +58,18 @@ function mensagem_(aviso) {
         assunto: 'Você é o novo capitão do ' + time,
         texto: 'A capitania do ' + time + ' foi transferida para você.',
         link: link,
+      };
+    case 'venue_approved':
+      return {
+        assunto: 'Seu local ' + p.venue_name + ' foi aprovado',
+        texto: 'O ' + p.venue_name + ' passou pela moderação e já aparece na busca de quadras.',
+        link: APP_URL + '/app/local.html?id=' + p.venue_id,
+      };
+    case 'venue_rejected':
+      return {
+        assunto: 'Seu local ' + p.venue_name + ' precisa de ajustes',
+        texto: 'A moderação pediu ajustes no ' + p.venue_name + ': ' + p.note + '. Corrija e envie de novo.',
+        link: APP_URL + '/app/local.html?id=' + p.venue_id,
       };
     default:
       return null;

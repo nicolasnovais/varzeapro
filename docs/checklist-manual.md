@@ -67,8 +67,26 @@ Rode no celular (ou DevTools a 375 px) e no desktop. Marque cada item.
 - [ ] O escudo gerado (M3) mostra a sigla legível em cores claras e escuras, com a faixa diagonal e as três estrelas.
 - [ ] Editor de avatar, seletor de cores e auxílio de senha a 375 px sem rolagem horizontal.
 
+## Locais
+- [ ] "Cadastrar meu local" cria o rascunho e abre a gestão com o aviso de boas-vindas.
+- [ ] CEP + "Buscar" preenche rua, bairro e cidade; CEP inexistente pede o endereço à mão.
+- [ ] Pino no mapa por toque e por "Usar minha localização"; "Salvar dados" grava.
+- [ ] Fotos: a fachada e até 8 no total; a nona não entra.
+- [ ] Pix inválido para o tipo é recusado; o válido salva.
+- [ ] Quadra com grade, pico e preços da lista; faixas sobrepostas são recusadas.
+- [ ] Horário extra e bloqueio entram e saem.
+- [ ] Operador por @username, até 3.
+- [ ] O status lista o que falta; com tudo pronto, "Enviar para análise" mostra as duplicatas próximas antes de enviar.
+- [ ] Mesmo CEP e número de um local em análise ou aprovado é recusado.
+- [ ] Moderação: recusar exige motivo; o dono vê o aviso no sino e recebe e-mail em até 15 minutos.
+- [ ] Aprovar: o local aparece na busca, no mapa e em /quadra/{slug} com os horários livres e o pico.
+- [ ] Endereço e fachada ficam travados depois do envio.
+- [ ] Suspender tira da busca; reativar devolve.
+- [ ] Conta comum vê "Acesso negado" em /app/moderacao.html.
+- [ ] Tudo a 375 px sem rolagem horizontal; console sem erro de CSP (mapa e ViaCEP carregam).
+
 ## Produção
 - [ ] /jogador/{username} abre o perfil na URL da Vercel.
 - [ ] Console do navegador sem erros de CSP.
 - [ ] /time/{slug} e /convite/{codigo} abrem na URL da Vercel.
-- [ ] `npm test` passa; `supabase/tests/001` a `006` retornam OK.
+- [ ] `npm test` passa; `supabase/tests/001` a `007` retornam OK.
