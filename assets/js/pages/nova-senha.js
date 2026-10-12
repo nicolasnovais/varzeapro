@@ -4,11 +4,13 @@ import { waitForSession, updatePassword } from '../core/auth.js';
 import { validatePassword, isEmpty } from '../lib/validate.js';
 import { showToast } from '../components/toast.js';
 import { clearFieldErrors, showFieldErrors, withBusy } from '../components/form-utils.js';
+import { attachPasswordHelper } from '../components/password-helper.js';
 
 boot();
 
 const status = document.querySelector('#status');
 const form = document.querySelector('#new-password-form');
+attachPasswordHelper({ input: form.password, confirmInput: form.password2 });
 
 const session = await waitForSession();
 if (!session) {

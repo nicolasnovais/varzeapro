@@ -4,12 +4,14 @@ import { signUp, signInWithGoogle, getSession } from '../core/auth.js';
 import { validateEmail, validatePassword, isEmpty } from '../lib/validate.js';
 import { notifyError } from '../components/toast.js';
 import { clearFieldErrors, showFieldErrors, withBusy } from '../components/form-utils.js';
+import { attachPasswordHelper } from '../components/password-helper.js';
 
 boot();
 
 if (await getSession()) window.location.replace('/app/painel.html');
 
 const form = document.querySelector('#signup-form');
+attachPasswordHelper({ input: form.password, confirmInput: form.password2 });
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
   clearFieldErrors(form);

@@ -263,3 +263,19 @@
 .notif__text:hover { color: var(--neon); }
 .notif__time { font-size: .75rem; color: var(--text-2); }
 .notif__actions { display: flex; gap: var(--s-2); margin-top: var(--s-1); }
+
+/* Auxílio de senha */
+.pw-helper { display: grid; gap: var(--s-2); margin-top: var(--s-2); }
+.pw-meter { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.pw-meter__seg { height: 6px; border-radius: 3px; background: var(--surface-2); }
+.pw-meter[data-score='0'] .is-on { background: var(--danger); }
+.pw-meter[data-score='1'] .is-on { background: var(--gold); }
+.pw-meter[data-score='2'] .is-on { background: var(--neon-dim); }
+.pw-meter[data-score='3'] .is-on { background: var(--neon); }
+.pw-meter__label { color: var(--text-2); font-size: .8rem; }
+.pw-meter__label:empty { display: none; }
+.pw-checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: .8rem; color: var(--text-2); }
+.pw-checks li::before { content: '○'; display: inline-block; width: 1.3em; }
+.pw-checks li.is-ok { color: var(--text); }
+.pw-checks li.is-ok::before { content: '✓'; color: var(--neon); }
+.pw-helper__actions { display: flex; flex-wrap: wrap; gap: var(--s-2); }

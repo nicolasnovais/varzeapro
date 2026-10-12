@@ -9,6 +9,7 @@ import { createAvatarUpload } from '../components/avatar-upload.js';
 import { basicsFieldset, readBasics, attributesFieldset, readAttributes } from '../components/profile-fields.js';
 import { showToast, notifyError } from '../components/toast.js';
 import { clearFieldErrors, showFieldErrors, withBusy } from '../components/form-utils.js';
+import { attachPasswordHelper } from '../components/password-helper.js';
 import {
   validateBasics, validatePositionFoot, validateAttributes, validatePassword, isEmpty,
 } from '../lib/validate.js';
@@ -67,6 +68,7 @@ form.addEventListener('submit', async (event) => {
 });
 
 const passwordForm = document.querySelector('#password-form');
+const passwordHelper = attachPasswordHelper({ input: passwordForm.password, confirmInput: passwordForm.password2 });
 passwordForm.addEventListener('submit', async (event) => {
   event.preventDefault();
   clearFieldErrors(passwordForm);
@@ -80,6 +82,7 @@ passwordForm.addEventListener('submit', async (event) => {
   await withBusy(passwordForm, async () => {
     await updatePassword(password);
     passwordForm.reset();
+    passwordHelper.update();
     showToast('Senha alterada!', 'success');
   }, 'password-change');
 });
