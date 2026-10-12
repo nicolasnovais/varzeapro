@@ -36,7 +36,7 @@ O plano está dividido em arquivos. Execute as tarefas na ordem numérica.
 - Avatar exportado: 512×512, WebP qualidade 0.9, JPEG se o navegador não gerar WebP, até 2 MB (limite do bucket `avatars`).
 - Senha mínima (bloqueia o envio): 8 caracteres, com letra e número, igual a `validatePassword`. Gerador: 16 caracteres por padrão, `crypto.getRandomValues`, sem `0 O o 1 l I`.
 - Escudo gerado: só o modelo M3. Sem coluna nova em `teams`.
-- Entrega contínua: depois de cada tarefa, `main` recebe fast-forward da branch `fase-2-5-polimento` e push, para chegar à Vercel. Exceção: as Tarefas 8 e 9 gravam colunas novas e só vão para a `main` depois de o usuário confirmar que a migração `0006` rodou (Tarefa 7).
+- Entrega contínua: depois de cada tarefa, `main` recebe fast-forward da branch `fase-2-5-polimento` e push, para chegar à Vercel. Exceção: o commit da API da Tarefa 7 (`PUBLIC_COLUMNS`/`EDITABLE_FIELDS`) e as Tarefas 8 e 9 gravam ou leem colunas novas e só vão para a `main` depois de o usuário confirmar que a migração `0006` rodou.
 
 ## Esclarecimentos da spec
 
@@ -49,6 +49,8 @@ Decisões de detalhe tomadas ao escrever o plano. Nenhuma muda o comportamento a
 5. **Salvar avatar grava o número:** salvar o avatar grava `shirt_number = config.number` (nulo se o campo do editor estiver vazio). Mudar o número no formulário do perfil não regenera a imagem.
 6. **Gatilho separado:** a validação de `shirt_number` e `avatar_config` fica num gatilho próprio (`profiles_check_avatar`), para não reescrever a função grande `profiles_before_write` da Fase 1.
 7. **Formulário de edição do time** (`pages/time.js`) não tem prévia ao vivo hoje e continua sem; ganha só o seletor de cores, que vem do `teamFieldset` compartilhado.
+8. **Presets são ações:** as predefinições da galeria no editor de avatar aplicam um preset; não têm `aria-pressed`, porque depois de qualquer ajuste nenhum preset fica "selecionado".
+9. **`createAvatarUpload` lê o estado salvo:** recebe `getAvatarState()` (devolve `{ config, shirtNumber, teamColors }`) e `onAvatarSaved(config)`, em vez das opções fixas `config`/`shirtNumber`/`teamColors` e de `onAvatarSaved(blob, config)`. Assim o editor sempre reabre com o último estado salvo; o blob segue por `onProcessed`.
 
 ## Mapa de arquivos
 
@@ -98,7 +100,7 @@ npm test   # esperado: 50 testes passando
 
 ## Rotina de entrega de cada tarefa
 
-Depois do commit de cada tarefa (respeitando a exceção das Tarefas 8 e 9):
+Depois do commit de cada tarefa (respeitando a exceção da migração 0006):
 
 ```bash
 npm test

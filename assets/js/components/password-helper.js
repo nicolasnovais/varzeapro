@@ -14,8 +14,12 @@ export function attachPasswordHelper({ input, confirmInput }) {
   const segments = [0, 1, 2, 3].map(() => h('span', { class: 'pw-meter__seg' }));
   const meter = h('div', { class: 'pw-meter', 'aria-hidden': 'true' }, segments);
   const strength = h('small', { class: 'pw-meter__label', 'aria-live': 'polite' });
-  const items = PASSWORD_CHECKS.map((check) => h('li', { dataset: { key: check.key } },
-    check.label, check.required ? null : h('span', { class: 'muted' }, ' (recomendado)')));
+  const itemStatus = {};
+  const items = PASSWORD_CHECKS.map((check) => {
+    itemStatus[check.key] = h('span', { class: 'visually-hidden' }, 'pendente');
+    return h('li', { dataset: { key: check.key } },
+      check.label, check.required ? null : h('span', { class: 'muted' }, ' (recomendado)'), ' ', itemStatus[check.key]);
+  });
   const status = h('small', { class: 'field-hint', 'aria-live': 'polite' });
   const generate = h('button', { class: 'btn btn--secondary btn--sm', type: 'button' }, 'Gerar senha forte');
   const copy = h('button', { class: 'btn btn--ghost btn--sm', type: 'button', hidden: true }, 'Copiar');
@@ -25,8 +29,26 @@ export function attachPasswordHelper({ input, confirmInput }) {
     const lit = input.value ? score + 1 : 0;
     meter.dataset.score = String(score);
     segments.forEach((segment, i) => segment.classList.toggle('is-on', i < lit));
-    strength.textContent = label ? `Força: ${label}` : '';
-    items.forEach((li) => li.classList.toggle('is-ok', checks[li.dataset.key]));
+    const text = label ? `Força: ${label}` : '';
+    if (strength.textContent !== text) strength.textContent = text;
+    items.forEach((li) => {
+      const ok = Boolean(checks[li.dataset.key]);
+      li.classList.toggle('is-ok', ok);
+      itemStatus[li.dataset.key].textContent = ok ? 'concluído' : 'pendente';
+    });
+  };
+
+  const reset = () => {
+    copy.hidden = true;
+    status.textContent = '';
+    for (const field of [input, confirmInput]) {
+      if (!field || field.type !== 'text') continue;
+      const toggle = field.closest('.password-field')?.querySelector('.password-field__toggle');
+      if (toggle) toggle.click();
+      else field.type = 'password';
+    }
+    for (const field of [input, confirmInput]) if (field) field.type = 'password';
+    update();
   };
 
   generate.addEventListener('click', () => {
@@ -60,5 +82,5 @@ export function attachPasswordHelper({ input, confirmInput }) {
     status);
   const field = input.closest('.field');
   field.insertBefore(helper, field.querySelector('.field-error'));
-  return { update };
+  return { update, reset };
 }

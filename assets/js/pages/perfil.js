@@ -96,7 +96,7 @@ passwordForm.addEventListener('submit', async (event) => {
   await withBusy(passwordForm, async () => {
     await updatePassword(password);
     passwordForm.reset();
-    passwordHelper.update();
+    passwordHelper.reset();
     showToast('Senha alterada!', 'success');
   }, 'password-change');
 });

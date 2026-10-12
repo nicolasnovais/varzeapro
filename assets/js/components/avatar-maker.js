@@ -47,7 +47,7 @@ export async function renderAvatarBlob(config, size = AVATAR_MAX) {
     if (c.number) await drawNumber(ctx, c, size / 120);
     return await canvasToUpload(canvas, 0.9);
   } catch (err) {
-    if (/^VP_/.test(err?.message ?? '')) throw err;
+    if (err?.message === 'VP_IMAGE_TOO_BIG') throw err;
     console.error('[VarzeaPro:avatar-render]', err);
     throw new Error('VP_AVATAR_RENDER');
   } finally {
