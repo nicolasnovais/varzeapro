@@ -1,0 +1,113 @@
+import { boot } from '../components/boot.js';
+import { h } from '../components/dom.js';
+import { requireAuth, requireOnboarding } from '../core/guard.js';
+import { getMyRoles, getVenueBySlug, getCourtBusy } from '../core/api.js';
+import { renderNavbar } from '../components/navbar.js';
+import { createVenuesMap } from '../components/venue-map.js';
+import { notifyError } from '../components/toast.js';
+import { MODALITIES } from '../lib/team.js';
+import { formatCents, DURATIONS, DURATION_LABELS, googleMapsUrl, formatPhone, WEEKDAY_LABELS, formatCep } from '../lib/venue.js';
+import { freeStarts, priceFor, saoPauloToday, addDays, weekdayOf } from '../lib/schedule.js';
+import { venueSlugFromLocation, venueManageHref } from '../lib/url.js';
+
+boot();
+
+const { profile } = await requireAuth();
+await requireOnboarding(profile);
+const roles = await getMyRoles();
+renderNavbar({ profile, roles });
+
+const root = document.querySelector('#content');
+const slug = venueSlugFromLocation(window.location.pathname, window.location.search);
+const venue = slug ? await getVenueBySlug(slug) : null;
+
+function priceTable(court) {
+  const rows = DURATIONS.map((m) => court.prices?.find((p) => p.minutes === m)).filter(Boolean);
+  if (!rows.length) return h('p', { class: 'muted' }, 'Sem preços cadastrados.');
+  return h('table', { class: 'price-table' },
+    h('thead', {}, h('tr', {}, h('th', {}, 'Duração'), h('th', {}, 'Normal'), h('th', {}, 'Pico'))),
+    h('tbody', {}, rows.map((p) => h('tr', {},
+      h('td', {}, DURATION_LABELS[p.minutes]), h('td', {}, formatCents(p.price_cents)), h('td', {}, formatCents(p.peak_price_cents))))),
+    h('caption', { class: 'field-hint' }, 'Valor por jogador.'));
+}
+
+function agenda(court) {
+  const today = saoPauloToday();
+  const days = Array.from({ length: 7 }, (_, i) => addDays(today, i));
+  const offered = DURATIONS.filter((m) => court.prices?.some((p) => p.minutes === m));
+  let day = today;
+  let minutes = offered[0];
+  const slots = h('ul', { class: 'slot-list', 'aria-live': 'polite' });
+  const dayButtons = days.map((d) => h('button', {
+    class: 'chip', type: 'button', 'aria-pressed': String(d === day),
+    onclick: () => { day = d; refresh(); },
+  }, i18nDay(d, today)));
+  const durationSelect = h('select', { 'aria-label': 'Duração', onchange: () => { minutes = Number(durationSelect.value); refresh(); } },
+    offered.map((m) => h('option', { value: m }, DURATION_LABELS[m])));
+
+  async function refresh() {
+    dayButtons.forEach((b, i) => b.setAttribute('aria-pressed', String(days[i] === day)));
+    if (!minutes) {
+      slots.replaceChildren(h('li', { class: 'muted' }, 'Sem durações com preço.'));
+      return;
+    }
+    slots.replaceChildren(h('li', { class: 'muted' }, 'Carregando...'));
+    try {
+      const from = new Date(`${day}T00:00:00-03:00`).toISOString();
+      const to = new Date(`${addDays(day, 1)}T00:00:00-03:00`).toISOString();
+      const busy = await getCourtBusy(court.id, from, to);
+      const free = freeStarts({ date: day, minutes, hours: court.hours, extras: court.extras, peaks: court.peaks, busy });
+      slots.replaceChildren(...(free.length ? free.map((s) => h('li', { class: `slot${s.isPeak ? ' slot--peak' : ''}` },
+        h('strong', {}, s.start), h('small', {}, formatCents(priceFor(court.prices, minutes, s.isPeak))),
+        s.isPeak ? h('small', {}, 'pico') : null))
+        : [h('li', { class: 'muted' }, 'Nenhum horário livre nesse dia.')]));
+    } catch (err) {
+      notifyError(err, 'court-agenda');
+    }
+  }
+
+  refresh();
+  return h('div', { class: 'stack agenda' },
+    h('div', { class: 'chips day-chips' }, dayButtons),
+    h('label', { class: 'agenda__duration' }, 'Duração ', durationSelect),
+    slots);
+}
+
+function i18nDay(date, today) {
+  if (date === today) return 'Hoje';
+  if (date === addDays(today, 1)) return 'Amanhã';
+  const [, month, dayNumber] = date.split('-');
+  return `${WEEKDAY_LABELS[weekdayOf(date)].slice(0, 3)} ${dayNumber}/${month}`;
+}
+
+if (!venue) {
+  root.replaceChildren(h('div', { class: 'panel stack' },
+    h('h1', {}, 'Quadra não encontrada'),
+    h('p', { class: 'muted' }, 'O endereço pode estar errado ou o local não está disponível.'),
+    h('a', { class: 'btn btn--secondary', href: '/app/quadras.html' }, 'Ver quadras')));
+} else {
+  document.title = `${venue.name} · VarzeaPro`;
+  const mapBox = h('div', { class: 'venue-map' });
+  const address = [venue.street, venue.number, venue.complement, venue.neighborhood, `${venue.city}/${venue.state}`, formatCep(venue.cep)]
+    .filter(Boolean).join(', ');
+  root.replaceChildren(
+    h('section', { class: 'stack' },
+      h('div', { class: 'page-head' },
+        h('h1', {}, venue.name),
+        venue.owner_id === profile.id ? h('a', { class: 'btn btn--secondary btn--sm', href: venueManageHref(venue.id) }, 'Gerenciar') : null),
+      h('ul', { class: 'venue-gallery' }, (venue.photos ?? []).map((p) => h('li', {},
+        h('img', { src: p.url, alt: p.kind === 'facade' ? `Fachada do ${venue.name}` : `Foto do ${venue.name}`, loading: 'lazy' })))),
+      venue.description ? h('p', {}, venue.description) : null,
+      h('p', { class: 'muted' }, address),
+      h('div', { class: 'venue-actions' },
+        h('a', { class: 'btn btn--secondary btn--sm', href: googleMapsUrl(venue.lat, venue.lng), target: '_blank', rel: 'noopener' }, 'Como chegar'),
+        venue.phone ? h('a', { class: 'btn btn--ghost btn--sm', href: `tel:+55${venue.phone}` }, formatPhone(venue.phone)) : null),
+      mapBox),
+    ...(venue.courts ?? []).filter((c) => c.active).map((court) => h('section', { class: 'panel stack' },
+      h('h2', {}, court.name, h('span', { class: 'badge' }, MODALITIES[court.modality]?.label ?? court.modality)),
+      priceTable(court),
+      h('h3', {}, 'Horários livres'),
+      agenda(court))),
+    h('div', { id: 'booking-slot' }));
+  createVenuesMap(mapBox, [venue]).catch(() => mapBox.replaceChildren(h('p', { class: 'map-error' }, 'Não deu para carregar o mapa.')));
+}

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quadras · VarzeaPro</title>
+  <meta name="theme-color" content="#0B0F1A">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="/assets/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="/assets/css/tokens.css">
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/components.css">
+  <script type="module" src="/assets/js/pages/quadras.js"></script>
+</head>
+<body>
+  <main class="container page stack">
+    <div class="page-head">
+      <h1>Quadras</h1>
+      <a class="btn btn--secondary btn--sm" href="/app/local-novo.html">Cadastrar meu local</a>
+    </div>
+    <form id="filters" class="panel filters" role="search">
+      <div class="field">
+        <label for="f-search">Buscar</label>
+        <input id="f-search" name="search" type="search" placeholder="Nome ou bairro" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="f-region">Cidade</label>
+        <select id="f-region" name="region"></select>
+      </div>
+      <div class="field">
+        <label for="f-modality">Modalidade</label>
+        <select id="f-modality" name="modality"></select>
+      </div>
+      <button class="btn btn--secondary" type="submit">Filtrar</button>
+    </form>
+    <div class="view-toggle" role="group" aria-label="Visualização">
+      <button id="view-list" class="btn btn--ghost btn--sm" type="button" aria-pressed="true">Lista</button>
+      <button id="view-map" class="btn btn--ghost btn--sm" type="button" aria-pressed="false">Mapa</button>
+    </div>
+    <ul id="venue-list" class="venue-list" aria-live="polite"></ul>
+    <div id="venue-map" class="venue-map venue-map--tall" hidden></div>
+    <button id="more-btn" class="btn btn--ghost btn--block" type="button" hidden>Carregar mais</button>
+  </main>
+</body>
+</html>

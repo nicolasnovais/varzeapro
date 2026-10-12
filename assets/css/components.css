@@ -386,3 +386,28 @@
 .court-form__active input { width: auto; min-height: auto; accent-color: var(--neon); }
 .exception-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-1); }
 .exception-list li { display: flex; flex-wrap: wrap; gap: var(--s-2); align-items: center; justify-content: space-between; font-size: .9rem; }
+
+/* Busca e página do local */
+.page-head { display: flex; flex-wrap: wrap; gap: var(--s-2); align-items: center; justify-content: space-between; }
+.view-toggle { display: flex; gap: var(--s-2); }
+.view-toggle [aria-pressed='true'] { border-color: var(--neon); color: var(--neon); }
+.venue-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-3); }
+.venue-card { border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); }
+.venue-card__link { display: flex; gap: var(--s-3); align-items: center; padding: var(--s-2); color: var(--text); text-decoration: none; min-width: 0; }
+.venue-card__link:hover strong { color: var(--neon); }
+.venue-card__photo { width: 72px; height: 72px; flex: 0 0 72px; border-radius: var(--r-sm); object-fit: cover; background: var(--bg-2); }
+.venue-card__body { display: grid; gap: 2px; min-width: 0; }
+.venue-card__tags { font-size: .8rem; color: var(--neon); }
+.venue-gallery { list-style: none; margin: 0; padding: 0; display: flex; gap: var(--s-2); overflow-x: auto; scroll-snap-type: x mandatory; }
+.venue-gallery li { flex: 0 0 auto; scroll-snap-align: start; }
+.venue-gallery img { width: 200px; height: 200px; object-fit: cover; border-radius: var(--r-md); background: var(--bg-2); }
+.venue-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.price-table { width: 100%; border-collapse: collapse; caption-side: bottom; }
+.price-table th, .price-table td { text-align: left; padding: var(--s-1) var(--s-2); border-bottom: 1px solid var(--border); }
+.day-chips { overflow-x: auto; flex-wrap: nowrap; padding-bottom: var(--s-1); }
+.day-chips .chip { flex: 0 0 auto; }
+.agenda__duration select { width: auto; display: inline-block; }
+.slot-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: var(--s-2); }
+.slot { display: grid; gap: 2px; justify-items: center; padding: var(--s-2); border: 1px solid var(--border); border-radius: var(--r-sm); }
+.slot--peak { border-color: var(--gold); }
+.slot--peak small:last-child { color: var(--gold); }
