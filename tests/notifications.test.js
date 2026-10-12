@@ -51,3 +51,15 @@ test('tipo desconhecido e payload vazio não quebram', () => {
     { text: 'Você tem um novo aviso.', href: '/app/notificacoes.html', canRespond: false });
   assert.equal(describeNotification({ type: 'team_removed', payload: {} }).href, '/app/times.html');
 });
+
+test('avisos de locais levam à gestão do local', () => {
+  const venue = { venue_id: 9, venue_name: 'Arena Centro', venue_slug: 'arena-centro' };
+  assert.deepEqual(describeNotification({ type: 'venue_approved', payload: venue }),
+    { text: 'Seu local Arena Centro foi aprovado e já aparece na busca.', href: '/app/local.html?id=9', canRespond: false });
+  assert.equal(describeNotification({ type: 'venue_rejected', payload: { ...venue, note: 'Foto escura' } }).text,
+    'Seu local Arena Centro precisa de ajustes: Foto escura');
+  assert.equal(describeNotification({ type: 'venue_suspended', payload: { ...venue, note: 'Denúncia' } }).text,
+    'Seu local Arena Centro foi suspenso: Denúncia');
+  assert.equal(describeNotification({ type: 'venue_operator_added', payload: venue }).text,
+    'Você agora é operador do local Arena Centro.');
+});

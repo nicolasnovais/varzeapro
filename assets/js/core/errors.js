@@ -40,6 +40,20 @@ export const MESSAGES = {
   VP_SHIRT_NUMBER: 'O número da camisa vai de 1 a 99.',
   VP_AVATAR_CONFIG: 'Não deu para salvar o avatar. Tente de novo.',
   VP_AVATAR_RENDER: 'Não deu para gerar o avatar. Envie uma foto.',
+  VP_INVALID_VENUE: 'Confira os dados do local.',
+  VP_VENUE_NOT_FOUND: 'Local ou quadra não encontrado.',
+  VP_NOT_VENUE_OWNER: 'Só o dono do local pode fazer isso.',
+  VP_VENUE_LOCKED: 'O endereço e a foto da fachada não mudam depois do envio. Fale com a moderação.',
+  VP_VENUE_STATE: 'Esse local não permite essa ação agora.',
+  VP_VENUE_INCOMPLETE: 'Complete o endereço, o pino, as fotos (com a fachada), o telefone, o Pix e ao menos uma quadra com horário e preço.',
+  VP_VENUE_DUPLICATE: 'Esse local já está no app. Fale com a moderação se ele for seu.',
+  VP_PHOTO_LIMIT: 'O local pode ter até 8 fotos.',
+  VP_PIX_INVALID: 'Chave Pix inválida para o tipo escolhido.',
+  VP_NOTE_REQUIRED: 'Escreva o motivo.',
+  VP_OPERATOR_LIMIT: 'O local já tem 3 operadores.',
+  VP_OPERATOR_INVALID: 'Esse jogador já gerencia o local.',
+  VP_HOURS_INVALID: 'Confira os horários: de 30 em 30 minutos, o fim depois do início e sem faixas sobrepostas.',
+  VP_PRICE_INVALID: 'Escolha um valor da lista (R$ 5 a R$ 50 por jogador) para cada duração.',
 };
 
 const AUTH_PATTERNS = [
@@ -64,6 +78,7 @@ export function translateError(err) {
     if (message.includes('teams_name_active')) return MESSAGES.VP_TEAM_NAME_TAKEN;
     if (message.includes('requests_one_pending')) return MESSAGES.VP_REQUEST_PENDING;
     if (message.includes('team_members_')) return MESSAGES.CONFLICT;
+    if (message.includes('venues_address_active')) return MESSAGES.VP_VENUE_DUPLICATE;
     return MESSAGES.DUPLICATE;
   }
   if (err.code === '42501' || /row-level security|permission denied/i.test(message)) return MESSAGES.VP_FORBIDDEN;

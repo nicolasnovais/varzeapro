@@ -1,5 +1,6 @@
 // Único ponto de acesso ao banco. Páginas nunca chamam o Supabase direto.
 import { supabase } from './supabase.js';
+import { processAvatar } from '../lib/image.js';
 
 const PUBLIC_COLUMNS = [
   'id', 'username', 'full_name', 'nickname', 'region_id', 'neighborhood', 'position', 'foot', 'height_cm',
@@ -300,4 +301,152 @@ export function subscribeNotifications(profileId, onInsert) {
       (change) => onInsert(change.new))
     .subscribe();
   return () => supabase.removeChannel(channel);
+}
+
+// Locais e quadras (Fase 3A)
+const VENUE_COLUMNS = [
+  'id', 'slug', 'name', 'owner_id', 'region_id', 'cep', 'street', 'number', 'complement', 'neighborhood', 'city',
+  'state', 'lat', 'lng', 'phone', 'description', 'status', 'review_note', 'reviewed_at', 'submitted_at', 'created_at',
+].join(',');
+const COURT_COLUMNS = 'id,name,modality,active,hours:court_hours(weekday,opens,closes),peaks:court_peaks(weekday,starts,ends),'
+  + 'prices:court_prices(minutes,price_cents,peak_price_cents),extras:court_extra_windows(id,day,starts,ends),'
+  + 'blocks:court_blocks(id,starts_at,ends_at,reason)';
+const VENUE_FULL = `${VENUE_COLUMNS},photos:venue_photos(id,url,kind,position),courts(${COURT_COLUMNS}),`
+  + `operators:venue_operators(profile:profiles(${PUBLIC_COLUMNS}))`;
+
+function sortVenue(venue) {
+  if (!venue) return venue;
+  venue.photos?.sort((a, b) => a.position - b.position);
+  venue.courts?.sort((a, b) => a.id - b.id);
+  return venue;
+}
+
+export async function listVenues({ regionId = null, modality = null, search = '', limit = 30, offset = 0 } = {}) {
+  let query = supabase.from('venues')
+    .select(`${VENUE_COLUMNS},photos:venue_photos(url,kind,position),courts!inner(id,name,modality,active)`)
+    .eq('status', 'approved').eq('courts.active', true)
+    .order('name').range(offset, offset + limit - 1);
+  if (regionId) query = query.eq('region_id', regionId);
+  if (modality) query = query.eq('courts.modality', modality);
+  const term = search.trim().replace(/[%,()]/g, '');
+  if (term) query = query.or(`name.ilike.%${term}%,neighborhood.ilike.%${term}%`);
+  return unwrap(await query).map(sortVenue);
+}
+
+export async function getVenueBySlug(slug) {
+  return sortVenue(unwrap(await supabase.from('venues').select(VENUE_FULL).eq('slug', slug).maybeSingle()));
+}
+
+export async function getVenueById(id) {
+  return sortVenue(unwrap(await supabase.from('venues').select(VENUE_FULL).eq('id', id).maybeSingle()));
+}
+
+export async function getMyVenues() {
+  return unwrap(await supabase.from('venues').select(VENUE_COLUMNS).eq('owner_id', await myId()).order('created_at'));
+}
+
+export async function getVenuePrivate(id) {
+  const rows = unwrap(await supabase.rpc('venue_private', { p_venue: id }));
+  return rows?.[0] ?? null;
+}
+
+export async function getPendingVenues() {
+  return unwrap(await supabase.from('venues')
+    .select(`${VENUE_COLUMNS},photos:venue_photos(url,kind,position),owner:profiles!venues_owner_id_fkey(username)`)
+    .eq('status', 'pending').order('submitted_at')).map(sortVenue);
+}
+
+export async function createVenue(name, regionId) {
+  const rows = unwrap(await supabase.rpc('create_venue', { p_name: name, p_region_id: regionId }));
+  return rows[0];
+}
+
+export async function updateVenue(id, v) {
+  unwrap(await supabase.rpc('update_venue', {
+    p_venue: id, p_name: v.name, p_region_id: v.region_id, p_cep: v.cep, p_street: v.street, p_number: v.number,
+    p_complement: v.complement, p_neighborhood: v.neighborhood, p_city: v.city, p_state: v.state,
+    p_lat: v.lat, p_lng: v.lng, p_phone: v.phone, p_description: v.description,
+  }));
+}
+
+export async function setVenuePix(id, type, key) {
+  unwrap(await supabase.rpc('set_venue_pix', { p_venue: id, p_type: type, p_key: key }));
+}
+
+export async function uploadVenuePhoto(venueId, file, kind) {
+  const blob = await processAvatar(file);
+  const path = `${venueId}/${Date.now()}.${blob.type === 'image/webp' ? 'webp' : 'jpg'}`;
+  unwrap(await supabase.storage.from('venues').upload(path, blob, { contentType: blob.type, cacheControl: '3600' }));
+  const { data } = supabase.storage.from('venues').getPublicUrl(path);
+  const id = unwrap(await supabase.rpc('add_venue_photo', { p_venue: venueId, p_url: data.publicUrl, p_kind: kind }));
+  return { id, url: data.publicUrl };
+}
+
+export async function removeVenuePhoto(photo) {
+  unwrap(await supabase.rpc('remove_venue_photo', { p_photo: photo.id }));
+  const path = photo.url.split('/storage/v1/object/public/venues/')[1];
+  // O registro já saiu; se o arquivo não for apagado, ele só ocupa espaço.
+  if (path) await supabase.storage.from('venues').remove([path]);
+}
+
+export async function submitVenue(id) {
+  unwrap(await supabase.rpc('submit_venue', { p_venue: id }));
+}
+
+export async function venuesNear(lat, lng, excludeId = null) {
+  return unwrap(await supabase.rpc('venues_near', { p_lat: lat, p_lng: lng, p_meters: 100, p_exclude: excludeId }));
+}
+
+export async function reviewVenue(id, approve, note) {
+  unwrap(await supabase.rpc('review_venue', { p_venue: id, p_approve: approve, p_note: note ?? null }));
+}
+
+export async function setVenueStatus(id, status, note) {
+  unwrap(await supabase.rpc('set_venue_status', { p_venue: id, p_status: status, p_note: note ?? null }));
+}
+
+export async function addVenueOperator(id, username) {
+  unwrap(await supabase.rpc('add_venue_operator', { p_venue: id, p_username: username }));
+}
+
+export async function removeVenueOperator(id, profileId) {
+  unwrap(await supabase.rpc('remove_venue_operator', { p_venue: id, p_profile: profileId }));
+}
+
+export async function saveCourt(venueId, court) {
+  return unwrap(await supabase.rpc('save_court', {
+    p_venue: venueId, p_court: court.id ?? null, p_name: court.name, p_modality: court.modality, p_active: court.active ?? true,
+  }));
+}
+
+export async function setCourtHours(courtId, list) {
+  unwrap(await supabase.rpc('set_court_hours', { p_court: courtId, p_hours: list }));
+}
+
+export async function setCourtPeaks(courtId, list) {
+  unwrap(await supabase.rpc('set_court_peaks', { p_court: courtId, p_peaks: list }));
+}
+
+export async function setCourtPrices(courtId, list) {
+  unwrap(await supabase.rpc('set_court_prices', { p_court: courtId, p_prices: list }));
+}
+
+export async function addCourtExtra(courtId, { day, starts, ends }) {
+  return unwrap(await supabase.rpc('add_court_extra_window', { p_court: courtId, p_day: day, p_starts: starts, p_ends: ends }));
+}
+
+export async function removeCourtExtra(id) {
+  unwrap(await supabase.rpc('remove_court_extra_window', { p_id: id }));
+}
+
+export async function addCourtBlock(courtId, { startsAt, endsAt, reason }) {
+  return unwrap(await supabase.rpc('add_court_block', { p_court: courtId, p_starts: startsAt, p_ends: endsAt, p_reason: reason ?? null }));
+}
+
+export async function removeCourtBlock(id) {
+  unwrap(await supabase.rpc('remove_court_block', { p_id: id }));
+}
+
+export async function getCourtBusy(courtId, fromIso, toIso) {
+  return unwrap(await supabase.rpc('court_busy', { p_court: courtId, p_from: fromIso, p_to: toIso }));
 }

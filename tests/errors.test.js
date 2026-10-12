@@ -61,3 +61,16 @@ test('erros do avatar e do número da camisa', () => {
 test('falha ao gerar o avatar sugere enviar foto', () => {
   assert.equal(translateError(new Error('VP_AVATAR_RENDER')), 'Não deu para gerar o avatar. Envie uma foto.');
 });
+
+test('erros de locais e quadras da Fase 3A', () => {
+  for (const key of [
+    'VP_INVALID_VENUE', 'VP_VENUE_NOT_FOUND', 'VP_NOT_VENUE_OWNER', 'VP_VENUE_LOCKED', 'VP_VENUE_STATE',
+    'VP_VENUE_INCOMPLETE', 'VP_VENUE_DUPLICATE', 'VP_PHOTO_LIMIT', 'VP_PIX_INVALID', 'VP_NOTE_REQUIRED',
+    'VP_OPERATOR_LIMIT', 'VP_OPERATOR_INVALID', 'VP_HOURS_INVALID', 'VP_PRICE_INVALID',
+  ]) {
+    assert.ok(MESSAGES[key], `falta mensagem para ${key}`);
+    assert.equal(translateError({ message: key }), MESSAGES[key]);
+  }
+  const dup = { code: '23505', message: 'duplicate key value violates unique constraint "venues_address_active"' };
+  assert.equal(translateError(dup), MESSAGES.VP_VENUE_DUPLICATE);
+});

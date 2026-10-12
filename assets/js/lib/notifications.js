@@ -1,5 +1,5 @@
 // Texto e destino de cada aviso. Usado pelo sino e pela página de notificações.
-import { teamHref } from './url.js';
+import { teamHref, venueManageHref } from './url.js';
 import { formatDeadline } from './format.js';
 
 const FALLBACK = { text: 'Você tem um novo aviso.', href: '/app/notificacoes.html', canRespond: false };
@@ -35,6 +35,14 @@ export function describeNotification(n) {
       return result(p.is_vice ? `Você agora é vice-capitão do ${team}.` : `Você deixou de ser vice-capitão do ${team}.`);
     case 'team_dissolved':
       return result(`O ${team} foi dissolvido.`, { href: '/app/times.html' });
+    case 'venue_approved':
+      return result(`Seu local ${p.venue_name} foi aprovado e já aparece na busca.`, { href: venueManageHref(p.venue_id) });
+    case 'venue_rejected':
+      return result(`Seu local ${p.venue_name} precisa de ajustes: ${p.note}`, { href: venueManageHref(p.venue_id) });
+    case 'venue_suspended':
+      return result(`Seu local ${p.venue_name} foi suspenso: ${p.note}`, { href: venueManageHref(p.venue_id) });
+    case 'venue_operator_added':
+      return result(`Você agora é operador do local ${p.venue_name}.`, { href: venueManageHref(p.venue_id) });
     default:
       return { ...FALLBACK };
   }
