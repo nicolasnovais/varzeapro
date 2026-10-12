@@ -28,6 +28,7 @@ const regionName = (id) => regions.find((r) => r.id === id)?.name ?? '';
 let offset = 0;
 let loaded = [];
 let mapHandle = null;
+let mapSeq = 0;
 
 field('region').append(h('option', { value: '' }, 'Todas as cidades'),
   ...regions.map((r) => h('option', { value: r.id }, `${r.name}/${r.state}`)));
@@ -57,11 +58,19 @@ async function load({ reset }) {
 }
 
 async function showMap() {
+  const mine = ++mapSeq;
   mapHandle?.destroy();
+  mapHandle = null;
   mapBox.replaceChildren();
   try {
-    mapHandle = await createVenuesMap(mapBox, loaded, { onSelect: (v) => { window.location.href = venueHref(v.slug); } });
+    const handle = await createVenuesMap(mapBox, loaded, { onSelect: (v) => { window.location.href = venueHref(v.slug); } });
+    if (mine !== mapSeq) {
+      handle.destroy();
+      return;
+    }
+    mapHandle = handle;
   } catch {
+    if (mine !== mapSeq) return;
     mapBox.replaceChildren(h('p', { class: 'map-error' }, 'Não deu para carregar o mapa.'));
   }
 }

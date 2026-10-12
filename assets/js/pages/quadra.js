@@ -19,7 +19,14 @@ renderNavbar({ profile, roles });
 
 const root = document.querySelector('#content');
 const slug = venueSlugFromLocation(window.location.pathname, window.location.search);
-const venue = slug ? await getVenueBySlug(slug) : null;
+let venue = null;
+if (slug) {
+  try {
+    venue = await getVenueBySlug(slug);
+  } catch (err) {
+    notifyError(err, 'venue-page');
+  }
+}
 
 function priceTable(court) {
   const rows = DURATIONS.map((m) => court.prices?.find((p) => p.minutes === m)).filter(Boolean);
@@ -37,6 +44,7 @@ function agenda(court) {
   const offered = DURATIONS.filter((m) => court.prices?.some((p) => p.minutes === m));
   let day = today;
   let minutes = offered[0];
+  let seq = 0;
   const slots = h('ul', { class: 'slot-list', 'aria-live': 'polite' });
   const dayButtons = days.map((d) => h('button', {
     class: 'chip', type: 'button', 'aria-pressed': String(d === day),
@@ -46,6 +54,7 @@ function agenda(court) {
     offered.map((m) => h('option', { value: m }, DURATION_LABELS[m])));
 
   async function refresh() {
+    const mine = ++seq;
     dayButtons.forEach((b, i) => b.setAttribute('aria-pressed', String(days[i] === day)));
     if (!minutes) {
       slots.replaceChildren(h('li', { class: 'muted' }, 'Sem durações com preço.'));
@@ -56,12 +65,15 @@ function agenda(court) {
       const from = new Date(`${day}T00:00:00-03:00`).toISOString();
       const to = new Date(`${addDays(day, 1)}T00:00:00-03:00`).toISOString();
       const busy = await getCourtBusy(court.id, from, to);
+      if (mine !== seq) return;
       const free = freeStarts({ date: day, minutes, hours: court.hours, extras: court.extras, peaks: court.peaks, busy });
       slots.replaceChildren(...(free.length ? free.map((s) => h('li', { class: `slot${s.isPeak ? ' slot--peak' : ''}` },
         h('strong', {}, s.start), h('small', {}, formatCents(priceFor(court.prices, minutes, s.isPeak))),
         s.isPeak ? h('small', {}, 'pico') : null))
         : [h('li', { class: 'muted' }, 'Nenhum horário livre nesse dia.')]));
     } catch (err) {
+      if (mine !== seq) return;
+      slots.replaceChildren(h('li', { class: 'muted' }, 'Não deu para carregar os horários. Tente de novo.'));
       notifyError(err, 'court-agenda');
     }
   }

@@ -1,4 +1,3 @@
-
 import { h } from './dom.js';
 import { MODALITIES } from '../lib/team.js';
 import { venueHref } from '../lib/url.js';
