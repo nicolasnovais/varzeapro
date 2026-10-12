@@ -131,3 +131,23 @@ Cada `git push` na branch `main` publica sozinho. Outras branches ganham URL de 
    O e-mail chega em instantes.
 6. Selecione `instalarGatilho` e clique em **Executar** uma vez. A partir daí o resumo
    chega todo dia às 8h.
+
+## 8. Apps Script (e-mails de avisos)
+
+Os avisos de inclusão em time, pedido de entrada e capitania também vão por e-mail. O envio
+usa o mesmo projeto do resumo diário (seção 7).
+
+1. Abra o projeto `VarzeaPro Resumo` em https://script.google.com.
+2. Clique em **+ → Script**, nomeie `avisos-email` e cole `apps-script/avisos-email.gs`.
+3. Selecione a função `enviarAvisos` e clique em **Executar**. Sem avisos pendentes, nada
+   acontece; com avisos, os e-mails saem do Gmail master.
+4. Selecione `instalarGatilhoAvisos` e clique em **Executar** uma vez. A partir daí o envio
+   roda a cada 15 minutos.
+
+A conta Gmail gratuita envia cerca de 100 e-mails por dia. O que passar disso sai no ciclo
+seguinte. Erros aparecem em **Execuções**, no menu lateral do Apps Script.
+
+O `pg_cron` do Supabase encerra os prazos de 48 horas e expira pedidos antigos a cada 15
+minutos (job `vp-team-deadlines`). Para conferir, rode no SQL Editor:
+
+    select jobname, schedule, active from cron.job;
