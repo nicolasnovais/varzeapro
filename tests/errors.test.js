@@ -57,3 +57,7 @@ test('erros do avatar e do número da camisa', () => {
   assert.equal(translateError({ message: 'VP_SHIRT_NUMBER' }), 'O número da camisa vai de 1 a 99.');
   assert.equal(translateError({ code: 'P0001', message: 'VP_AVATAR_CONFIG' }), 'Não deu para salvar o avatar. Tente de novo.');
 });
+
+test('falha ao gerar o avatar sugere enviar foto', () => {
+  assert.equal(translateError(new Error('VP_AVATAR_RENDER')), 'Não deu para gerar o avatar. Envie uma foto.');
+});

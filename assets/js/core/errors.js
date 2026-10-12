@@ -39,6 +39,7 @@ export const MESSAGES = {
   VP_TEAM_DISSOLVED: 'Este time não existe mais.',
   VP_SHIRT_NUMBER: 'O número da camisa vai de 1 a 99.',
   VP_AVATAR_CONFIG: 'Não deu para salvar o avatar. Tente de novo.',
+  VP_AVATAR_RENDER: 'Não deu para gerar o avatar. Envie uma foto.',
 };
 
 const AUTH_PATTERNS = [

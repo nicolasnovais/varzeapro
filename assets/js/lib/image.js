@@ -21,6 +21,15 @@ export function checkRawFile({ type, size }) {
 
 const toBlob = (canvas, type, quality) => new Promise((resolve) => canvas.toBlob(resolve, type, quality));
 
+// Exporta o canvas como WebP. Safari antigo não gera WebP e devolve PNG; nesse caso usamos JPEG.
+export async function canvasToUpload(canvas, quality) {
+  let blob = await toBlob(canvas, 'image/webp', quality);
+  if (!blob || blob.type !== 'image/webp') blob = await toBlob(canvas, 'image/jpeg', quality);
+  if (!blob) throw new Error('VP_IMAGE_UNREADABLE');
+  if (blob.size > UPLOAD_MAX_BYTES) throw new Error('VP_IMAGE_TOO_BIG');
+  return blob;
+}
+
 // Só roda no navegador.
 export async function processAvatar(file) {
   let bitmap;
@@ -39,10 +48,5 @@ export async function processAvatar(file) {
   ctx.drawImage(bitmap, sx, sy, size, size, 0, 0, out, out);
   bitmap.close?.();
 
-  let blob = await toBlob(canvas, 'image/webp', 0.85);
-  // Safari antigo não gera WebP e devolve PNG; nesse caso usamos JPEG.
-  if (!blob || blob.type !== 'image/webp') blob = await toBlob(canvas, 'image/jpeg', 0.85);
-  if (!blob) throw new Error('VP_IMAGE_UNREADABLE');
-  if (blob.size > UPLOAD_MAX_BYTES) throw new Error('VP_IMAGE_TOO_BIG');
-  return blob;
+  return canvasToUpload(canvas, 0.85);
 }
