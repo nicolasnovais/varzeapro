@@ -36,7 +36,26 @@ Rode no celular (ou DevTools a 375 px) e no desktop. Marque cada item.
 - [ ] Master nomeia e remove moderador; ação aparece em "Últimas ações".
 - [ ] Banir: conta banida vê "Conta suspensa"; reativar devolve o acesso.
 
+## Times
+- [ ] Criar time com escudo enviado; o time aparece na lista e os filtros de cidade, modalidade e busca funcionam.
+- [ ] Sigla com número ou nome repetido mostram erro e não criam o time.
+- [ ] Sem escudo enviado, o escudo gerado mostra a sigla legível nas cores do time.
+- [ ] Pedido de entrada: o capitão vê o aviso no sino sem recarregar e recebe e-mail em até 15 minutos.
+- [ ] Aprovar o pedido coloca o jogador no elenco; recusar avisa o jogador.
+- [ ] Link de convite em /convite/{codigo} na Vercel: sem sessão vai ao login e volta; "Entrar no time" funciona.
+- [ ] Convite revogado mostra "Este convite foi cancelado pelo time."
+- [ ] Incluir por @username um jogador que tem time: ele entra na hora e o time antigo mostra a vaga guardada.
+- [ ] O jogador incluído recebe e-mail; ao recusar, volta ao time antigo com o mesmo papel.
+- [ ] Com a vaga liberada pelo capitão antigo, recusar deixa o jogador sem time (o aviso explica isso).
+- [ ] Capitão não consegue sair sem passar a capitania; o novo capitão recebe e-mail.
+- [ ] Terceiro vice é recusado; vice não vê "Passar capitania" nem "Dissolver time".
+- [ ] Dissolver exige digitar o nome; o elenco recebe aviso e o time some da lista.
+- [ ] Perfil → Notificações desligado: novos avisos importantes não geram e-mail.
+- [ ] Painel mostra "Meu time"; a carta mostra o escudo do time.
+- [ ] Master → "Últimas ações" mostra as ações de time com o nome do time.
+
 ## Produção
 - [ ] /jogador/{username} abre o perfil na URL da Vercel.
 - [ ] Console do navegador sem erros de CSP.
-- [ ] `npm test` passa; `supabase/tests/001` e `002` retornam OK.
+- [ ] /time/{slug} e /convite/{codigo} abrem na URL da Vercel.
+- [ ] `npm test` passa; `supabase/tests/001` a `005` retornam OK.
