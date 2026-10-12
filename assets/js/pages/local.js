@@ -3,12 +3,14 @@ import { h } from '../components/dom.js';
 import { requireAuth, requireOnboarding } from '../core/guard.js';
 import {
   getMyRoles, getRegions, getVenueById, getVenuePrivate, updateVenue, setVenuePix, submitVenue, venuesNear,
+  addVenueOperator, removeVenueOperator,
 } from '../core/api.js';
 import { renderNavbar } from '../components/navbar.js';
 import { createPinPicker, createVenuesMap } from '../components/venue-map.js';
 import { createVenuePhotos } from '../components/venue-photos.js';
 import { confirmDialog } from '../components/modal.js';
-import { showToast } from '../components/toast.js';
+import { createVenueCourts } from '../components/venue-courts.js';
+import { showToast, notifyError } from '../components/toast.js';
 import { translateError } from '../core/errors.js';
 import { clearFieldErrors, showFieldErrors, withBusy } from '../components/form-utils.js';
 import { lookupCep } from '../lib/viacep.js';
@@ -253,6 +255,42 @@ function pixSection() {
   return form;
 }
 
+function operatorsSection() {
+  const operators = (venue.operators ?? []).map((o) => o.profile).filter(Boolean);
+  const form = h('form', { class: 'inline-form', novalidate: true },
+    h('input', { name: 'username', placeholder: '@usuario', autocomplete: 'off', 'aria-label': 'Usuário do operador' }),
+    h('button', { class: 'btn btn--secondary btn--sm', type: 'submit', disabled: operators.length >= 3 }, 'Adicionar'));
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const username = form.elements.namedItem('username').value.trim().replace(/^@/, '').toLowerCase();
+    if (!username) return;
+    await withBusy(form, async () => {
+      await addVenueOperator(venue.id, username);
+      showToast('Operador adicionado.', 'success');
+      await reload();
+    }, 'venue-operator');
+  });
+  return h('section', { class: 'panel stack' },
+    h('h2', {}, '5. Operadores'),
+    h('p', { class: 'field-hint' }, 'Até 3 pessoas que fazem o check-in e marcam pagamentos na quadra. Elas não mexem em agenda nem preço.'),
+    h('ul', { class: 'venue-mini-list' }, operators.length ? operators.map((p) => h('li', {},
+      `@${p.username}`,
+      h('button', {
+        class: 'btn btn--ghost btn--sm', type: 'button',
+        onclick: async () => {
+          try {
+            await removeVenueOperator(venue.id, p.id);
+            showToast('Operador removido.', 'success');
+            await reload();
+          } catch (err) {
+            notifyError(err, 'venue-operator');
+          }
+        },
+      }, 'Remover')))
+      : [h('li', { class: 'muted' }, 'Nenhum operador.')]),
+    form);
+}
+
 function render() {
   renderToken += 1;
   root.replaceChildren(
@@ -260,8 +298,8 @@ function render() {
     addressSection(),
     photosSection(),
     pixSection(),
-    h('div', { id: 'courts-slot' }),
-    h('div', { id: 'operators-slot' }));
+    createVenueCourts({ venue, onChange: reload }),
+    operatorsSection());
 }
 
 async function reload() {

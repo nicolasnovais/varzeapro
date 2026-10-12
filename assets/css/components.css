@@ -374,3 +374,15 @@
 .badge--rejected, .badge--suspended { border-color: var(--danger); color: var(--danger); }
 .cep-field__row { display: flex; gap: var(--s-2); }
 .cep-field__row input { flex: 1; min-width: 0; }
+
+/* Quadras do local */
+.court-card { border: 1px solid var(--border); border-radius: var(--r-md); padding: var(--s-3); background: var(--bg-2); }
+.court-card > summary { cursor: pointer; display: flex; flex-wrap: wrap; gap: var(--s-2); align-items: center; }
+.court-card[open] > summary { margin-bottom: var(--s-3); }
+.court-form, .inline-form { display: flex; flex-wrap: wrap; gap: var(--s-2); align-items: center; }
+.court-form input[name='name'], .inline-form input[name='reason'], .inline-form input[name='username'] { flex: 1 1 160px; min-width: 0; }
+.court-form select, .inline-form select, .inline-form input[type='date'], .inline-form input[type='datetime-local'] { width: auto; }
+.court-form__active { display: flex; gap: var(--s-1); align-items: center; }
+.court-form__active input { width: auto; min-height: auto; accent-color: var(--neon); }
+.exception-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-1); }
+.exception-list li { display: flex; flex-wrap: wrap; gap: var(--s-2); align-items: center; justify-content: space-between; font-size: .9rem; }
