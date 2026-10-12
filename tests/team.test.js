@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MODALITIES, rosterMax, slugify, normalizeTag, normalizeColor } from '../assets/js/lib/team.js';
+import {
+  MODALITIES, rosterMax, slugify, normalizeTag, normalizeColor, TEAM_PALETTE, TEAM_COLOR_PAIRS,
+} from '../assets/js/lib/team.js';
 
 test('MODALITIES tem limites da spec', () => {
   assert.deepEqual(
@@ -28,4 +30,24 @@ test('normalizeTag e normalizeColor deixam em maiúsculas sem espaços', () => {
   assert.equal(normalizeTag(' cor '), 'COR');
   assert.equal(normalizeColor(' #00ff87 '), '#00FF87');
   assert.equal(normalizeTag(null), '');
+});
+
+test('TEAM_PALETTE tem 15 cores únicas, em #RRGGBB maiúsculo e com nome', () => {
+  assert.equal(TEAM_PALETTE.length, 15);
+  assert.equal(new Set(TEAM_PALETTE.map((c) => c.value)).size, 15);
+  for (const c of TEAM_PALETTE) {
+    assert.match(c.value, /^#[0-9A-F]{6}$/);
+    assert.ok(c.label.length > 0);
+  }
+  assert.equal(TEAM_PALETTE[0].value, '#00FF87');
+});
+
+test('TEAM_COLOR_PAIRS usa só cores da paleta, com duas cores diferentes', () => {
+  const values = new Set(TEAM_PALETTE.map((c) => c.value));
+  assert.equal(TEAM_COLOR_PAIRS.length, 8);
+  for (const p of TEAM_COLOR_PAIRS) {
+    assert.ok(values.has(p.primary), p.label);
+    assert.ok(values.has(p.secondary), p.label);
+    assert.notEqual(p.primary, p.secondary);
+  }
 });
