@@ -361,3 +361,16 @@
 .photo-grid__item { display: grid; gap: var(--s-1); justify-items: start; }
 .photo-grid__item img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--r-sm); background: var(--bg-2); }
 .venue-photos__actions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+
+/* Locais */
+.venue-mini-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); }
+.venue-mini-list li { display: flex; justify-content: space-between; gap: var(--s-2); align-items: center; }
+.venue-status__head { display: flex; flex-wrap: wrap; gap: var(--s-2); align-items: center; justify-content: space-between; }
+.venue-status__note { border-left: 3px solid var(--gold); padding-left: var(--s-2); }
+.missing-list { margin: var(--s-1) 0 0; padding-left: var(--s-4); color: var(--text-2); }
+.badge--draft { border-color: var(--border); }
+.badge--pending { border-color: var(--info); color: var(--info); }
+.badge--approved { border-color: var(--neon); color: var(--neon); }
+.badge--rejected, .badge--suspended { border-color: var(--danger); color: var(--danger); }
+.cep-field__row { display: flex; gap: var(--s-2); }
+.cep-field__row input { flex: 1; min-width: 0; }

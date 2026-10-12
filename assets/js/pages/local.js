@@ -1,0 +1,271 @@
+import { boot } from '../components/boot.js';
+import { h } from '../components/dom.js';
+import { requireAuth, requireOnboarding } from '../core/guard.js';
+import {
+  getMyRoles, getRegions, getVenueById, getVenuePrivate, updateVenue, setVenuePix, submitVenue, venuesNear,
+} from '../core/api.js';
+import { renderNavbar } from '../components/navbar.js';
+import { createPinPicker } from '../components/venue-map.js';
+import { createVenuePhotos } from '../components/venue-photos.js';
+import { confirmDialog } from '../components/modal.js';
+import { showToast } from '../components/toast.js';
+import { translateError } from '../core/errors.js';
+import { clearFieldErrors, showFieldErrors, withBusy } from '../components/form-utils.js';
+import { lookupCep } from '../lib/viacep.js';
+import {
+  normalizeCep, formatCep, normalizePhone, formatPhone, normalizePixKey, PIX_KEY_TYPES, VENUE_STATUS_LABELS,
+  venueMissing, googleMapsUrl,
+} from '../lib/venue.js';
+import { venueHref } from '../lib/url.js';
+
+boot();
+
+const { profile } = await requireAuth();
+await requireOnboarding(profile);
+const [roles, regions] = await Promise.all([getMyRoles(), getRegions()]);
+renderNavbar({ profile, roles });
+
+const root = document.querySelector('#content');
+const venueId = Number(new URLSearchParams(window.location.search).get('id')) || null;
+const LOCKED = ['pending', 'approved', 'suspended'];
+let venue = null;
+let pix = null;
+let pinHandle = null;
+
+const errorSlot = (name) => h('small', { class: 'field-error', 'data-error-for': name });
+function textField(name, label, value, attrs = {}) {
+  const id = `f-${name}`;
+  return h('div', { class: 'field' },
+    h('label', { for: id }, label),
+    h('input', { id, name, value: value ?? '', ...attrs }),
+    errorSlot(name));
+}
+
+function courtSummary() {
+  return (venue.courts ?? []).map((c) => ({ active: c.active, hours: c.hours?.length ?? 0, prices: c.prices?.length ?? 0 }));
+}
+
+function statusPanel() {
+  const locked = LOCKED.includes(venue.status);
+  const missing = venueMissing({ venue: { ...venue, ...pix }, photos: venue.photos ?? [], courts: courtSummary() });
+  const canSubmit = ['draft', 'rejected'].includes(venue.status);
+  return h('section', { class: 'panel stack venue-status' },
+    h('div', { class: 'venue-status__head' },
+      h('h1', {}, venue.name),
+      h('span', { class: `badge badge--${venue.status}` }, VENUE_STATUS_LABELS[venue.status] ?? venue.status)),
+    venue.review_note && ['rejected', 'suspended'].includes(venue.status)
+      ? h('p', { class: 'venue-status__note' }, `Moderação: ${venue.review_note}`) : null,
+    venue.status === 'pending' ? h('p', { class: 'muted' }, 'Em análise pela moderação. Você recebe um aviso com o resultado.') : null,
+    venue.status === 'approved' ? h('a', { class: 'btn btn--secondary', href: venueHref(venue.slug) }, 'Ver página pública') : null,
+    canSubmit && missing.length
+      ? h('div', {}, h('p', {}, 'Para enviar à moderação, falta:'), h('ul', { class: 'missing-list' }, missing.map((m) => h('li', {}, m))))
+      : null,
+    canSubmit
+      ? h('button', { class: 'btn btn--primary btn--block', type: 'button', disabled: missing.length > 0, onclick: submit }, 'Enviar para análise')
+      : null,
+    locked ? h('p', { class: 'field-hint' }, 'Endereço, pino e foto da fachada ficam travados depois do envio.') : null);
+}
+
+async function submit() {
+  try {
+    const near = await venuesNear(venue.lat, venue.lng, venue.id);
+    if (near.length) {
+      const list = near.map((n) => `${n.name} (${[n.street, n.number].filter(Boolean).join(', ')}, ~${n.meters} m)`).join('; ');
+      const ok = await confirmDialog({
+        title: 'Já existe local perto daqui',
+        message: `Encontramos: ${list}. Se for o mesmo lugar, não envie e fale com a moderação.`,
+        confirmLabel: 'Enviar mesmo assim',
+      });
+      if (!ok) return;
+    }
+    await submitVenue(venue.id);
+    showToast('Local enviado para análise.', 'success');
+    await reload();
+  } catch (err) {
+    showToast(translateError(err), 'error');
+  }
+}
+
+function addressSection() {
+  const locked = LOCKED.includes(venue.status);
+  let point = venue.lat != null ? { lat: venue.lat, lng: venue.lng } : null;
+  const pinStatus = h('small', { class: 'field-hint', 'aria-live': 'polite' },
+    point ? 'Pino marcado.' : 'Toque no mapa para marcar a entrada do local.');
+  const mapBox = h('div', { class: 'venue-map' });
+  const cepStatus = h('small', { class: 'field-hint', 'aria-live': 'polite' });
+  const dis = locked ? { disabled: true } : {};
+
+  const form = h('form', { class: 'panel stack', novalidate: true },
+    h('h2', {}, '1. Endereço e pino'),
+    textField('name', 'Nome do local', venue.name, { required: true, maxlength: '60' }),
+    h('div', { class: 'field' },
+      h('label', { for: 'f-region' }, 'Cidade'),
+      h('select', { id: 'f-region', name: 'region_id', ...dis },
+        regions.map((r) => h('option', { value: r.id, selected: r.id === venue.region_id }, `${r.name}/${r.state}`))),
+      errorSlot('region_id')),
+    h('div', { class: 'field cep-field' },
+      h('label', { for: 'f-cep' }, 'CEP'),
+      h('div', { class: 'cep-field__row' },
+        h('input', { id: 'f-cep', name: 'cep', value: formatCep(venue.cep), inputmode: 'numeric', maxlength: '9', ...dis }),
+        locked ? null : h('button', { class: 'btn btn--secondary btn--sm', type: 'button', onclick: fillFromCep }, 'Buscar')),
+      cepStatus, errorSlot('cep')),
+    textField('street', 'Rua', venue.street, { maxlength: '120', ...dis }),
+    textField('number', 'Número', venue.number, { maxlength: '10', ...dis }),
+    textField('complement', 'Complemento', venue.complement, { maxlength: '60' }),
+    textField('neighborhood', 'Bairro', venue.neighborhood, { maxlength: '60', ...dis }),
+    textField('city', 'Cidade (endereço)', venue.city, { maxlength: '60', ...dis }),
+    textField('state', 'UF', venue.state, { maxlength: '2', ...dis }),
+    h('div', { class: 'field' },
+      h('span', { class: 'field-label' }, 'Pino no mapa'),
+      mapBox,
+      locked ? h('a', { href: googleMapsUrl(venue.lat, venue.lng), target: '_blank', rel: 'noopener' }, 'Abrir no Google Maps')
+        : h('button', { class: 'btn btn--ghost btn--sm', type: 'button', onclick: useMyLocation }, 'Usar minha localização'),
+      pinStatus, errorSlot('pin')),
+    textField('phone', 'Telefone ou WhatsApp do local', formatPhone(venue.phone), { inputmode: 'tel', maxlength: '20' }),
+    h('div', { class: 'field' },
+      h('label', { for: 'f-description' }, 'Descrição'),
+      h('textarea', { id: 'f-description', name: 'description', maxlength: '500', rows: '3' }, venue.description ?? ''),
+      errorSlot('description')),
+    h('button', { class: 'btn btn--primary btn--block', type: 'submit' }, 'Salvar dados'));
+
+  async function fillFromCep() {
+    const cep = normalizeCep(form.elements.namedItem('cep').value);
+    if (!cep) {
+      cepStatus.textContent = 'Digite os 8 números do CEP.';
+      return;
+    }
+    cepStatus.textContent = 'Buscando...';
+    const found = await lookupCep(cep);
+    if (!found) {
+      cepStatus.textContent = 'Não achamos esse CEP. Preencha o endereço à mão.';
+      return;
+    }
+    for (const key of ['street', 'neighborhood', 'city', 'state']) {
+      if (found[key]) form.elements.namedItem(key).value = found[key];
+    }
+    cepStatus.textContent = 'Endereço preenchido. Confira e informe o número.';
+  }
+
+  function useMyLocation() {
+    if (!navigator.geolocation) {
+      pinStatus.textContent = 'Seu navegador não informa a localização. Marque no mapa.';
+      return;
+    }
+    pinStatus.textContent = 'Buscando sua localização...';
+    navigator.geolocation.getCurrentPosition(
+      (pos) => pinHandle?.moveTo({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+      () => { pinStatus.textContent = 'Não deu para pegar sua localização. Marque no mapa.'; },
+      { enableHighAccuracy: true, timeout: 10000 });
+  }
+
+  queueMicrotask(async () => {
+    try {
+      pinHandle?.destroy();
+      pinHandle = await createPinPicker(mapBox, {
+        value: point,
+        onChange: (p) => {
+          if (locked) return;
+          point = p;
+          pinStatus.textContent = 'Pino marcado. Salve os dados para gravar.';
+        },
+      });
+    } catch {
+      mapBox.replaceChildren(h('p', { class: 'map-error' }, 'Não deu para carregar o mapa.'));
+    }
+  });
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    clearFieldErrors(form);
+    const get = (name) => form.elements.namedItem(name).value.trim();
+    const rawCep = get('cep');
+    const rawPhone = get('phone');
+    const values = {
+      name: get('name'), region_id: Number(get('region_id')), cep: rawCep ? normalizeCep(rawCep) : null,
+      street: get('street') || null, number: get('number') || null, complement: get('complement') || null,
+      neighborhood: get('neighborhood') || null, city: get('city') || null, state: get('state').toUpperCase() || null,
+      lat: point?.lat ?? null, lng: point?.lng ?? null, phone: rawPhone ? normalizePhone(rawPhone) : null,
+      description: form.elements.namedItem('description').value.trim() || null,
+    };
+    const errors = {};
+    if (values.name.length < 3 || values.name.length > 60) errors.name = 'Use de 3 a 60 caracteres.';
+    if (rawCep && !values.cep) errors.cep = 'CEP com 8 números.';
+    if (values.state && !/^[A-Z]{2}$/.test(values.state)) errors.state = 'Use a sigla do estado, por exemplo SP.';
+    if (rawPhone && !values.phone) errors.phone = 'Telefone com DDD, fixo ou celular.';
+    if (Object.keys(errors).length) return showFieldErrors(form, errors);
+    await withBusy(form, async () => {
+      await updateVenue(venue.id, values);
+      showToast('Dados salvos.', 'success');
+      await reload();
+    }, 'venue-save');
+  });
+
+  return form;
+}
+
+function photosSection() {
+  const photos = createVenuePhotos({
+    venueId: venue.id, photos: venue.photos ?? [], locked: LOCKED.includes(venue.status),
+    onChange: (list) => {
+      venue.photos = list;
+      root.querySelector('.venue-status')?.replaceWith(statusPanel());
+    },
+  });
+  return h('section', { class: 'panel stack' }, h('h2', {}, '2. Fotos'), photos.el);
+}
+
+function pixSection() {
+  const form = h('form', { class: 'panel stack', novalidate: true },
+    h('h2', {}, '3. Pix para receber dos times'),
+    h('p', { class: 'field-hint' }, 'O pagamento vai direto para esta chave. A chave só aparece para você, seus operadores e quem tiver reserva confirmada.'),
+    h('div', { class: 'field' },
+      h('label', { for: 'f-pix-type' }, 'Tipo de chave'),
+      h('select', { id: 'f-pix-type', name: 'pix_type' },
+        Object.entries(PIX_KEY_TYPES).map(([value, label]) => h('option', { value, selected: pix?.pix_key_type === value }, label)))),
+    textField('pix_key', 'Chave Pix', pix?.pix_key ?? '', { autocomplete: 'off', maxlength: '77' }),
+    h('button', { class: 'btn btn--primary btn--block', type: 'submit' }, 'Salvar Pix'));
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    clearFieldErrors(form);
+    const type = form.elements.namedItem('pix_type').value;
+    const key = normalizePixKey(type, form.elements.namedItem('pix_key').value);
+    if (!key) return showFieldErrors(form, { pix_key: 'Chave inválida para o tipo escolhido.' });
+    await withBusy(form, async () => {
+      await setVenuePix(venue.id, type, key);
+      showToast('Pix salvo.', 'success');
+      await reload();
+    }, 'venue-pix');
+  });
+  return form;
+}
+
+function render() {
+  root.replaceChildren(
+    statusPanel(),
+    addressSection(),
+    photosSection(),
+    pixSection(),
+    h('div', { id: 'courts-slot' }),
+    h('div', { id: 'operators-slot' }));
+}
+
+async function reload() {
+  venue = await getVenueById(venueId);
+  pix = await getVenuePrivate(venueId);
+  render();
+}
+
+venue = venueId ? await getVenueById(venueId) : null;
+if (!venue || venue.owner_id !== profile.id) {
+  root.replaceChildren(h('div', { class: 'panel stack' },
+    h('h1', {}, 'Local não encontrado'),
+    h('p', { class: 'muted' }, 'Só o dono gerencia o local.'),
+    h('a', { class: 'btn btn--secondary', href: '/app/local-novo.html' }, 'Meus locais')));
+} else {
+  pix = await getVenuePrivate(venueId);
+  render();
+  if (new URLSearchParams(window.location.search).get('novo') === '1') {
+    showToast('Local criado. Complete as seções e envie para análise.', 'success');
+    history.replaceState(null, '', `/app/local.html?id=${venueId}`);
+  }
+}

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cadastrar local · VarzeaPro</title>
+  <meta name="theme-color" content="#0B0F1A">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="/assets/css/tokens.css">
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/components.css">
+  <script type="module" src="/assets/js/pages/local-novo.js"></script>
+</head>
+<body>
+  <main class="container container--text page stack">
+    <h1>Cadastrar local</h1>
+    <p class="muted">Cadastre o seu campo, quadra ou arena. A moderação confere os dados antes de o local aparecer na busca.</p>
+    <form id="venue-form" class="panel stack" novalidate>
+      <div class="field">
+        <label for="f-name">Nome do local <span class="req" aria-hidden="true">*</span></label>
+        <input id="f-name" name="name" required maxlength="60" autocomplete="off">
+        <small class="field-error" data-error-for="name"></small>
+      </div>
+      <div class="field">
+        <label for="f-region">Cidade <span class="req" aria-hidden="true">*</span></label>
+        <select id="f-region" name="region_id" required></select>
+        <small class="field-error" data-error-for="region_id"></small>
+      </div>
+      <button class="btn btn--primary btn--block" type="submit">Criar e continuar</button>
+    </form>
+    <section class="panel stack">
+      <h2>Meus locais</h2>
+      <ul id="my-venues" class="venue-mini-list"></ul>
+    </section>
+  </main>
+</body>
+</html>
