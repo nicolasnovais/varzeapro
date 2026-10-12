@@ -77,13 +77,21 @@ function stepPhoto() {
     onProcessed: async (blob) => {
       profile = await uploadMyAvatar(blob);
       next.disabled = false;
-      showToast('Foto salva!', 'success');
       return profile.avatar_url;
+    },
+    onPhotoSaved: async () => {
+      if (profile.avatar_config) profile = await updateMyProfile({ avatar_config: null });
+      showToast('Foto salva!', 'success');
+    },
+    getAvatarState: () => ({ config: profile.avatar_config, shirtNumber: profile.shirt_number, teamColors: null }),
+    onAvatarSaved: async (config) => {
+      profile = await updateMyProfile({ avatar_config: config, shirt_number: config.number });
+      showToast('Avatar salvo!', 'success');
     },
   });
   return h('div', { class: 'stack' },
     h('h2', {}, 'Sua foto'),
-    h('p', { class: 'muted' }, 'Use uma foto de rosto, bem iluminada. Ela aparece na sua carta e no seu perfil.'),
+    h('p', { class: 'muted' }, 'Envie uma foto de rosto bem iluminada ou crie um avatar. Ele aparece na sua carta e no seu perfil.'),
     upload.el,
     next,
     backButton(0));

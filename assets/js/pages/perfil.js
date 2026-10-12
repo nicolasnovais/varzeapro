@@ -28,13 +28,27 @@ const form = document.querySelector('#profile-form');
 const draft = () => ({ ...profile, ...readBasics(form), ...readAttributes(form), overall: undefined });
 const refresh = () => preview.replaceChildren(renderPlayerCard(draft(), { size: 'lg', team: membership?.team }));
 
+const teamColors = membership?.team
+  ? { primary: membership.team.color_primary, secondary: membership.team.color_secondary }
+  : null;
+
 const upload = createAvatarUpload({
   currentUrl: profile.avatar_url,
   onProcessed: async (blob) => {
     profile = await uploadMyAvatar(blob);
+    return profile.avatar_url;
+  },
+  onPhotoSaved: async () => {
+    if (profile.avatar_config) profile = await updateMyProfile({ avatar_config: null });
     refresh();
     showToast('Foto atualizada!', 'success');
-    return profile.avatar_url;
+  },
+  getAvatarState: () => ({ config: profile.avatar_config, shirtNumber: profile.shirt_number, teamColors }),
+  onAvatarSaved: async (config) => {
+    profile = await updateMyProfile({ avatar_config: config, shirt_number: config.number });
+    form.elements.namedItem('shirt_number').value = profile.shirt_number ?? '';
+    refresh();
+    showToast('Avatar atualizado!', 'success');
   },
 });
 document.querySelector('#avatar-slot').append(upload.el);

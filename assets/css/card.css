@@ -55,6 +55,7 @@
 .pcard__rating { display: grid; justify-items: center; line-height: 1; padding-top: calc(var(--card-w) * .04); }
 .pcard__overall { font: 700 calc(var(--card-w) * .2) var(--font-display); }
 .pcard__pos { font: 600 calc(var(--card-w) * .07) var(--font-display); letter-spacing: .05em; }
+.pcard__number { font: 600 calc(var(--card-w) * .06) var(--font-display); opacity: .85; margin-top: calc(var(--card-w) * .01); }
 .pcard__photo {
   flex: 1;
   aspect-ratio: 1;

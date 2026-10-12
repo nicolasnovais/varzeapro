@@ -18,6 +18,7 @@ export function renderPlayerCard(profile, { flippable = true, size = 'md', team 
       h('div', { class: 'pcard__rating' },
         h('span', { class: 'pcard__overall' }, String(overall)),
         h('span', { class: 'pcard__pos' }, profile.position ?? '—'),
+        profile.shirt_number ? h('span', { class: 'pcard__number' }, `#${profile.shirt_number}`) : null,
         team ? renderTeamCrest(team, { size: 'xs' }) : null),
       h('img', {
         class: 'pcard__photo', src: profile.avatar_url || PLACEHOLDER, alt: `Foto de ${name}`, referrerpolicy: 'no-referrer',

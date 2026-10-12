@@ -329,3 +329,5 @@
   .avatar-maker__preview { position: sticky; top: 0; }
   .avatar-maker__preview svg { width: 192px; height: 192px; }
 }
+
+.avatar-upload__actions { display: flex; flex-wrap: wrap; gap: var(--s-2); }

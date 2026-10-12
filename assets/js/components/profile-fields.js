@@ -63,6 +63,11 @@ export function basicsFieldset(profile, regions) {
       errorSlot('username')),
     field({ name: 'full_name', text: 'Nome completo', value: profile.full_name, required: true, autocomplete: 'name', maxlength: '80' }),
     field({ name: 'nickname', text: 'Apelido na carta', value: profile.nickname, required: true, maxlength: '20', hint: 'Como a várzea te conhece.' }),
+    field({
+      name: 'shirt_number', text: 'Número da camisa', type: 'number', value: profile.shirt_number,
+      min: '1', max: '99', inputmode: 'numeric',
+      hint: 'De 1 a 99, opcional. Para mudar o número no avatar, abra o editor de avatar.',
+    }),
     field({ name: 'birth_date', text: 'Data de nascimento', type: 'date', value: profile.birth_date, required: true, min: '1940-01-01', max: todayIso() }),
     selectField({
       name: 'region_id', text: 'Cidade', required: true,
@@ -82,6 +87,7 @@ export function readBasics(form) {
     username: normalizeUsername(str('username')),
     full_name: str('full_name'),
     nickname: str('nickname'),
+    shirt_number: str('shirt_number') ? Number(str('shirt_number')) : null,
     birth_date: str('birth_date') || null,
     region_id: str('region_id') ? Number(str('region_id')) : null,
     neighborhood: str('neighborhood') || null,
