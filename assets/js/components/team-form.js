@@ -1,11 +1,36 @@
 import { h } from './dom.js';
 import { GUARULHOS_NEIGHBORHOODS } from './profile-fields.js';
-import { MODALITIES, DEFAULT_COLORS, normalizeTag, normalizeColor } from '../lib/team.js';
+import { MODALITIES, DEFAULT_COLORS, TEAM_COLOR_PAIRS, normalizeTag, normalizeColor } from '../lib/team.js';
+import { createColorPicker } from './color-picker.js';
 
 const errorSlot = (name) => h('small', { class: 'field-error', 'data-error-for': name });
 
 function label(id, text, required) {
   return h('label', { for: id }, text, required ? h('span', { class: 'req', 'aria-hidden': 'true' }, ' *') : null);
+}
+
+function colorFields(t) {
+  const primary = createColorPicker({ name: 'color_primary', label: 'Cor principal', value: t.color_primary ?? DEFAULT_COLORS.primary });
+  const secondary = createColorPicker({ name: 'color_secondary', label: 'Cor secundária', value: t.color_secondary ?? DEFAULT_COLORS.secondary });
+  const pairs = TEAM_COLOR_PAIRS.map((pair) => {
+    const button = h('button', {
+      type: 'button', class: 'pair', 'aria-label': pair.label,
+      onclick: () => {
+        primary.set(pair.primary);
+        secondary.set(pair.secondary);
+      },
+    });
+    button.style.setProperty('--pair-a', pair.primary);
+    button.style.setProperty('--pair-b', pair.secondary);
+    return button;
+  });
+  return [
+    primary.el,
+    secondary.el,
+    h('div', { class: 'field' },
+      h('span', { class: 'field-label', id: 'color-pairs-label' }, 'Combinações prontas'),
+      h('div', { class: 'color-pairs', role: 'group', 'aria-labelledby': 'color-pairs-label' }, pairs)),
+  ];
 }
 
 export function teamFieldset(team, regions, { lockModality = false } = {}) {
@@ -51,15 +76,7 @@ export function teamFieldset(team, regions, { lockModality = false } = {}) {
         min: '1900', max: String(new Date().getFullYear()), value: t.founded_year ?? '',
       }),
       errorSlot('founded_year')),
-    h('div', { class: 'color-pair' },
-      h('div', { class: 'field' },
-        label('f-color1', 'Cor principal', true),
-        h('input', { id: 'f-color1', name: 'color_primary', type: 'color', value: (t.color_primary ?? DEFAULT_COLORS.primary).toLowerCase() }),
-        errorSlot('color_primary')),
-      h('div', { class: 'field' },
-        label('f-color2', 'Cor secundária', true),
-        h('input', { id: 'f-color2', name: 'color_secondary', type: 'color', value: (t.color_secondary ?? DEFAULT_COLORS.secondary).toLowerCase() }),
-        errorSlot('color_secondary'))));
+    colorFields(t));
 }
 
 // Usa elements.namedItem porque form.name é o nome do próprio formulário.
