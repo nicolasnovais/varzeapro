@@ -56,6 +56,8 @@ p { margin: 0 0 var(--s-3); }
   white-space: nowrap;
 }
 
+[hidden] { display: none !important; }
+
 .divider { display: flex; align-items: center; gap: var(--s-3); color: var(--text-2); font-size: .85rem; }
 .divider::before, .divider::after { content: ''; flex: 1; border-top: 1px solid var(--border); }
 

@@ -19,14 +19,18 @@ export function createVenuePhotos({ venueId, photos = [], locked = false, onChan
     grid.replaceChildren(...list.map((photo) => h('li', { class: 'photo-grid__item' },
       h('img', { src: photo.url, alt: photo.kind === 'facade' ? 'Fachada do local' : 'Foto do local', loading: 'lazy' }),
       h('span', { class: `badge${photo.kind === 'facade' ? ' badge--gold' : ''}` }, photo.kind === 'facade' ? 'Fachada' : 'Foto'),
-      locked && photo.kind === 'facade' ? null
+      (locked && photo.kind === 'facade') || (locked && list.length <= PHOTO_LIMITS.min) ? null
         : h('button', { class: 'btn btn--ghost btn--sm', type: 'button', onclick: () => remove(photo) }, 'Remover'))));
     facadeButton.hidden = locked;
     otherButton.hidden = list.length >= PHOTO_LIMITS.max;
     facadeButton.disabled = list.length >= PHOTO_LIMITS.max;
+    otherButton.disabled = list.length >= PHOTO_LIMITS.max;
   };
 
-  const busy = (on) => { facadeButton.disabled = on || list.length >= PHOTO_LIMITS.max; otherButton.disabled = on; };
+  const busy = (on) => {
+    facadeButton.disabled = on || list.length >= PHOTO_LIMITS.max;
+    otherButton.disabled = on || list.length >= PHOTO_LIMITS.max;
+  };
 
   async function remove(photo) {
     if (!(await confirmDialog({ title: 'Remover foto', message: 'A foto sai do local.', confirmLabel: 'Remover', danger: true }))) return;
