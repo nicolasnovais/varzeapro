@@ -5,7 +5,7 @@ import {
   getMyRoles, getRegions, getVenueById, getVenuePrivate, updateVenue, setVenuePix, submitVenue, venuesNear,
 } from '../core/api.js';
 import { renderNavbar } from '../components/navbar.js';
-import { createPinPicker } from '../components/venue-map.js';
+import { createPinPicker, createVenuesMap } from '../components/venue-map.js';
 import { createVenuePhotos } from '../components/venue-photos.js';
 import { confirmDialog } from '../components/modal.js';
 import { showToast } from '../components/toast.js';
@@ -31,6 +31,7 @@ const LOCKED = ['pending', 'approved', 'suspended'];
 let venue = null;
 let pix = null;
 let pinHandle = null;
+let renderToken = 0;
 
 const errorSlot = (name) => h('small', { class: 'field-error', 'data-error-for': name });
 function textField(name, label, value, attrs = {}) {
@@ -66,7 +67,9 @@ function statusPanel() {
     locked ? h('p', { class: 'field-hint' }, 'Endereço, pino e foto da fachada ficam travados depois do envio.') : null);
 }
 
-async function submit() {
+async function submit(event) {
+  const button = event?.currentTarget;
+  if (button) button.disabled = true;
   try {
     const near = await venuesNear(venue.lat, venue.lng, venue.id);
     if (near.length) {
@@ -83,6 +86,8 @@ async function submit() {
     await reload();
   } catch (err) {
     showToast(translateError(err), 'error');
+  } finally {
+    if (button?.isConnected) button.disabled = false;
   }
 }
 
@@ -158,17 +163,25 @@ function addressSection() {
       { enableHighAccuracy: true, timeout: 10000 });
   }
 
+  const token = renderToken;
   queueMicrotask(async () => {
     try {
       pinHandle?.destroy();
-      pinHandle = await createPinPicker(mapBox, {
-        value: point,
-        onChange: (p) => {
-          if (locked) return;
-          point = p;
-          pinStatus.textContent = 'Pino marcado. Salve os dados para gravar.';
-        },
-      });
+      pinHandle = null;
+      const handle = locked
+        ? await createVenuesMap(mapBox, [venue])
+        : await createPinPicker(mapBox, {
+          value: point,
+          onChange: (p) => {
+            point = p;
+            pinStatus.textContent = 'Pino marcado. Salve os dados para gravar.';
+          },
+        });
+      if (token !== renderToken) {
+        handle.destroy();
+        return;
+      }
+      pinHandle = handle;
     } catch {
       mapBox.replaceChildren(h('p', { class: 'map-error' }, 'Não deu para carregar o mapa.'));
     }
@@ -233,13 +246,15 @@ function pixSection() {
     await withBusy(form, async () => {
       await setVenuePix(venue.id, type, key);
       showToast('Pix salvo.', 'success');
-      await reload();
+      pix = await getVenuePrivate(venue.id);
+      root.querySelector('.venue-status')?.replaceWith(statusPanel());
     }, 'venue-pix');
   });
   return form;
 }
 
 function render() {
+  renderToken += 1;
   root.replaceChildren(
     statusPanel(),
     addressSection(),

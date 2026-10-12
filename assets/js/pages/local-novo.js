@@ -20,7 +20,7 @@ form.elements.namedItem('region_id').append(...regions.map((r) => h('option', { 
 document.querySelector('#my-venues').replaceChildren(...(mine.length
   ? mine.map((v) => h('li', {},
     h('a', { href: venueManageHref(v.id) }, v.name),
-    h('span', { class: 'badge' }, VENUE_STATUS_LABELS[v.status] ?? v.status)))
+    h('span', { class: `badge badge--${v.status}` }, VENUE_STATUS_LABELS[v.status] ?? v.status)))
   : [h('li', { class: 'muted' }, 'Você ainda não cadastrou nenhum local.')]));
 
 form.addEventListener('submit', async (event) => {
