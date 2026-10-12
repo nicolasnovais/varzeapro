@@ -337,3 +337,19 @@
 .venue-map--tall { height: 360px; }
 .map-popup { display: grid; gap: var(--s-1); color: #0B0F1A; min-width: 160px; }
 .map-error { color: var(--text-2); font-size: .85rem; }
+
+/* Agenda e preços */
+.range-editor { display: grid; gap: var(--s-2); }
+.range-day { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: var(--s-2); align-items: start;
+  padding: var(--s-2) 0; border-bottom: 1px solid var(--border); }
+.range-day__label { font-weight: 600; padding-top: 6px; }
+.range-day__body { display: grid; gap: var(--s-1); justify-items: start; }
+.range-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-1); }
+.range-item { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1); }
+.range-item select { width: auto; min-width: 84px; }
+.range-empty { font-size: .85rem; }
+.price-picker { display: grid; gap: var(--s-2); }
+.price-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-2); align-items: end; }
+.price-row__offer { display: flex; gap: var(--s-1); align-items: center; font-weight: 600; }
+.price-row__offer input { width: auto; min-height: auto; accent-color: var(--neon); }
+.price-row__field { display: grid; gap: 2px; }
