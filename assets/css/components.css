@@ -299,7 +299,7 @@
 
 /* Editor de avatar */
 .dialog--wide { width: min(96vw, 760px); max-height: 92vh; overflow-y: auto; }
-.avatar-maker__layout { display: grid; gap: var(--s-4); }
+.avatar-maker__layout { display: grid; gap: var(--s-4); grid-template-columns: minmax(0, 1fr); }
 .avatar-maker__preview svg {
   display: block; width: 160px; height: 160px; margin: 0 auto;
   border-radius: 50%; border: 3px solid var(--neon);
@@ -325,7 +325,7 @@
 .chip:focus-visible { outline: 3px solid var(--info); outline-offset: 2px; }
 .swatch--sm { width: 32px; height: 32px; }
 @media (min-width: 720px) {
-  .avatar-maker__layout { grid-template-columns: 200px 1fr; align-items: start; }
+  .avatar-maker__layout { grid-template-columns: 200px minmax(0, 1fr); align-items: start; }
   .avatar-maker__preview { position: sticky; top: 0; }
   .avatar-maker__preview svg { width: 192px; height: 192px; }
 }
