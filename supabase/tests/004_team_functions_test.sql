@@ -253,6 +253,8 @@ do $$ begin
   if vp_test.notified(4, 'team_dissolved') is null then raise exception 'FAIL F49 incluído no prazo sem vaga guardada é avisado'; end if;
 end $$;
 select vp_test.expect_rows($q$select 1 from public.list_teams(null, null, 'VPT Unidos', 30, 0)$q$, 0, 'F50 dissolvido some da lista');
+-- audit_log só é legível por staff; confere como admin.
+select vp_test.as_admin();
 do $$ begin
   if not exists (select 1 from public.audit_log where action = 'team_include' and payload ->> 'player' = 'vpt_04') then
     raise exception 'FAIL F51 inclusão auditada';

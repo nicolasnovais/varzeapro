@@ -832,6 +832,8 @@ do $$ begin
   if vp_test.notified(4, 'team_dissolved') is null then raise exception 'FAIL F49 incluído no prazo sem vaga guardada é avisado'; end if;
 end $$;
 select vp_test.expect_rows($q$select 1 from public.list_teams(null, null, 'VPT Unidos', 30, 0)$q$, 0, 'F50 dissolvido some da lista');
+-- audit_log só é legível por staff; confere como admin.
+select vp_test.as_admin();
 do $$ begin
   if not exists (select 1 from public.audit_log where action = 'team_include' and payload ->> 'player' = 'vpt_04') then
     raise exception 'FAIL F51 inclusão auditada';
@@ -1396,10 +1398,15 @@ do $$ begin
   if (vp_test.member('vpt-leoes', 4)).joined_via <> 'invite_link' or (vp_test.member('vpt-leoes', 4)).refuse_until is not null then
     raise exception 'FAIL P16 entrada por link vale na hora';
   end if;
-  if (select uses from public.team_invites where code = (select code from vp_test.codes where label = 'leoes')) <> 1 then
+end $$;
+-- team_invites só é legível por staff; confere como admin.
+select vp_test.as_admin();
+do $$ begin
+  if coalesce((select uses from public.team_invites where code = (select code from vp_test.codes where label = 'leoes')), 0) <> 1 then
     raise exception 'FAIL P17 uso contado';
   end if;
 end $$;
+select vp_test.as_user(vp_test.uid(4));
 select vp_test.expect_error($q$select public.join_by_invite((select code from vp_test.codes where label = 'leoes'))$q$, 'VP_ALREADY_MEMBER', 'P18 já é do time');
 select vp_test.expect_error($q$select public.create_invite(vp_test.team('vpt-leoes'))$q$, 'VP_NOT_TEAM_STAFF', 'P19 jogador não cria convite');
 

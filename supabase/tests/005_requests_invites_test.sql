@@ -128,10 +128,15 @@ do $$ begin
   if (vp_test.member('vpt-leoes', 4)).joined_via <> 'invite_link' or (vp_test.member('vpt-leoes', 4)).refuse_until is not null then
     raise exception 'FAIL P16 entrada por link vale na hora';
   end if;
-  if (select uses from public.team_invites where code = (select code from vp_test.codes where label = 'leoes')) <> 1 then
+end $$;
+-- team_invites só é legível por staff; confere como admin.
+select vp_test.as_admin();
+do $$ begin
+  if coalesce((select uses from public.team_invites where code = (select code from vp_test.codes where label = 'leoes')), 0) <> 1 then
     raise exception 'FAIL P17 uso contado';
   end if;
 end $$;
+select vp_test.as_user(vp_test.uid(4));
 select vp_test.expect_error($q$select public.join_by_invite((select code from vp_test.codes where label = 'leoes'))$q$, 'VP_ALREADY_MEMBER', 'P18 já é do time');
 select vp_test.expect_error($q$select public.create_invite(vp_test.team('vpt-leoes'))$q$, 'VP_NOT_TEAM_STAFF', 'P19 jogador não cria convite');
 
