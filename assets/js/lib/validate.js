@@ -55,6 +55,11 @@ const lengthBetween = (value, min, max) => {
   return len >= min && len <= max;
 };
 
+export function validateShirtNumber(n) {
+  if (n == null) return null;
+  return Number.isInteger(n) && n >= 1 && n <= 99 ? null : 'O número da camisa vai de 1 a 99.';
+}
+
 export function validateBasics(values, today = new Date()) {
   const errors = {};
   const usernameError = validateUsername(values.username);
@@ -69,6 +74,8 @@ export function validateBasics(values, today = new Date()) {
     errors.height_cm = 'Altura entre 120 e 230 cm.';
   }
   if (values.bio && String(values.bio).length > 160) errors.bio = 'A bio tem limite de 160 caracteres.';
+  const shirtError = validateShirtNumber(values.shirt_number);
+  if (shirtError) errors.shirt_number = shirtError;
   return errors;
 }
 

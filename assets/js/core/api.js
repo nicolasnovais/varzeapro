@@ -4,13 +4,13 @@ import { supabase } from './supabase.js';
 const PUBLIC_COLUMNS = [
   'id', 'username', 'full_name', 'nickname', 'region_id', 'neighborhood', 'position', 'foot', 'height_cm',
   'bio', 'avatar_url', 'attr_pac', 'attr_sho', 'attr_pas', 'attr_dri', 'attr_def', 'attr_phy',
-  'overall', 'xp', 'level', 'created_at',
+  'overall', 'xp', 'level', 'shirt_number', 'created_at',
 ].join(',');
 
 export const EDITABLE_FIELDS = [
   'username', 'full_name', 'nickname', 'birth_date', 'region_id', 'neighborhood', 'position', 'foot',
   'height_cm', 'bio', 'avatar_url', 'attr_pac', 'attr_sho', 'attr_pas', 'attr_dri', 'attr_def', 'attr_phy',
-  'email_notifications',
+  'email_notifications', 'shirt_number', 'avatar_config',
 ];
 
 function unwrap({ data, error }) {

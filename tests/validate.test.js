@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   normalizeUsername, validateUsername, validatePassword, validateEmail,
-  validateBasics, validatePositionFoot, validateAttributes, validateTeam, isEmpty,
+  validateBasics, validatePositionFoot, validateAttributes, validateTeam, validateShirtNumber, isEmpty,
 } from '../assets/js/lib/validate.js';
 
 const TODAY = new Date(2026, 9, 10); // 10/10/2026
@@ -97,4 +97,18 @@ test('validateTeam aponta cada campo inválido', () => {
   assert.match(errors.founded_year, /1900 e 2026/);
   assert.equal(validateTeam({ ...validTeam, founded_year: 1899 }, TODAY).founded_year !== undefined, true);
   assert.equal(validateTeam({ ...validTeam, name: 'x'.repeat(41) }, TODAY).name !== undefined, true);
+});
+
+test('validateShirtNumber aceita vazio e inteiros de 1 a 99', () => {
+  assert.equal(validateShirtNumber(null), null);
+  assert.equal(validateShirtNumber(undefined), null);
+  assert.equal(validateShirtNumber(1), null);
+  assert.equal(validateShirtNumber(99), null);
+  for (const bad of [0, 100, 7.5, -3]) assert.match(validateShirtNumber(bad), /1 a 99/, String(bad));
+});
+
+test('validateBasics aponta número da camisa inválido', () => {
+  assert.ok(isEmpty(validateBasics({ ...validBasics, shirt_number: 10 }, TODAY)));
+  assert.ok(isEmpty(validateBasics({ ...validBasics, shirt_number: null }, TODAY)));
+  assert.match(validateBasics({ ...validBasics, shirt_number: 100 }, TODAY).shirt_number, /1 a 99/);
 });

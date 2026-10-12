@@ -52,3 +52,8 @@ test('índices únicos de times viram mensagens claras', () => {
   assert.equal(translateError(dup('requests_one_pending')), MESSAGES.VP_REQUEST_PENDING);
   assert.equal(translateError(dup('team_members_one_active')), MESSAGES.CONFLICT);
 });
+
+test('erros do avatar e do número da camisa', () => {
+  assert.equal(translateError({ message: 'VP_SHIRT_NUMBER' }), 'O número da camisa vai de 1 a 99.');
+  assert.equal(translateError({ code: 'P0001', message: 'VP_AVATAR_CONFIG' }), 'Não deu para salvar o avatar. Tente de novo.');
+});

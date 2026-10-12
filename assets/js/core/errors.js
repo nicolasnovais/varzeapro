@@ -37,6 +37,8 @@ export const MESSAGES = {
   VP_INVITE_REVOKED: 'Este convite foi cancelado pelo time.',
   VP_INVITE_NOT_FOUND: 'Convite não encontrado.',
   VP_TEAM_DISSOLVED: 'Este time não existe mais.',
+  VP_SHIRT_NUMBER: 'O número da camisa vai de 1 a 99.',
+  VP_AVATAR_CONFIG: 'Não deu para salvar o avatar. Tente de novo.',
 };
 
 const AUTH_PATTERNS = [
