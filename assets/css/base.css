@@ -1,3 +1,11 @@
+/* Fontes self-hosted, só o subset latino. */
+@font-face { font-family: 'Chakra Petch'; src: url('/assets/fonts/chakra-petch-500.woff2') format('woff2'); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Chakra Petch'; src: url('/assets/fonts/chakra-petch-600.woff2') format('woff2'); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Chakra Petch'; src: url('/assets/fonts/chakra-petch-700.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Inter'; src: url('/assets/fonts/inter-latin.woff2') format('woff2'); font-weight: 400 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'JetBrains Mono'; src: url('/assets/fonts/jetbrains-mono-latin.woff2') format('woff2'); font-weight: 500 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Permanent Marker'; src: url('/assets/fonts/permanent-marker-latin.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 
@@ -5,22 +13,32 @@ body {
   margin: 0;
   min-height: 100dvh;
   background-color: var(--bg);
-  background-image:
-    radial-gradient(circle at 15% -10%, rgba(0, 255, 135, .12), transparent 40%),
-    radial-gradient(circle at 100% 0%, rgba(245, 197, 66, .08), transparent 35%);
-  background-attachment: fixed;
   color: var(--text);
   font: 400 16px/1.5 var(--font-body);
 }
 
+/* Fundo do app: scanlines, grade HUD, alambrado e brilhos neon. Camada fixa, então não repinta ao rolar. */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: -1;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .022) 0 1px, transparent 1px 3px),
+    linear-gradient(rgba(0, 229, 255, .05) 1px, transparent 1px) 0 0 / 26px 26px,
+    linear-gradient(90deg, rgba(0, 229, 255, .05) 1px, transparent 1px) 0 0 / 26px 26px,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cpath d='M0 11L11 0M11 22L22 11M0 11L11 22M11 0L22 11' stroke='%23ffffff' stroke-opacity='.05' stroke-width='1.2' fill='none'/%3E%3C/svg%3E"),
+    radial-gradient(90% 40% at 100% 0%, rgba(255, 43, 214, .22), transparent 60%),
+    radial-gradient(80% 35% at 0% 25%, rgba(0, 229, 255, .16), transparent 60%);
+}
+
 img { max-width: 100%; display: block; }
-a { color: var(--neon); text-underline-offset: 3px; }
+a { color: var(--cyan); text-underline-offset: 3px; }
 a:hover { color: var(--text); }
 
 h1, h2, h3 {
   font-family: var(--font-display);
-  font-weight: 600;
-  letter-spacing: .02em;
+  font-weight: 700;
+  letter-spacing: .06em;
   text-transform: uppercase;
   line-height: 1.1;
   margin: 0 0 var(--s-3);
@@ -30,7 +48,7 @@ h2 { font-size: clamp(1.4rem, 4.5vw, 2rem); }
 h3 { font-size: 1.15rem; }
 p { margin: 0 0 var(--s-3); }
 
-:focus-visible { outline: 2px solid var(--neon); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
 
 .container { width: 100%; max-width: 1080px; margin-inline: auto; padding-inline: var(--s-4); }
 .container--narrow { max-width: 460px; }
@@ -42,10 +60,14 @@ p { margin: 0 0 var(--s-3); }
 @media (min-width: 860px) { .grid-2 { grid-template-columns: 1fr 1fr; align-items: start; } }
 
 .panel {
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: var(--surface-solid);
+  border: 1px solid var(--line);
   border-radius: var(--r-lg);
   padding: var(--s-5);
+  box-shadow: inset 0 0 24px rgba(0, 229, 255, .04);
+}
+@supports (backdrop-filter: blur(1px)) {
+  .panel { background: var(--surface); backdrop-filter: blur(10px); }
 }
 
 .visually-hidden {
@@ -61,52 +83,72 @@ p { margin: 0 0 var(--s-3); }
 .divider { display: flex; align-items: center; gap: var(--s-3); color: var(--text-2); font-size: .85rem; }
 .divider::before, .divider::after { content: ''; flex: 1; border-top: 1px solid var(--border); }
 
-/* Botões */
+/* Botões: o chanfro fica nos pseudo-elementos (borda em ::before, preenchimento em ::after),
+   então o elemento não tem clip-path e o anel de foco e o brilho aparecem inteiros. */
 .btn {
+  --btn-edge: var(--line-strong);
+  --btn-fill: var(--bg-2);
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--s-2);
   min-height: 44px;
   padding: 0 var(--s-5);
-  border-radius: var(--r-md);
-  border: 1px solid transparent;
-  font: 600 .95rem/1 var(--font-body);
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: 700 .85rem/1 var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: .08em;
   text-decoration: none;
   cursor: pointer;
-  transition: transform .15s, box-shadow .15s, background-color .15s;
+  transition: transform .15s, filter .15s;
 }
-.btn--primary { background: var(--neon); color: var(--on-neon); }
-.btn--primary:hover { color: var(--on-neon); box-shadow: var(--shadow-glow); transform: translateY(-1px); }
-.btn--secondary { background: var(--surface-2); color: var(--text); border-color: var(--border); }
-.btn--secondary:hover { color: var(--text); border-color: var(--neon); }
-.btn--ghost { background: transparent; color: var(--text-2); border-color: var(--border); }
+.btn::before, .btn::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  clip-path: var(--cut);
+  pointer-events: none;
+}
+.btn::before { inset: 0; background: var(--btn-edge); }
+.btn::after { inset: 1px; background: var(--btn-fill); }
+.btn:hover { transform: translateY(-1px); }
+
+.btn--primary { --btn-edge: var(--grad-primary); --btn-fill: var(--grad-primary); color: var(--bg); }
+.btn--primary:hover { color: var(--bg); filter: drop-shadow(var(--glow-magenta)); }
+.btn--secondary { --btn-edge: var(--cyan); --btn-fill: #08141F; color: var(--cyan); }
+.btn--secondary:hover { color: var(--text); filter: drop-shadow(var(--glow-cyan)); }
+.btn--ghost { --btn-edge: var(--line); --btn-fill: var(--bg); color: var(--text-2); }
 .btn--ghost:hover { color: var(--text); }
-.btn--danger { background: var(--danger); color: #fff; }
-.btn--google { background: #fff; color: #1F1F1F; }
+.btn--danger { --btn-edge: var(--danger); --btn-fill: var(--danger); color: var(--bg); }
+.btn--danger:hover { color: var(--bg); }
+.btn--google { --btn-edge: #FFFFFF; --btn-fill: #FFFFFF; color: #1F1F1F; text-transform: none; letter-spacing: 0; font-family: var(--font-body); }
 .btn--google:hover { color: #1F1F1F; }
 .btn--block { width: 100%; }
-.btn--sm { min-height: 36px; padding: 0 var(--s-3); font-size: .85rem; }
-.btn:disabled { opacity: .5; cursor: not-allowed; transform: none; box-shadow: none; }
+.btn--sm { min-height: 36px; padding: 0 var(--s-3); font-size: .78rem; }
+.btn:disabled { opacity: .5; cursor: not-allowed; transform: none; filter: none; }
 
 /* Formulários */
 .field label { display: block; font-weight: 600; font-size: .9rem; margin-bottom: var(--s-1); }
-.req { color: var(--neon); }
+.req { color: var(--magenta); }
 input, select, textarea {
   width: 100%;
   min-height: 44px;
   padding: var(--s-2) var(--s-3);
   background: var(--bg-2);
   color: var(--text);
-  border: 1px solid var(--border);
+  border: 1px solid var(--line-strong);
   border-radius: var(--r-sm);
   font: inherit;
 }
 textarea { min-height: 88px; resize: vertical; }
 input:focus, select:focus, textarea:focus {
-  border-color: var(--neon);
+  border-color: var(--cyan);
   outline: none;
-  box-shadow: 0 0 0 3px rgba(0, 255, 135, .2);
+  box-shadow: 0 0 0 3px rgba(0, 229, 255, .25);
 }
 [aria-invalid='true'] { border-color: var(--danger); }
 .field-error { display: block; color: var(--danger); font-size: .85rem; }
@@ -163,4 +205,14 @@ input[type='date']::-webkit-date-and-time-value { text-align: left; min-height: 
 .password-field__toggle svg {
   width: 20px; height: 20px;
   fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
+
+/* Transição entre páginas (MPA). O shell tem nome próprio (shell.css) e fica parado; o resto desliza. */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: vt-out .18s ease-in both; }
+::view-transition-new(root) { animation: vt-in .22s ease-out both; }
+@keyframes vt-out { to { opacity: 0; transform: translateY(-6px); } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(10px); } }
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
 }
