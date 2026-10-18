@@ -85,6 +85,21 @@ Rode no celular (ou DevTools a 375 px) e no desktop. Marque cada item.
 - [ ] Conta comum vê "Acesso negado" em /app/moderacao.html.
 - [ ] Tudo a 375 px sem rolagem horizontal; console sem erro de CSP (mapa e ViaCEP carregam).
 
+## Fundação Neon
+- [ ] Celular: topo com marca, sino e avatar; bottom nav com Início, Times, hexágono, Quadras e Perfil; o item da página atual em ciano.
+- [ ] Desktop: rail à esquerda com "Ação" no topo, os 4 itens e o avatar embaixo; o conteúdo não fica escondido atrás do rail.
+- [ ] Hexágono: sem time, mostra "Buscar quadra", "Criar time" e "Cadastrar local"; como capitão ou vice, "Convidar parça" abre a aba Gestão do time.
+- [ ] A folha fecha com Esc, tocando fora e arrastando a alça para baixo; o foco volta ao hexágono.
+- [ ] Menu do avatar: "Minha carta" sempre; "Moderação" só para moderador ou master; "Master" só para master; "Sair" funciona.
+- [ ] Android (Chrome): "Instalar app" abre o pedido do sistema; o app instalado abre em tela cheia pelo ícone, com o ícone VP hexagonal.
+- [ ] iPhone (Safari): "Instalar app" mostra os passos; depois de "Adicionar à Tela de Início", o app abre em tela cheia.
+- [ ] Modo avião: uma página já visitada abre do cache; uma nunca visitada mostra "Você está offline", e "Tentar de novo" recarrega quando a rede volta.
+- [ ] Depois de um deploy que muda `sw.js` ou `lib/sw-routes.js`, aparece "Atualização disponível · Recarregar", e o botão traz a versão nova.
+- [ ] Ao navegar entre as páginas, o topo e a nav ficam parados e o conteúdo desliza; a carta "voa" do Painel para o Perfil.
+- [ ] Painel: as missões marcam conforme foto, número, bio e bairro, time e app instalado; cada pendente leva à tela certa; com tudo feito, aparece "Carta completa ✦".
+- [ ] Com "Reduzir movimento" ligado no sistema, nada anima (carta, arco, transições).
+- [ ] Times, time, quadras, local, quadra, perfil, notificações, moderação e master continuam funcionando com o visual novo, sem nada ilegível ou cortado a 375 px.
+
 ## Produção
 - [ ] /jogador/{username} abre o perfil na URL da Vercel.
 - [ ] Console do navegador sem erros de CSP.
