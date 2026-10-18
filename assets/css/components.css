@@ -82,22 +82,42 @@
 .badge--gold { border-color: var(--gold); color: var(--gold); }
 .badge--danger { border-color: var(--danger); color: var(--danger); }
 
-/* Atalhos do painel */
-.shortcuts { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--s-3); }
-@media (min-width: 600px) { .shortcuts { grid-template-columns: repeat(3, 1fr); } }
-.shortcut {
-  display: grid; gap: var(--s-1);
-  padding: var(--s-4);
-  border-radius: var(--r-md);
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  color: var(--text); text-decoration: none;
-  transition: border-color .15s, transform .15s;
+/* Painel */
+.painel__grid { display: grid; gap: var(--s-5); }
+@media (min-width: 1000px) { .painel__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
+.painel-head { display: grid; gap: var(--s-2); }
+.painel-head__row { display: flex; align-items: center; gap: var(--s-3); }
+.painel-head__name { margin: 0; font-size: clamp(1.4rem, 5vw, 2rem); }
+.painel-head__meta { margin: 0; }
+.painel-head__xp { display: flex; justify-content: space-between; }
+.painel-head .field-hint { margin: 0; }
+.blink { animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+.missions { list-style: none; margin: 0; padding: 0; }
+.mission { border-top: 1px dashed rgba(0, 229, 255, .15); }
+.mission:first-child { border-top: 0; }
+.mission__link, .mission.is-done { display: flex; align-items: center; gap: var(--s-3); min-height: 44px; }
+.mission__link {
+  width: 100%; padding: 0;
+  border: 0; background: none; cursor: pointer;
+  color: var(--text); font: inherit; text-align: left; text-decoration: none;
 }
-.shortcut strong { font-family: var(--font-display); text-transform: uppercase; letter-spacing: .03em; }
-.shortcut span { font-size: .8rem; color: var(--text-2); }
-.shortcut:hover { border-color: var(--neon); color: var(--text); transform: translateY(-2px); }
-.shortcut.is-soon { opacity: .55; pointer-events: none; }
+.mission__link:hover .mission__title { color: var(--cyan); }
+.mission.is-done .mission__title { color: var(--text-2); text-decoration: line-through; text-decoration-color: rgba(255, 43, 214, .7); }
+
+.complete-badge {
+  margin: 0;
+  font: 700 1.2rem var(--font-display); text-transform: uppercase; letter-spacing: .08em;
+  background: var(--grad-primary); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+
+.painel-team { display: flex; align-items: center; gap: var(--s-3); min-height: 56px; color: var(--text); text-decoration: none; }
+.painel-team:hover { color: var(--text); }
+.painel-team:hover .painel-team__name { color: var(--cyan); }
+.painel-team__name { flex: 1; min-width: 0; font: 700 1rem var(--font-display); text-transform: uppercase; letter-spacing: .04em; overflow-wrap: anywhere; }
+.painel-team__go { color: var(--cyan); font-size: 1.4rem; }
+.painel-team__alt { display: flex; justify-content: center; }
 
 /* Painel master */
 .user-list, .audit-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-3); }

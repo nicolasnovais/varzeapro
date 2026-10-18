@@ -25,25 +25,14 @@
 </head>
 <body class="has-shell">
   <main class="container page">
-    <div class="grid-2">
+    <div class="painel__grid">
       <section class="stack">
-        <h1 id="hello">Painel</h1>
-        <div id="my-card" class="editor__preview"></div>
+        <div id="hud-head" class="painel-head" aria-busy="true"></div>
+        <div id="my-card" class="card-stage" aria-busy="true"></div>
       </section>
       <section class="stack">
-        <div id="my-team" class="panel stack"></div>
-        <div class="panel stack">
-          <h2>Seu nível</h2>
-          <p id="level-text" class="muted"></p>
-          <div class="xp-bar" role="progressbar" aria-label="Progresso de XP" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-            <div id="xp-fill" class="xp-bar__fill"></div>
-          </div>
-          <p class="field-hint">O XP chega com os jogos, na próxima fase do app.</p>
-        </div>
-        <div class="panel stack">
-          <h2>Atalhos</h2>
-          <nav id="shortcuts" class="shortcuts" aria-label="Atalhos"></nav>
-        </div>
+        <div id="missions" aria-busy="true"></div>
+        <div id="my-team" aria-busy="true"></div>
       </section>
     </div>
   </main>
