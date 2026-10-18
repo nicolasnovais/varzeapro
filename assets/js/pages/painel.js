@@ -2,7 +2,7 @@ import { boot } from '../components/boot.js';
 import { h } from '../components/dom.js';
 import { requireAuth, requireOnboarding } from '../core/guard.js';
 import { getMyRoles, getMyMembership } from '../core/api.js';
-import { renderNavbar } from '../components/navbar.js';
+import { mountAppShell } from '../components/app-shell.js';
 import { renderPlayerCard } from '../components/player-card.js';
 import { showToast } from '../components/toast.js';
 import { divisionForLevel } from '../lib/overall.js';
@@ -12,11 +12,12 @@ import { teamHref } from '../lib/url.js';
 import { formatDeadline, isOpen } from '../lib/format.js';
 
 boot();
+const shell = mountAppShell();
 
 const { profile } = await requireAuth();
 await requireOnboarding(profile);
 const [roles, membership] = await Promise.all([getMyRoles(), getMyMembership()]);
-renderNavbar({ profile, roles });
+shell.setUser({ profile, roles, membership });
 
 if (new URLSearchParams(window.location.search).get('bemvindo') === '1') {
   showToast('Sua carta está pronta! Bem-vindo à VarzeaPro.', 'success', 6000);

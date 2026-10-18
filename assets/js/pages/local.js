@@ -5,7 +5,7 @@ import {
   getMyRoles, getRegions, getVenueById, getVenuePrivate, updateVenue, setVenuePix, submitVenue, venuesNear,
   addVenueOperator, removeVenueOperator,
 } from '../core/api.js';
-import { renderNavbar } from '../components/navbar.js';
+import { mountAppShell } from '../components/app-shell.js';
 import { createPinPicker, createVenuesMap } from '../components/venue-map.js';
 import { createVenuePhotos } from '../components/venue-photos.js';
 import { confirmDialog } from '../components/modal.js';
@@ -21,11 +21,12 @@ import {
 import { venueHref } from '../lib/url.js';
 
 boot();
+const shell = mountAppShell();
 
 const { profile } = await requireAuth();
 await requireOnboarding(profile);
 const [roles, regions] = await Promise.all([getMyRoles(), getRegions()]);
-renderNavbar({ profile, roles });
+shell.setUser({ profile, roles });
 
 const root = document.querySelector('#content');
 const venueId = Number(new URLSearchParams(window.location.search).get('id')) || null;

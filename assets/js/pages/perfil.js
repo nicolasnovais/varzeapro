@@ -3,7 +3,7 @@ import { h } from '../components/dom.js';
 import { requireAuth, requireOnboarding } from '../core/guard.js';
 import { updatePassword } from '../core/auth.js';
 import { getMyRoles, getRegions, updateMyProfile, uploadMyAvatar, isUsernameAvailable, getMyMembership } from '../core/api.js';
-import { renderNavbar } from '../components/navbar.js';
+import { mountAppShell } from '../components/app-shell.js';
 import { renderPlayerCard } from '../components/player-card.js';
 import { createAvatarUpload } from '../components/avatar-upload.js';
 import { basicsFieldset, readBasics, attributesFieldset, readAttributes } from '../components/profile-fields.js';
@@ -16,11 +16,12 @@ import {
 import { attrsFromProfile } from '../lib/overall.js';
 
 boot();
+const shell = mountAppShell();
 
 let { profile } = await requireAuth();
 await requireOnboarding(profile);
 const [roles, regions, membership] = await Promise.all([getMyRoles(), getRegions(), getMyMembership()]);
-renderNavbar({ profile, roles });
+shell.setUser({ profile, roles, membership });
 
 const preview = document.querySelector('#preview');
 const form = document.querySelector('#profile-form');

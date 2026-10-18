@@ -7,7 +7,7 @@ import {
   requestJoin, cancelRequest, answerRequest, createInvite, revokeInvite, updateTeam, uploadTeamCrest, clearTeamCrest,
   dissolveTeam,
 } from '../core/api.js';
-import { renderNavbar } from '../components/navbar.js';
+import { mountAppShell } from '../components/app-shell.js';
 import { renderPlayerCard } from '../components/player-card.js';
 import { renderTeamCrest } from '../components/team-crest.js';
 import { teamFieldset, readTeam } from '../components/team-form.js';
@@ -22,11 +22,12 @@ import { formatDeadline, isOpen } from '../lib/format.js';
 import { validateTeam, validateUsername, normalizeUsername, isEmpty } from '../lib/validate.js';
 
 boot();
+const shell = mountAppShell();
 
 const { profile: me } = await requireAuth();
 await requireOnboarding(me);
 const [roles, regions] = await Promise.all([getMyRoles(), getRegions()]);
-renderNavbar({ profile: me, roles });
+shell.setUser({ profile: me, roles });
 
 const root = document.querySelector('#team');
 const slug = teamSlugFromLocation(window.location.pathname, window.location.search);

@@ -4,15 +4,16 @@ import { requireAuth, requireRole } from '../core/guard.js';
 import {
   getRegions, adminListUsers, adminGrantRole, adminRevokeRole, adminSetBanned, getAuditLog,
 } from '../core/api.js';
-import { renderNavbar } from '../components/navbar.js';
+import { mountAppShell } from '../components/app-shell.js';
 import { confirmDialog } from '../components/modal.js';
 import { showToast, notifyError } from '../components/toast.js';
 
 boot();
+const shell = mountAppShell();
 
 const { profile } = await requireAuth();
 const roles = await requireRole('master');
-renderNavbar({ profile, roles });
+shell.setUser({ profile, roles });
 
 const PAGE_SIZE = 50;
 const ROLE_LABELS = { master: 'Master', moderator: 'Moderador', partner: 'Parceiro' };

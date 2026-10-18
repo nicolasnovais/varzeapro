@@ -2,18 +2,19 @@ import { boot } from '../components/boot.js';
 import { h } from '../components/dom.js';
 import { requireAuth, requireOnboarding, requireAnyRole } from '../core/guard.js';
 import { getRegions, getVenuesByStatus, reviewVenue, setVenueStatus, venuesNear } from '../core/api.js';
-import { renderNavbar } from '../components/navbar.js';
+import { mountAppShell } from '../components/app-shell.js';
 import { confirmDialog, promptDialog } from '../components/modal.js';
 import { showToast, notifyError } from '../components/toast.js';
 import { googleMapsUrl, formatCep, formatPhone } from '../lib/venue.js';
 import { venueHref } from '../lib/url.js';
 
 boot();
+const shell = mountAppShell();
 
 const { profile } = await requireAuth();
 await requireOnboarding(profile);
 const roles = await requireAnyRole(['master', 'moderator']);
-renderNavbar({ profile, roles });
+shell.setUser({ profile, roles });
 
 const regions = await getRegions();
 const modRegions = new Set(roles.filter((r) => r.role === 'moderator' && r.region_id != null).map((r) => r.region_id));

@@ -2,7 +2,7 @@ import { boot } from '../components/boot.js';
 import { h } from '../components/dom.js';
 import { requireAuth, requireOnboarding } from '../core/guard.js';
 import { getMyRoles, getVenueBySlug, getCourtBusy } from '../core/api.js';
-import { renderNavbar } from '../components/navbar.js';
+import { mountAppShell } from '../components/app-shell.js';
 import { createVenuesMap } from '../components/venue-map.js';
 import { notifyError } from '../components/toast.js';
 import { MODALITIES } from '../lib/team.js';
@@ -11,11 +11,12 @@ import { freeStarts, priceFor, saoPauloToday, addDays, weekdayOf } from '../lib/
 import { venueSlugFromLocation, venueManageHref } from '../lib/url.js';
 
 boot();
+const shell = mountAppShell();
 
 const { profile } = await requireAuth();
 await requireOnboarding(profile);
 const roles = await getMyRoles();
-renderNavbar({ profile, roles });
+shell.setUser({ profile, roles });
 
 const root = document.querySelector('#content');
 const slug = venueSlugFromLocation(window.location.pathname, window.location.search);

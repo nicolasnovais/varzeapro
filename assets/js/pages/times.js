@@ -2,7 +2,7 @@ import { boot } from '../components/boot.js';
 import { h } from '../components/dom.js';
 import { requireAuth, requireOnboarding } from '../core/guard.js';
 import { getMyRoles, getRegions, getMyMembership, listTeams, requestJoin, cancelRequest } from '../core/api.js';
-import { renderNavbar } from '../components/navbar.js';
+import { mountAppShell } from '../components/app-shell.js';
 import { renderTeamCard } from '../components/team-card.js';
 import { confirmDialog } from '../components/modal.js';
 import { showToast, notifyError } from '../components/toast.js';
@@ -10,11 +10,12 @@ import { MODALITIES } from '../lib/team.js';
 import { teamHref } from '../lib/url.js';
 
 boot();
+const shell = mountAppShell();
 
 const { profile } = await requireAuth();
 await requireOnboarding(profile);
 const [roles, regions, membership] = await Promise.all([getMyRoles(), getRegions(), getMyMembership()]);
-renderNavbar({ profile, roles });
+shell.setUser({ profile, roles, membership });
 
 const PAGE_SIZE = 30;
 const form = document.querySelector('#filters');

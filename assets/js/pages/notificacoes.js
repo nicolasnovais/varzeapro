@@ -2,16 +2,17 @@ import { boot } from '../components/boot.js';
 import { h } from '../components/dom.js';
 import { requireAuth, requireOnboarding } from '../core/guard.js';
 import { getMyRoles, getNotifications, markNotificationsRead } from '../core/api.js';
-import { renderNavbar } from '../components/navbar.js';
+import { mountAppShell } from '../components/app-shell.js';
 import { renderNotificationItem, pendingInclusionTeamId } from '../components/notification-bell.js';
 import { notifyError } from '../components/toast.js';
 
 boot();
+const shell = mountAppShell();
 
 const { profile } = await requireAuth();
 await requireOnboarding(profile);
 const roles = await getMyRoles();
-renderNavbar({ profile, roles });
+shell.setUser({ profile, roles });
 
 const PAGE_SIZE = 20;
 const list = document.querySelector('#notif-list');

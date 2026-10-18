@@ -4,18 +4,19 @@ import { requireAuth, requireOnboarding } from '../core/guard.js';
 import { getMyRoles, getRegions, getProfileByUsername, getMembershipOf } from '../core/api.js';
 import { renderTeamCrest } from '../components/team-crest.js';
 import { teamHref } from '../lib/url.js';
-import { renderNavbar } from '../components/navbar.js';
+import { mountAppShell } from '../components/app-shell.js';
 import { renderPlayerCard } from '../components/player-card.js';
 import { showToast, notifyError } from '../components/toast.js';
 import { usernameFromLocation } from '../lib/url.js';
 import { POSITION_LABELS, FOOT_LABELS, divisionForLevel } from '../lib/overall.js';
 
 boot();
+const shell = mountAppShell();
 
 const { profile: me } = await requireAuth();
 await requireOnboarding(me);
 const [roles, regions] = await Promise.all([getMyRoles(), getRegions()]);
-renderNavbar({ profile: me, roles });
+shell.setUser({ profile: me, roles });
 
 const root = document.querySelector('#player');
 const username = usernameFromLocation(window.location.pathname, window.location.search);

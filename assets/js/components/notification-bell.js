@@ -1,6 +1,7 @@
 import { h } from './dom.js';
 import { showToast, notifyError } from './toast.js';
 import { confirmDialog } from './modal.js';
+import { skeleton, emptyState } from './states.js';
 import {
   getNotifications, countUnreadNotifications, markNotificationsRead, respondInclusion, subscribeNotifications,
   getMyMembership, getMyReservation,
@@ -92,10 +93,13 @@ export function mountNotificationBell(host, profile) {
   };
 
   async function load() {
+    list.setAttribute('aria-busy', 'true');
+    list.replaceChildren(h('li', {}, skeleton('list')));
     const [items, pendingTeamId] = await Promise.all([getNotifications({ limit: 10 }), pendingInclusionTeamId()]);
+    list.removeAttribute('aria-busy');
     list.replaceChildren(...(items.length
       ? items.map((n) => renderNotificationItem(n, { pendingTeamId, onChange: () => window.location.reload() }))
-      : [h('li', { class: 'muted' }, 'Nenhum aviso ainda.')]));
+      : [h('li', {}, emptyState({ title: 'Nada por aqui', text: 'Avisos do seu time e das quadras aparecem aqui.' }))]));
   }
 
   async function open() {
@@ -108,6 +112,8 @@ export function mountNotificationBell(host, profile) {
         setCount(0);
       }
     } catch (err) {
+      list.replaceChildren();
+      list.removeAttribute('aria-busy');
       notifyError(err, 'bell');
     }
   }

@@ -2,7 +2,7 @@ import { boot } from '../components/boot.js';
 import { h } from '../components/dom.js';
 import { requireAuth, requireOnboarding } from '../core/guard.js';
 import { getMyRoles, getRegions, getMyMembership, createTeam, uploadTeamCrest } from '../core/api.js';
-import { renderNavbar } from '../components/navbar.js';
+import { mountAppShell } from '../components/app-shell.js';
 import { renderTeamCrest } from '../components/team-crest.js';
 import { teamFieldset, readTeam } from '../components/team-form.js';
 import { createCrestPicker } from '../components/crest-upload.js';
@@ -12,11 +12,12 @@ import { validateTeam, isEmpty } from '../lib/validate.js';
 import { teamHref } from '../lib/url.js';
 
 boot();
+const shell = mountAppShell();
 
 const { profile } = await requireAuth();
 await requireOnboarding(profile);
 const [roles, regions, membership] = await Promise.all([getMyRoles(), getRegions(), getMyMembership()]);
-renderNavbar({ profile, roles });
+shell.setUser({ profile, roles, membership });
 
 const content = document.querySelector('#content');
 
