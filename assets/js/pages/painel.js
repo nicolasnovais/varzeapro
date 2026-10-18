@@ -1,5 +1,5 @@
 import { boot } from '../components/boot.js';
-import { requireAuth, requireOnboarding } from '../core/guard.js';
+import { requireAuth, requireOnboarding, halt } from '../core/guard.js';
 import { getMyRoles, getMyMembership, getRegions } from '../core/api.js';
 import { mountAppShell } from '../components/app-shell.js';
 import { showToast } from '../components/toast.js';
@@ -28,13 +28,18 @@ const fill = (slot, nodes) => {
 };
 
 // Quando todas as missões ficaram completas (ms). Sem armazenamento, o selo aparece sempre.
-const DONE_AT_KEY = 'vp.missions.doneAt';
-function completedAt() {
+const doneAtKey = (id) => `vp.missions.doneAt.${id}`;
+function completedAt(id, complete) {
+  const key = doneAtKey(id);
   try {
-    const saved = Number(localStorage.getItem(DONE_AT_KEY));
+    if (!complete) {
+      localStorage.removeItem(key);
+      return null;
+    }
+    const saved = Number(localStorage.getItem(key));
     if (saved > 0) return saved;
-    localStorage.setItem(DONE_AT_KEY, String(Date.now()));
-    return Number(localStorage.getItem(DONE_AT_KEY)) || null;
+    localStorage.setItem(key, String(Date.now()));
+    return Number(localStorage.getItem(key)) || null;
   } catch {
     return null;
   }
@@ -51,7 +56,9 @@ try {
 } catch (err) {
   Object.values(slots).forEach((slot) => fill(slot, null));
   fill(slots.head, errorState({ error: err, onRetry: () => window.location.reload() }));
-  throw err;
+  console.error('[VarzeaPro:painel]', err);
+  shell.setUser({ profile, roles: [] });
+  await halt();
 }
 shell.setUser({ profile, roles, membership });
 
@@ -66,7 +73,7 @@ fill(slots.card, cardStageView({ profile, team: membership?.team ?? null }));
 
 const missions = getMissions({ profile, membership, isStandalone: isInstalled() });
 const { complete } = missionProgress(missions);
-if (complete && !showCompleteBadge(completedAt())) {
+if (complete && !showCompleteBadge(completedAt(profile.id, complete))) {
   slots.missions.remove();
 } else {
   fill(slots.missions, missionsView({ missions, complete, onInstall: (button) => startInstall(button) }));

@@ -95,7 +95,7 @@ Rode no celular (ou DevTools a 375 px) e no desktop. Marque cada item.
 - [ ] iPhone (Safari): "Instalar app" mostra os passos; depois de "Adicionar à Tela de Início", o app abre em tela cheia.
 - [ ] Modo avião: uma página já visitada abre do cache; uma nunca visitada mostra "Você está offline", e "Tentar de novo" recarrega quando a rede volta.
 - [ ] Depois de um deploy que muda `sw.js` ou `lib/sw-routes.js`, aparece "Atualização disponível · Recarregar", e o botão traz a versão nova.
-- [ ] Ao navegar entre as páginas, o topo e a nav ficam parados e o conteúdo desliza; a carta "voa" do Painel para o Perfil.
+- [ ] Ao navegar entre as páginas, o topo e a nav ficam parados e o conteúdo desliza. (A carta "voando" entre Painel e Perfil fica para a entrega 2.)
 - [ ] Painel: as missões marcam conforme foto, número, bio e bairro, time e app instalado; cada pendente leva à tela certa; com tudo feito, aparece "Carta completa ✦".
 - [ ] Com "Reduzir movimento" ligado no sistema, nada anima (carta, arco, transições).
 - [ ] Times, time, quadras, local, quadra, perfil, notificações, moderação e master continuam funcionando com o visual novo, sem nada ilegível ou cortado a 375 px.

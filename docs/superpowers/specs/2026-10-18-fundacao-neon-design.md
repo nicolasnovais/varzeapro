@@ -242,6 +242,7 @@ Push notifications (o sino e o e-mail continuam como estão) e Capacitor/lojas.
 - `base.css`, carregado por todas as páginas, declara `@view-transition { navigation: auto; }`.
 - O topo, a bottom nav e o rail recebem `view-transition-name` próprios e ficam parados. O conteúdo (`main`) faz um slide curto com fade de ~220ms.
 - A carta do jogador logado recebe `view-transition-name: my-card` onde aparece (Painel, Perfil, Minha carta), então "voa" entre essas telas.
+> Nota (2026-10-18, execução): a carta é criada só depois do login e dos dados, então ainda não existe quando o navegador captura a página nova; o voo da carta fica para a entrega 2 (renderizar a carta de um perfil em cache antes do login).
 - Com `prefers-reduced-motion`, a troca não anima.
 - Navegadores sem suporte trocam de tela normalmente, sem animação.
 

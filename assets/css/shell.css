@@ -151,8 +151,14 @@
 .install-steps__icon { display: grid; place-items: center; flex: none; width: 40px; height: 40px; color: var(--cyan); border: 1px solid var(--line-strong); }
 .install-steps__icon .icon { width: 22px; height: 22px; }
 
+/* Âncoras não ficam escondidas sob o topo fixo */
+html:has(body.has-shell) { scroll-padding-top: calc(var(--shell-top-h) + env(safe-area-inset-top) + 12px); }
+.has-shell .offline-banner { top: calc(var(--shell-top-h) + env(safe-area-inset-top)); }
+
 /* Desktop: rail lateral */
 @media (min-width: 860px) {
+  html:has(body.has-shell) { scroll-padding-top: 12px; }
+  .has-shell .offline-banner { top: 0; left: var(--shell-rail-w); }
   .has-shell { --toast-offset: 0px; padding-top: 0; padding-bottom: 0; padding-left: var(--shell-rail-w); }
   .shell-top--app {
     inset: 0 auto 0 0;

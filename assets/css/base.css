@@ -128,7 +128,7 @@ p { margin: 0 0 var(--s-3); }
 .btn--google { --btn-edge: #FFFFFF; --btn-fill: #FFFFFF; color: #1F1F1F; text-transform: none; letter-spacing: 0; font-family: var(--font-body); }
 .btn--google:hover { color: #1F1F1F; }
 .btn--block { width: 100%; }
-.btn--sm { min-height: 36px; padding: 0 var(--s-3); font-size: .78rem; }
+.btn--sm { min-height: 44px; padding: 0 var(--s-3); font-size: .78rem; }
 .btn:disabled { opacity: .5; cursor: not-allowed; transform: none; filter: none; }
 
 /* Formulários */

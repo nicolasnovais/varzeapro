@@ -46,7 +46,7 @@ export function cardStageView({ profile, team = null }) {
 // complete: todas feitas. Aí o bloco vira o selo de conquista (a página decide se ainda mostra).
 export function missionsView({ missions, complete, onInstall }) {
   if (complete) {
-    return h('section', { class: 'hud-panel brk' },
+    return h('section', { class: 'hud-panel brk', 'aria-label': 'Missões' },
       h('p', { class: 'complete-badge' }, 'Carta completa ✦'),
       h('p', { class: 'muted' }, 'Conquista desbloqueada: perfil, time e app prontos. Agora é jogar.'));
   }
