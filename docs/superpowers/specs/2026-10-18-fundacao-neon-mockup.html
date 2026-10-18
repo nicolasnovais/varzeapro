@@ -1,0 +1,134 @@
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Permanent+Marker&family=JetBrains+Mono:wght@500;700&family=Inter:wght@400;600;800&display=swap">
+<h2>Mescla A + B: “Neon Cage HUD”</h2>
+<p class="subtitle">Do A vêm o alambrado, o neon magenta e ciano, a pichação e a carta holo. Do B vêm o HUD (grade, scanlines, colchetes, leituras mono, hexágono de nível, XP segmentado). Telas já no formato de app instalado: barra de status, safe area, sem barra de navegador.</p>
+
+<style>
+.ph{width:320px;height:690px;border-radius:38px;overflow:hidden;position:relative;font-family:Inter,system-ui,sans-serif;color:#E9F2FF;background:#05060C;box-shadow:0 0 0 8px #15161c,0 26px 60px rgba(0,0,0,.6);isolation:isolate}
+.ph *{box-sizing:border-box}
+.ph .bg{position:absolute;inset:0;z-index:-1;background:
+  repeating-linear-gradient(0deg,rgba(255,255,255,.022) 0 1px,transparent 1px 3px),
+  linear-gradient(rgba(0,229,255,.05) 1px,transparent 1px) 0 0/26px 26px,
+  linear-gradient(90deg,rgba(0,229,255,.05) 1px,transparent 1px) 0 0/26px 26px,
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cpath d='M0 11L11 0M11 22L22 11M0 11L11 22M11 0L22 11' stroke='%23ffffff' stroke-opacity='.05' stroke-width='1.2' fill='none'/%3E%3C/svg%3E"),
+  radial-gradient(90% 40% at 100% 0%,rgba(255,43,214,.30),transparent 60%),
+  radial-gradient(80% 35% at 0% 25%,rgba(0,229,255,.22),transparent 60%),#05060C}
+.t{font-family:'Chakra Petch',sans-serif;text-transform:uppercase;letter-spacing:.06em}
+.m{font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.06em;color:#6FF3FF}
+.row{display:flex;align-items:center;justify-content:space-between}
+.status{height:34px;padding:12px 22px 0;font:600 11px Inter;display:flex;justify-content:space-between}
+.tag{font-family:'Permanent Marker',cursive;color:#FF2BD6;text-shadow:0 0 10px rgba(255,43,214,.85);display:inline-block}
+.hex{width:42px;height:46px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(135deg,#00E5FF,#FF2BD6);display:grid;place-items:center}
+.hex b{width:36px;height:40px;clip-path:inherit;background:#05060C;display:grid;place-items:center;font:700 14px 'Chakra Petch'}
+.coin{font:700 11px 'JetBrains Mono';color:#FFD600;padding:4px 8px;border:1px solid rgba(255,214,0,.45);background:rgba(255,214,0,.08);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.xp{height:7px;margin-top:8px;background:rgba(0,229,255,.1);position:relative}
+.xp i{position:absolute;inset:0 32% 0 0;background:repeating-linear-gradient(90deg,#00E5FF 0 6px,transparent 6px 8px);filter:drop-shadow(0 0 4px #00E5FF)}
+.xp i::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent 60%,#FF2BD6);mix-blend-mode:screen}
+.brk{position:relative}
+.brk::before,.brk::after{content:'';position:absolute;width:12px;height:12px;border:2px solid #00E5FF;pointer-events:none}
+.brk::before{top:-1px;left:-1px;border-right:0;border-bottom:0}
+.brk::after{bottom:-1px;right:-1px;border-left:0;border-top:0}
+.glass{background:rgba(14,16,34,.72);border:1px solid rgba(0,229,255,.22);backdrop-filter:blur(10px);box-shadow:inset 0 0 24px rgba(0,229,255,.05)}
+@keyframes sheen{0%{background-position:-150% 0}100%{background-position:250% 0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes blink{50%{opacity:0}}
+.hero{position:relative;height:214px;margin:8px 16px 0;display:flex;justify-content:center;align-items:center}
+.ring{position:absolute;width:200px;height:200px;border-radius:50%;border:1px dashed rgba(0,229,255,.35)}
+.ring2{position:absolute;width:166px;height:166px;border-radius:50%;border:2px solid transparent;border-top-color:#FF2BD6;border-left-color:#00E5FF;animation:spin 6s linear infinite;filter:drop-shadow(0 0 6px #FF2BD6)}
+.card{position:relative;width:128px;height:178px;padding:10px;color:#fff;
+  background:linear-gradient(135deg,#2A0A4A,#6A11CB 40%,#00B4DB);
+  clip-path:polygon(12% 0,88% 0,100% 8%,100% 86%,50% 100%,0 86%,0 8%)}
+.card::after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.6) 45%,rgba(255,0,200,.35) 52%,transparent 65%) 0 0/250% 100%;mix-blend-mode:overlay;animation:sheen 3.5s infinite linear}
+.card .ov{font:700 32px/1 'Chakra Petch'}
+.card .sil{height:64px;margin:4px 6px 0;border-radius:50% 50% 10px 10px;background:linear-gradient(#0E0E1A,#1E1440)}
+.ro{position:absolute;text-align:left;line-height:1.7}
+.ro b{color:#fff;font-weight:700}
+.sec{margin:10px 14px 0;padding:12px}
+.mis{display:flex;gap:10px;align-items:center;font-size:11px;padding:7px 0;border-top:1px dashed rgba(0,229,255,.15)}
+.mis:first-of-type{border-top:0}
+.chk{width:14px;height:14px;border:1.5px solid #00E5FF;flex:none;transform:rotate(45deg) scale(.8)}
+.chk.ok{background:#FF2BD6;border-color:#FF2BD6;box-shadow:0 0 8px #FF2BD6}
+.bn{position:absolute;left:10px;right:10px;bottom:14px;height:62px;display:flex;justify-content:space-around;align-items:center;font:600 8.5px 'Chakra Petch';letter-spacing:.08em;text-transform:uppercase;color:#8EA3C4;border-radius:14px 14px 6px 6px}
+.bn span{display:flex;flex-direction:column;align-items:center;gap:3px}
+.bn .on{color:#00E5FF;text-shadow:0 0 8px #00E5FF}
+.bn svg{width:20px;height:20px}
+.fab{width:54px;height:58px;margin-top:-34px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(135deg,#FF2BD6,#00E5FF);display:grid!important;place-items:center;color:#05060C}
+.fabwrap{filter:drop-shadow(0 0 14px rgba(255,43,214,.8))}
+.home{position:absolute;bottom:5px;left:50%;width:110px;height:4px;margin-left:-55px;border-radius:4px;background:rgba(255,255,255,.5)}
+/* quadras */
+.srch{margin:6px 16px 0;height:42px;padding:0 12px;display:flex;align-items:center;gap:8px;font-size:12px;color:#8EA3C4}
+.chips{display:flex;gap:6px;margin:10px 16px 0;overflow:hidden}
+.chip{font:600 10px 'Chakra Petch';letter-spacing:.06em;text-transform:uppercase;padding:6px 10px;border:1px solid rgba(0,229,255,.3);color:#9FDFFF;white-space:nowrap;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.chip.on{background:#00E5FF;color:#05060C;border-color:#00E5FF}
+.venue{margin:10px 14px 0;display:flex;gap:10px;padding:10px}
+.vimg{width:84px;height:84px;flex:none;position:relative;background:
+  repeating-linear-gradient(90deg,#0f3d2a 0 10px,#0c3323 10px 20px);border:1px solid rgba(0,229,255,.25)}
+.vimg::after{content:'';position:absolute;inset:14px;border:1.5px solid rgba(255,255,255,.5);border-radius:2px}
+.vimg::before{content:'';position:absolute;left:50%;top:14px;bottom:14px;border-left:1.5px solid rgba(255,255,255,.5)}
+.price{font:700 15px 'Chakra Petch';color:#fff}
+.dist{position:absolute;right:4px;bottom:4px;z-index:2;font:700 9px 'JetBrains Mono';background:#05060C;color:#00E5FF;padding:2px 4px}
+.slots{display:flex;gap:4px;margin-top:6px}
+.slots i{font:700 9px 'JetBrains Mono';font-style:normal;padding:3px 5px;border:1px solid rgba(0,229,255,.35);color:#9FDFFF}
+.slots i.pk{border-color:#FF2BD6;color:#FF7BE6}
+.kit{display:flex;gap:14px;flex-wrap:wrap;align-items:center;padding:18px;background:#05060C;border-radius:16px;margin-top:22px;position:relative;isolation:isolate}
+.btn{font:700 12px 'Chakra Petch';letter-spacing:.08em;text-transform:uppercase;padding:12px 18px;border:0;color:#05060C;background:linear-gradient(135deg,#00E5FF,#FF2BD6);clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);box-shadow:0 0 18px rgba(255,43,214,.6)}
+.btn2{font:700 12px 'Chakra Petch';letter-spacing:.08em;text-transform:uppercase;padding:11px 17px;color:#00E5FF;background:rgba(0,229,255,.06);border:1px solid #00E5FF;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+.inp{width:200px;height:42px;padding:0 12px;display:flex;align-items:center;font-size:12px;color:#8EA3C4}
+.toast{display:flex;gap:10px;align-items:center;padding:10px 14px;font-size:12px;border-left:3px solid #FF2BD6}
+.lvlup{font:700 22px 'Chakra Petch';letter-spacing:.1em;background:linear-gradient(90deg,#00E5FF,#FF2BD6);-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 0 10px rgba(255,43,214,.6))}
+</style>
+
+<div style="display:flex;gap:34px;flex-wrap:wrap;justify-content:center">
+
+<!-- PAINEL -->
+<div class="ph"><div class="bg"></div>
+  <div class="status"><span>21:47</span><span>5G ▮▮▮ 87%</span></div>
+  <div style="padding:8px 18px 0">
+    <div class="row">
+      <div style="display:flex;gap:10px;align-items:center"><div class="hex"><b>12</b></div>
+        <div><div class="t" style="font-size:15px;font-weight:700">Nicolas</div><div class="m">OURO II · GRU-SP · ONLINE<span style="animation:blink 1s infinite">_</span></div></div></div>
+      <span class="coin">◆ 1.240</span>
+    </div>
+    <div class="xp"><i></i></div>
+    <div class="row m" style="margin-top:5px"><span>XP 6.800 / 10.000</span><span>NV 13 ▸</span></div>
+  </div>
+  <div class="hero">
+    <div class="ring"></div><div class="ring2"></div>
+    <div class="ro m" style="left:0;top:26px">RIT <b>72</b><br>FIN <b>70</b><br>PAS <b>55</b></div>
+    <div class="ro m" style="right:0;bottom:22px;text-align:right">DRI <b>66</b><br>DEF <b>30</b><br>FIS <b>60</b></div>
+    <div class="card"><div class="ov">67</div><div class="t" style="font-size:10px;font-weight:700">ATA</div><div class="sil"></div><div class="t" style="text-align:center;font-size:11px;margin-top:6px;font-weight:700">Craque</div></div>
+    <span class="tag" style="position:absolute;right:2px;top:6px;font-size:17px;transform:rotate(10deg)">rua é rua!</span>
+  </div>
+  <div class="sec glass brk">
+    <div class="row"><b class="t" style="font-size:12px">// Missões do dia</b><span class="m" style="color:#FF7BE6">2/3 · RESETA 06:12</span></div>
+    <div class="mis"><span class="chk ok"></span><span>Atualizar foto da carta</span><span class="m" style="margin-left:auto">+50 XP</span></div>
+    <div class="mis"><span class="chk ok"></span><span>Entrar num time</span><span class="m" style="margin-left:auto">+100 XP</span></div>
+    <div class="mis"><span class="chk"></span><span>Jogar 1 partida</span><span class="m" style="margin-left:auto">+120 XP</span></div>
+  </div>
+  <div class="sec glass brk row"><div style="display:flex;gap:10px;align-items:center"><span style="width:30px;height:34px;background:linear-gradient(#00E5FF,#FF2BD6);clip-path:polygon(0 0,100% 0,100% 70%,50% 100%,0 70%)"></span><div><div class="m">PRÓXIMO_JOGO</div><b class="t" style="font-size:12px">Unidos da Vila</b></div></div><span class="t" style="font-size:17px;color:#00E5FF;text-shadow:0 0 8px #00E5FF">SÁB 16:00</span></div>
+  <div class="bn glass"><span class="on"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg>Início</span><span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l8 3v6c0 5-3.5 9.5-8 11-4.5-1.5-8-6-8-11V5z"/></svg>Times</span><span class="fabwrap"><span class="fab"><svg viewBox="0 0 24 24" fill="currentColor" width="24" height="24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="3"/></svg></span></span><span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 5h20v14H2z" opacity=".9"/></svg>Quadras</span><span><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6z"/></svg>Perfil</span></div>
+  <div class="home"></div>
+</div>
+
+<!-- QUADRAS -->
+<div class="ph"><div class="bg"></div>
+  <div class="status"><span>21:48</span><span>5G ▮▮▮ 87%</span></div>
+  <div style="padding:10px 18px 0" class="row"><div><div class="m">SCAN_LOCAL · 12 RESULTADOS</div><div class="t" style="font-size:24px;font-weight:700;line-height:1.1">Quadras <span class="tag" style="font-size:16px;transform:rotate(-6deg)">perto</span></div></div><span class="coin" style="color:#00E5FF;border-color:rgba(0,229,255,.45);background:rgba(0,229,255,.08)">◎ MAPA</span></div>
+  <div class="srch glass brk">⌕ Nome ou bairro</div>
+  <div class="chips"><span class="chip on">Society</span><span class="chip">Futsal</span><span class="chip">Campo</span><span class="chip">Hoje</span><span class="chip">≤ R$20</span></div>
+  <div class="venue glass brk"><div class="vimg"><span class="dist">1,2KM</span></div><div style="flex:1;min-width:0"><div class="row"><b class="t" style="font-size:13px">Arena Teste</b><span class="m" style="color:#00FF87">● ABERTO</span></div><div style="font-size:10.5px;color:#8EA3C4">Vila Galvão · 2 quadras society</div><div class="row" style="margin-top:4px"><span class="m">POR JOGADOR</span><span class="price">R$ 15</span></div><div class="slots"><i>19:00</i><i class="pk">20:00</i><i class="pk">21:00</i></div></div></div>
+  <div class="venue glass brk"><div class="vimg"><span class="dist">3,4KM</span></div><div style="flex:1;min-width:0"><div class="row"><b class="t" style="font-size:13px">CT do Cabuçu</b><span class="m" style="color:#00FF87">● ABERTO</span></div><div style="font-size:10.5px;color:#8EA3C4">Cabuçu · 1 campo</div><div class="row" style="margin-top:4px"><span class="m">POR JOGADOR</span><span class="price">R$ 20</span></div><div class="slots"><i>18:00</i><i>22:00</i></div></div></div>
+  <div class="venue glass brk" style="opacity:.6"><div class="vimg"><span class="dist">5,0KM</span></div><div style="flex:1;min-width:0"><div class="row"><b class="t" style="font-size:13px">Quadra do Zé</b><span class="m" style="color:#FF7BE6">● LOTADO</span></div><div style="font-size:10.5px;color:#8EA3C4">Pimentas · futsal</div><div class="row" style="margin-top:4px"><span class="m">POR JOGADOR</span><span class="price">R$ 10</span></div></div></div>
+  <div class="bn glass"><span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg>Início</span><span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l8 3v6c0 5-3.5 9.5-8 11-4.5-1.5-8-6-8-11V5z"/></svg>Times</span><span class="fabwrap"><span class="fab"><svg viewBox="0 0 24 24" fill="currentColor" width="24" height="24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="3"/></svg></span></span><span class="on"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 5h20v14H2z"/></svg>Quadras</span><span><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6z"/></svg>Perfil</span></div>
+  <div class="home"></div>
+</div>
+</div>
+
+<h3 style="margin-top:26px">Kit de componentes (amostra)</h3>
+<div class="kit"><div class="bg" style="position:absolute;inset:0;z-index:-1;border-radius:16px;background:linear-gradient(rgba(0,229,255,.05) 1px,transparent 1px) 0 0/26px 26px,linear-gradient(90deg,rgba(0,229,255,.05) 1px,transparent 1px) 0 0/26px 26px,#05060C"></div>
+  <span class="btn">Criar minha carta</span>
+  <span class="btn2">Ver time</span>
+  <span class="chip on">Society</span><span class="chip">Futsal</span>
+  <span class="inp glass brk" style="color:#E9F2FF">nicolas@email.com</span>
+  <span class="toast glass" style="color:#E9F2FF"><span class="tag" style="font-size:14px">+120 XP</span> Partida registrada</span>
+  <span class="lvlup">LEVEL UP · NV 13</span>
+</div>
