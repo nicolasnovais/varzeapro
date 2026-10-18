@@ -1,1 +1,74 @@
-/* hud.css: preenchido na Tarefa 6. */
+/* Peças de HUD: painel com colchetes, nível hexagonal, barra de XP segmentada, leituras mono e tag de rua. */
+.mono { font-family: var(--font-mono); font-size: .75rem; letter-spacing: .06em; color: var(--cyan); }
+
+.hud-panel {
+  position: relative;
+  padding: var(--s-4);
+  background: var(--surface-solid);
+  border: 1px solid var(--line);
+  box-shadow: inset 0 0 24px rgba(0, 229, 255, .05);
+}
+@supports (backdrop-filter: blur(1px)) {
+  .hud-panel { background: var(--surface); backdrop-filter: blur(10px); }
+}
+.hud-panel__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--s-1) var(--s-2); margin-bottom: var(--s-3); }
+.hud-panel__title { margin: 0; font: 700 .9rem var(--font-display); text-transform: uppercase; letter-spacing: .08em; }
+/* O texto alternativo vazio ("/ ''") evita que leitores de tela leiam as barras; quem não entende a sintaxe usa a primeira linha. */
+.hud-panel__title::before { content: '// '; content: '// ' / ''; color: var(--cyan); }
+.hud-panel__meta { font: 500 .75rem var(--font-mono); letter-spacing: .06em; color: var(--magenta); }
+
+/* Colchetes de mira nos cantos */
+.brk { position: relative; }
+.brk::before, .brk::after {
+  content: '';
+  position: absolute;
+  width: 12px; height: 12px;
+  border: 2px solid var(--cyan);
+  pointer-events: none;
+}
+.brk::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; }
+.brk::after { bottom: -1px; right: -1px; border-left: 0; border-top: 0; }
+
+/* Nível em hexágono com borda em gradiente */
+.hex-level {
+  --hex: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  flex: none;
+  display: grid; place-items: center;
+  width: 44px; height: 48px;
+  clip-path: var(--hex);
+  background: var(--grad-primary);
+}
+.hex-level > span {
+  display: grid; place-items: center;
+  width: 38px; height: 42px;
+  clip-path: var(--hex);
+  background: var(--bg);
+  font: 700 1rem var(--font-display);
+  color: var(--text);
+}
+
+/* Barra de XP segmentada */
+.xp-bar { position: relative; height: 8px; background: rgba(0, 229, 255, .1); }
+.xp-bar__fill {
+  height: 100%; width: 0;
+  background: repeating-linear-gradient(90deg, var(--cyan) 0 6px, transparent 6px 8px);
+  filter: drop-shadow(0 0 4px var(--cyan));
+  transition: width 1.2s cubic-bezier(.2, .8, .2, 1);
+}
+
+.readout { font: 500 .75rem/1.7 var(--font-mono); letter-spacing: .06em; color: var(--cyan); }
+.readout b { color: var(--text); font-weight: 700; }
+
+/* Tag de pichação: decorativa, sempre com aria-hidden, no máximo uma por tela. */
+.tag-street {
+  display: inline-block;
+  font: 400 1.1rem/1 var(--font-tag);
+  color: var(--magenta);
+  text-shadow: 0 0 10px rgba(255, 43, 214, .85);
+  transform: rotate(-6deg);
+  pointer-events: none;
+}
+
+/* Losango de missão */
+.diamond { flex: none; width: 14px; height: 14px; border: 1.5px solid var(--cyan); transform: rotate(45deg) scale(.8); }
+.diamond.is-done { background: var(--magenta); border-color: var(--magenta); box-shadow: var(--glow-magenta); }

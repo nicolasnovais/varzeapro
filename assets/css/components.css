@@ -26,22 +26,26 @@
 
 /* Toast */
 .toast-host {
-  position: fixed; left: 50%; bottom: var(--s-5); z-index: 50;
+  position: fixed; left: 50%; bottom: calc(var(--s-5) + var(--toast-offset, 0px)); z-index: 50;
   display: grid; gap: var(--s-2);
   width: min(92vw, 420px);
   transform: translateX(-50%);
 }
 .toast {
+  display: flex; align-items: center; gap: var(--s-3);
   padding: var(--s-3) var(--s-4);
-  border-radius: var(--r-md);
-  background: var(--surface-2);
-  border-left: 4px solid var(--info);
+  background: var(--surface-solid);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--cyan);
   box-shadow: var(--shadow-card);
   animation: toast-in .25s ease-out;
   transition: opacity .3s, transform .3s;
 }
-.toast--success { border-left-color: var(--neon); }
+.toast__text { flex: 1; }
+.toast__tag { font: 400 1rem/1 var(--font-tag); color: var(--magenta); text-shadow: 0 0 8px rgba(255, 43, 214, .8); transform: rotate(-6deg); }
+.toast--success { border-left-color: var(--success); }
 .toast--error { border-left-color: var(--danger); }
+.toast--achievement { border-left-color: var(--magenta); box-shadow: var(--shadow-card), var(--glow-magenta); }
 .toast--out { opacity: 0; transform: translateY(8px); }
 @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } }
 
@@ -49,9 +53,9 @@
 .dialog {
   width: min(92vw, 420px);
   padding: var(--s-5);
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   border-radius: var(--r-lg);
-  background: var(--surface);
+  background: var(--surface-solid);
   color: var(--text);
 }
 .dialog::backdrop { background: rgba(0, 0, 0, .6); }
@@ -96,22 +100,13 @@
 .badge {
   display: inline-block;
   padding: 2px var(--s-2);
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line-strong);
+  font: 600 .72rem var(--font-mono); text-transform: uppercase; letter-spacing: .06em;
 }
 .badge--neon { border-color: var(--neon); color: var(--neon); }
 .badge--gold { border-color: var(--gold); color: var(--gold); }
 .badge--danger { border-color: var(--danger); color: var(--danger); }
-
-/* Barra de XP */
-.xp-bar { height: 10px; border-radius: 5px; background: var(--bg-2); border: 1px solid var(--border); overflow: hidden; }
-.xp-bar__fill {
-  height: 100%; width: 0;
-  background: linear-gradient(90deg, var(--neon-dim), var(--neon));
-  box-shadow: var(--shadow-glow);
-  transition: width 1.2s cubic-bezier(.2, .8, .2, 1);
-}
 
 /* Atalhos do painel */
 .shortcuts { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--s-3); }
@@ -295,7 +290,7 @@
   background: linear-gradient(90deg, var(--pair-a) 50%, var(--pair-b) 50%);
   box-shadow: 0 2px 4px rgba(0, 0, 0, .4);
 }
-.swatch:focus-visible, .pair:focus-visible { outline: 3px solid var(--info); outline-offset: 2px; }
+.swatch:focus-visible, .pair:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
 
 /* Editor de avatar */
 .dialog--wide { width: min(96vw, 760px); max-height: 92vh; overflow-y: auto; }
@@ -317,12 +312,18 @@
 .avatar-maker__tools { display: flex; flex-wrap: wrap; gap: var(--s-2); }
 .chips { display: flex; flex-wrap: wrap; gap: var(--s-2); }
 .chip {
+  --btn-edge: var(--line-strong);
+  --btn-fill: var(--bg-2);
+  position: relative; isolation: isolate;
   min-height: 36px; padding: 0 var(--s-3); cursor: pointer;
-  border-radius: 999px; border: 1px solid var(--border);
-  background: var(--surface-2); color: var(--text); font: inherit; font-size: .85rem;
+  border: 0; background: none; color: var(--text);
+  font: 600 .78rem var(--font-display); text-transform: uppercase; letter-spacing: .06em;
 }
-.chip[aria-pressed='true'] { border-color: var(--neon); color: var(--neon); }
-.chip:focus-visible { outline: 3px solid var(--info); outline-offset: 2px; }
+.chip::before, .chip::after { content: ''; position: absolute; z-index: -1; clip-path: var(--cut-sm); pointer-events: none; }
+.chip::before { inset: 0; background: var(--btn-edge); }
+.chip::after { inset: 1px; background: var(--btn-fill); }
+.chip[aria-pressed='true'] { --btn-edge: var(--cyan); --btn-fill: var(--cyan); color: var(--bg); }
+.chip:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
 .swatch--sm { width: 32px; height: 32px; }
 @media (min-width: 720px) {
   .avatar-maker__layout { grid-template-columns: 200px minmax(0, 1fr); align-items: start; }
