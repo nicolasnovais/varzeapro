@@ -21,6 +21,7 @@ test('seção ativa por caminho', () => {
     '/quadra/arena-teste': 'courts',
     '/app/local.html': 'courts',
     '/app/local-novo.html': 'courts',
+    '/app/reserva.html': 'courts',
     '/app/perfil.html': 'profile',
     '/app/notificacoes.html': null,
     '/app/moderacao.html': null,

@@ -90,3 +90,29 @@ test('rangesValid recusa faixa invertida, fora de 30 em 30 ou sobreposta', () =>
   assert.equal(rangesValid([{ group: 1, start: '08:00', end: '24:30' }]), false);
   assert.equal(rangesValid([]), true);
 });
+
+test('paridade com o banco: ocupado encostado não bloqueia', () => {
+  const busy = [{ starts_at: '2026-10-14T19:00:00-03:00', ends_at: '2026-10-14T20:00:00-03:00' }];
+  assert.deepEqual(starts({ date: WED, minutes: 60, hours: grid('18:00', '21:00'), busy }), ['18:00', '20:00']);
+});
+
+test('paridade com o banco: pico termina antes do fim da faixa', () => {
+  const slots = freeStarts({
+    date: WED, minutes: 60, now: NOW, hours: grid('18:00', '23:00'), peaks: [{ weekday: 3, starts: '19:00', ends: '21:00' }],
+  });
+  const peak = Object.fromEntries(slots.map((s) => [s.start, s.isPeak]));
+  assert.equal(peak['20:30'], true);
+  assert.equal(peak['21:00'], false);
+});
+
+test('paridade com o banco: 1 h 30 até a meia-noite', () => {
+  const list = starts({ date: WED, minutes: 90, hours: grid('18:00', '24:00') });
+  assert.equal(list.at(-1), '22:30');
+});
+
+test('paridade com o banco: faixas vizinhas não se somam', () => {
+  const list = starts({
+    date: WED, minutes: 60, hours: grid('18:00', '20:00'), extras: [{ day: WED, starts: '20:00', ends: '22:00' }],
+  });
+  assert.deepEqual(list, ['18:00', '18:30', '19:00', '20:00', '20:30', '21:00']);
+});

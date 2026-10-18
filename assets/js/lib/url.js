@@ -72,3 +72,7 @@ export function venueHref(slug) {
 export function venueManageHref(id) {
   return `/app/local.html?id=${encodeURIComponent(id)}`;
 }
+
+export function reservationHref(id) {
+  return `/app/reserva.html?id=${encodeURIComponent(id)}`;
+}

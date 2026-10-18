@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   safeNextPath, usernameFromLocation, teamSlugFromLocation, inviteCodeFromLocation, teamHref, teamShareUrl, inviteUrl,
-  venueSlugFromLocation, venueHref, venueManageHref,
+  venueSlugFromLocation, venueHref, venueManageHref, reservationHref,
 } from '../assets/js/lib/url.js';
 
 const FALLBACK = '/app/painel.html';
@@ -58,4 +58,8 @@ test('slug de quadra pelo caminho ou pela query', () => {
   assert.equal(venueSlugFromLocation('/app/quadra.html', '?q=<script>'), null);
   assert.equal(venueHref('arena-centro'), '/app/quadra.html?q=arena-centro');
   assert.equal(venueManageHref(12), '/app/local.html?id=12');
+});
+
+test('link da reserva', () => {
+  assert.equal(reservationHref(42), '/app/reserva.html?id=42');
 });

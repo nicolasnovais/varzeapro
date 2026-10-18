@@ -9,7 +9,7 @@ export const NAV_ITEMS = [
 const SECTIONS = [
   ['home', ['/app/painel.html']],
   ['teams', ['/app/times.html', '/app/time.html', '/app/time-novo.html', '/time/']],
-  ['courts', ['/app/quadras.html', '/app/quadra.html', '/app/local.html', '/app/local-novo.html', '/quadra/']],
+  ['courts', ['/app/quadras.html', '/app/quadra.html', '/app/local.html', '/app/local-novo.html', '/app/reserva.html', '/quadra/']],
   ['profile', ['/app/perfil.html']],
 ];
 

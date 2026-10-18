@@ -14,10 +14,14 @@ test('jogador comum com time: não cria time nem convida', () => {
   assert.deepEqual(ids({ ...base, membership: { role: 'player', team } }), ['search-court', 'new-venue']);
 });
 
-test('capitão e vice convidam, com link para a aba Gestão', () => {
+test('capitão e vice reservam e convidam, com link para a aba Gestão', () => {
   for (const role of ['captain', 'vice']) {
     const actions = visibleActions({ ...base, membership: { role, team } });
-    assert.deepEqual(actions.map((a) => a.id), ['search-court', 'invite', 'new-venue'], role);
+    assert.deepEqual(actions.map((a) => a.id), ['book-court', 'invite', 'new-venue'], role);
+    const book = actions.find((a) => a.id === 'book-court');
+    assert.equal(book.label, 'Reservar quadra');
+    assert.equal(book.icon, 'court');
+    assert.equal(book.href, '/app/quadras.html');
     assert.equal(actions.find((a) => a.id === 'invite').href, '/app/time.html?t=unidos-da-vila#gestao');
   }
 });

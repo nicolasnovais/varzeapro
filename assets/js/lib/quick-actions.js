@@ -4,7 +4,8 @@ import { teamHref } from './url.js';
 const isStaff = (membership) => Boolean(membership?.team) && ['captain', 'vice'].includes(membership.role);
 
 const QUICK_ACTIONS = [
-  { id: 'search-court', label: 'Buscar quadra', icon: 'search', href: () => '/app/quadras.html', visible: () => true },
+  { id: 'book-court', label: 'Reservar quadra', icon: 'court', href: () => '/app/quadras.html', visible: ({ membership }) => isStaff(membership) },
+  { id: 'search-court', label: 'Buscar quadra', icon: 'search', href: () => '/app/quadras.html', visible: ({ membership }) => !isStaff(membership) },
   {
     id: 'create-team', label: 'Criar time', icon: 'shield',
     href: () => '/app/time-novo.html', visible: ({ membership }) => !membership?.team,
