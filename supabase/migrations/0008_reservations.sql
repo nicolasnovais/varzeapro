@@ -1,7 +1,7 @@
 -- VarzeaPro · 0008 · Reservas (Fase 3B): pedido, resposta, cancelamento, convidados e encerramento.
 
 -- Se esta linha falhar, ative btree_gist em Database → Extensions e rode o arquivo de novo.
-create extension if not exists btree_gist;
+create extension if not exists btree_gist with schema extensions;
 
 create table public.reservations (
   id bigint generated always as identity primary key,
@@ -393,14 +393,20 @@ begin
 end;
 $$;
 
--- Histórico do time (últimos 180 dias), mostrado ao dono em pedidos futuros.
+-- Histórico do time (últimos 180 dias): para o próprio time e para o dono ou operadores de um local onde o time já pediu reserva.
 create or replace function public.team_reservation_stats(p_team bigint)
 returns table (completed int, no_show int)
 language plpgsql stable security definer set search_path = public
 as $$
 #variable_conflict use_column
 begin
-  if auth.uid() is null or public.current_user_banned() then raise exception 'VP_FORBIDDEN'; end if;
+  if auth.uid() is null or public.current_user_banned() or not (
+       exists (select 1 from public.team_members m
+                where m.team_id = p_team and m.profile_id = auth.uid() and m.status = 'active')
+    or exists (select 1 from public.reservations r join public.courts c on c.id = r.court_id
+                where r.team_id = p_team and public.is_venue_staff(c.venue_id))) then
+    raise exception 'VP_FORBIDDEN';
+  end if;
   return query
     select count(*) filter (where r.status = 'completed')::int, count(*) filter (where r.status = 'no_show')::int
       from public.reservations r
