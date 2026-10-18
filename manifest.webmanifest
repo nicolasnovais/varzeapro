@@ -1,0 +1,22 @@
+{
+  "id": "/app/painel.html",
+  "name": "VarzeaPro",
+  "short_name": "VarzeaPro",
+  "description": "Sua carta de jogador, seu time e as quadras da várzea num só lugar.",
+  "lang": "pt-BR",
+  "start_url": "/app/painel.html?origem=app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#05060C",
+  "theme_color": "#05060C",
+  "icons": [
+    { "src": "/assets/img/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/img/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/img/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Quadras", "url": "/app/quadras.html", "icons": [{ "src": "/assets/img/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Meu time", "url": "/app/times.html", "icons": [{ "src": "/assets/img/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] }
+  ]
+}

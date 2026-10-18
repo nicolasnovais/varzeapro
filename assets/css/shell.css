@@ -146,6 +146,11 @@
 .quick-action__icon { display: grid; place-items: center; width: 36px; height: 36px; color: var(--magenta); border: 1px solid rgba(255, 43, 214, .5); background: rgba(255, 43, 214, .1); }
 .quick-action__icon .icon { width: 20px; height: 20px; }
 
+.install-steps { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--s-3); counter-reset: step; }
+.install-steps li { display: flex; align-items: center; gap: var(--s-3); }
+.install-steps__icon { display: grid; place-items: center; flex: none; width: 40px; height: 40px; color: var(--cyan); border: 1px solid var(--line-strong); }
+.install-steps__icon .icon { width: 22px; height: 22px; }
+
 /* Desktop: rail lateral */
 @media (min-width: 860px) {
   .has-shell { --toast-offset: 0px; padding-top: 0; padding-bottom: 0; padding-left: var(--shell-rail-w); }

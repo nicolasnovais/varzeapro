@@ -1,6 +1,7 @@
 import { h } from './dom.js';
 import { notifyError } from './toast.js';
 import { enhancePasswordFields } from './password-toggle.js';
+import { initPwa } from './pwa.js';
 
 // Chamado no topo de toda página.
 export function boot() {
@@ -16,4 +17,6 @@ export function boot() {
 
   window.addEventListener('unhandledrejection', (event) => notifyError(event.reason, 'unhandled'));
   window.addEventListener('error', (event) => notifyError(event.error ?? event.message, 'error'));
+
+  initPwa();
 }

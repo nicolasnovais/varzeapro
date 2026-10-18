@@ -1,4 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <path d="M32 2 60 8v34L32 62 4 42V8z" fill="#00FF87"/>
-  <text x="32" y="41" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="22" fill="#04110A">VP</text>
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00E5FF"/><stop offset="1" stop-color="#FF2BD6"/></linearGradient></defs>
+  <polygon points="32,2 58,17 58,47 32,62 6,47 6,17" fill="url(#g)"/>
+  <polygon points="32,7 54,20 54,44 32,57 10,44 10,20" fill="#05060C"/>
+  <text x="32" y="40" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="19" fill="#E9F2FF">VP</text>
 </svg>

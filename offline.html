@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Sem conexão · VarzeaPro</title>
+  <meta name="theme-color" content="#05060C">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/assets/css/tokens.css">
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/components.css">
+  <link rel="stylesheet" href="/assets/css/hud.css">
+  <script type="module" src="/assets/js/pages/offline.js"></script>
+</head>
+<body>
+  <main class="container container--narrow page">
+    <section class="hud-panel brk stack">
+      <span class="tag-street" aria-hidden="true">sem sinal</span>
+      <h1>Você está offline</h1>
+      <p class="muted">Sem internet agora. Quando a conexão voltar, toque em "Tentar de novo".</p>
+      <button id="retry" class="btn btn--primary btn--block" type="button">Tentar de novo</button>
+    </section>
+  </main>
+</body>
+</html>

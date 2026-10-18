@@ -7,6 +7,7 @@ import { signOut } from '../core/auth.js';
 import { getMyMembership } from '../core/api.js';
 import { NAV_ITEMS, navSection } from '../lib/nav.js';
 import { visibleActions } from '../lib/quick-actions.js';
+import { currentInstallMode, startInstall } from './pwa.js';
 
 const PLACEHOLDER = '/assets/img/avatar-placeholder.svg';
 
@@ -92,6 +93,14 @@ export function mountAppShell() {
       avatarBtn.focus();
     }
   });
+
+  // "Instalar app" some quando já está instalado.
+  menuFactories.push(() => (currentInstallMode() === 'installed'
+    ? null
+    : h('button', {
+      class: 'shell-menu__item', role: 'menuitem', type: 'button',
+      onclick: () => { closeMenu(); startInstall(avatarBtn); },
+    }, icon('install'), 'Instalar app')));
 
   return {
     setUser({ profile, roles = [], membership }) {
