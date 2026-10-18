@@ -36,7 +36,7 @@ if (!player) {
   const item = (label, value) => (value ? [h('dt', {}, label), h('dd', {}, String(value))] : []);
 
   root.replaceChildren(
-    h('div', { class: 'editor__preview' }, renderPlayerCard(player, { size: 'lg', team: membership?.team })),
+    h('div', { class: 'editor__preview' }, renderPlayerCard(player, { size: 'lg', team: membership?.team, mine: player.id === me.id })),
     h('section', { class: 'panel stack' },
       h('h1', {}, player.nickname),
       h('p', { class: 'muted' }, `@${player.username}`),

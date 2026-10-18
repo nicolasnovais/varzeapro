@@ -26,7 +26,7 @@ const preview = document.querySelector('#preview');
 const form = document.querySelector('#profile-form');
 
 const draft = () => ({ ...profile, ...readBasics(form), ...readAttributes(form), overall: undefined });
-const refresh = () => preview.replaceChildren(renderPlayerCard(draft(), { size: 'lg', team: membership?.team }));
+const refresh = () => preview.replaceChildren(renderPlayerCard(draft(), { size: 'lg', team: membership?.team, mine: true }));
 
 const teamColors = membership?.team
   ? { primary: membership.team.color_primary, secondary: membership.team.color_secondary }

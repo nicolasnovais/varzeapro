@@ -6,7 +6,7 @@ import {
 
 const PLACEHOLDER = '/assets/img/avatar-placeholder.svg';
 
-export function renderPlayerCard(profile, { flippable = true, size = 'md', team = null } = {}) {
+export function renderPlayerCard(profile, { flippable = true, size = 'md', team = null, mine = false } = {}) {
   const attrs = attrsFromProfile(profile);
   const overall = profile.overall ?? computeOverall(profile.position, attrs);
   const level = profile.level ?? 1;
@@ -40,7 +40,7 @@ export function renderPlayerCard(profile, { flippable = true, size = 'md', team 
       detail('Bio', profile.bio)));
 
   const card = h('div', {
-    class: `pcard pcard--${division.key} pcard--${size}${flippable ? ' pcard--flippable' : ''}`,
+    class: `pcard pcard--${division.key} pcard--${size}${flippable ? ' pcard--flippable' : ''}${mine ? ' pcard--mine' : ''}`,
   }, h('div', { class: 'pcard__inner' }, front, back));
 
   if (flippable) {

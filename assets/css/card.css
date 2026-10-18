@@ -6,7 +6,7 @@
   width: var(--card-w);
   aspect-ratio: 5 / 7;
   perspective: 1200px;
-  filter: drop-shadow(var(--shadow-card));
+  filter: drop-shadow(var(--shadow-card)) drop-shadow(0 0 18px rgba(0, 229, 255, .25));
 }
 .pcard--sm { --card-w: 180px; }
 .pcard--lg { --card-w: 300px; }
@@ -39,16 +39,19 @@
   -webkit-backface-visibility: hidden;
   overflow: hidden;
 }
-/* Brilho que passa pela carta */
+/* Reflexo holográfico que percorre a carta */
 .pcard__face::after {
   content: '';
-  position: absolute; inset: -50%;
-  background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, .35) 50%, transparent 60%);
-  transform: translateX(-60%);
-  animation: pcard-shine 4s ease-in-out infinite;
+  position: absolute; inset: 0;
+  background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, .55) 45%, rgba(255, 43, 214, .35) 52%, transparent 65%) 0 0 / 250% 100%;
+  mix-blend-mode: overlay;
+  animation: pcard-holo 3.5s linear infinite;
   pointer-events: none;
 }
-@keyframes pcard-shine { 0%, 60% { transform: translateX(-60%); } 100% { transform: translateX(60%); } }
+@keyframes pcard-holo { from { background-position: 150% 0; } to { background-position: -150% 0; } }
+
+/* A carta do próprio jogador "voa" entre Painel, Perfil e Minha carta. */
+.pcard--mine { view-transition-name: my-card; }
 .pcard__back { transform: rotateY(180deg); justify-content: center; gap: calc(var(--card-w) * .03); }
 
 .pcard__top { display: flex; align-items: flex-start; gap: calc(var(--card-w) * .03); }
@@ -92,3 +95,33 @@
 .pcard__back-list { margin: 0; padding: 0; list-style: none; font-size: calc(var(--card-w) * .05); display: grid; gap: calc(var(--card-w) * .015); }
 .pcard__back-list b { font-family: var(--font-display); text-transform: uppercase; }
 .pcard__rating .team-crest { width: calc(var(--card-w) * .13); height: calc(var(--card-w) * .13); margin-top: calc(var(--card-w) * .03); }
+
+/* Palco da carta (Painel): anel tracejado, arco girando e atributos em leitura mono dos dois lados. */
+.card-stage {
+  --stage-card: 210px;
+  position: relative;
+  display: grid; place-items: center;
+  min-height: calc(var(--stage-card) * 1.6);
+}
+.card-stage .pcard { --card-w: var(--stage-card); }
+.card-stage__ring, .card-stage__arc {
+  position: absolute; left: 50%; top: 50%;
+  translate: -50% -50%;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.card-stage__ring { width: calc(var(--stage-card) * 1.45); aspect-ratio: 1; border: 1px dashed rgba(0, 229, 255, .35); }
+.card-stage__arc {
+  width: calc(var(--stage-card) * 1.22); aspect-ratio: 1;
+  border: 2px solid transparent;
+  border-top-color: var(--magenta);
+  border-left-color: var(--cyan);
+  filter: drop-shadow(0 0 6px var(--magenta));
+  animation: stage-spin 6s linear infinite;
+}
+@keyframes stage-spin { to { rotate: 360deg; } }
+.card-stage__readout { position: absolute; z-index: 1; }
+.card-stage__readout--left { left: 0; top: 16%; }
+.card-stage__readout--right { right: 0; bottom: 16%; text-align: right; }
+.card-stage .tag-street { position: absolute; right: 2%; top: 2%; z-index: 1; transform: rotate(10deg); }
+@media (min-width: 420px) { .card-stage { --stage-card: 240px; } }
