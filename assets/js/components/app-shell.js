@@ -2,9 +2,6 @@ import { h } from './dom.js';
 import { icon } from './icons.js';
 import { openSheet } from './sheet.js';
 import { notifyError } from './toast.js';
-import { mountNotificationBell } from './notification-bell.js';
-import { signOut } from '../core/auth.js';
-import { getMyMembership } from '../core/api.js';
 import { NAV_ITEMS, navSection } from '../lib/nav.js';
 import { visibleActions } from '../lib/quick-actions.js';
 import { currentInstallMode, startInstall } from './pwa.js';
@@ -13,8 +10,13 @@ const PLACEHOLDER = '/assets/img/avatar-placeholder.svg';
 
 // Monta topo + bottom nav (rail no desktop). Chame logo depois de boot(), antes de qualquer await,
 // para a navegação aparecer no primeiro quadro. Os dados do usuário chegam depois, por setUser().
+let instance = null;
+
+// Idempotente: chamadas seguintes devolvem o mesmo shell (a página repete a chamada do shell-early).
 export function mountAppShell() {
+  if (instance) return instance;
   const state = { profile: null, roles: [], membership: undefined };
+  let bellMounted = false;
   const menuFactories = [];
   const section = navSection(window.location.pathname);
 
@@ -48,6 +50,7 @@ export function mountAppShell() {
   actionBtn.addEventListener('click', async () => {
     if (state.membership === undefined) {
       try {
+        const { getMyMembership } = await import('../core/api.js');
         state.membership = await getMyMembership();
       } catch (err) {
         notifyError(err, 'quick-actions');
@@ -72,7 +75,7 @@ export function mountAppShell() {
       canModerate ? menuItem('/app/moderacao.html', 'Moderação', 'mod') : null,
       isMaster ? menuItem('/app/master.html', 'Master', 'master') : null,
       ...menuFactories.map((factory) => factory()),
-      h('button', { class: 'shell-menu__item', role: 'menuitem', type: 'button', onclick: () => signOut() }, icon('logout'), 'Sair'),
+      h('button', { class: 'shell-menu__item', role: 'menuitem', type: 'button', onclick: async () => { const { signOut } = await import('../core/auth.js'); signOut(); } }, icon('logout'), 'Sair'),
     ].filter(Boolean);
   }
   const closeMenu = () => {
@@ -102,7 +105,7 @@ export function mountAppShell() {
       onclick: () => { closeMenu(); startInstall(avatarBtn); },
     }, icon('install'), 'Instalar app')));
 
-  return {
+  instance = {
     setUser({ profile, roles = [], membership }) {
       state.profile = profile;
       state.roles = roles;
@@ -110,7 +113,13 @@ export function mountAppShell() {
       avatarImg.src = profile.avatar_url || PLACEHOLDER;
       avatarBtn.setAttribute('aria-label', `Menu da conta de ${profile.nickname || profile.username || 'jogador'}`);
       avatarBtn.disabled = false;
-      if (profile.onboarding_done && !bellSlot.firstChild) mountNotificationBell(bellSlot, profile);
+      if (profile.onboarding_done && !bellMounted) {
+        bellMounted = true;
+        import('./notification-bell.js')
+          .then(({ mountNotificationBell }) => mountNotificationBell(bellSlot, profile))
+          .catch((err) => console.error('[VarzeaPro:bell]', err));
+      }
     },
   };
+  return instance;
 }
