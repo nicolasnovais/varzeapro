@@ -23,8 +23,8 @@ export function headView({ profile, regionName = null, god = false }) {
         h('p', { class: 'mono painel-head__meta' }, `${where} · ONLINE`, h('span', { class: 'blink', 'aria-hidden': 'true' }, '_')),
         h('p', { class: 'visually-hidden' }, `Nível ${profile.level}, divisão ${division.label}.`))),
     h('div', {
-      class: 'xp-bar', role: 'progressbar', 'aria-label': 'Progresso de XP',
-      'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': '0',
+      class: `xp-bar${god ? ' xp-bar--max' : ''}`, role: 'progressbar', 'aria-label': 'Progresso de XP',
+      'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': god ? '100' : '0',
     }, h('div', { class: 'xp-bar__fill' })),
     h('div', { class: 'mono painel-head__xp' }, h('span', {}, `XP ${profile.xp}`), h('span', {}, god ? 'MAX' : `NV ${profile.level + 1} ▸`)),
     god ? null : h('p', { class: 'field-hint' }, 'O XP chega com os jogos, na próxima fase do app.'),

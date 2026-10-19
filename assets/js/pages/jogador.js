@@ -21,8 +21,9 @@ shell.setUser({ profile: me, roles });
 const root = document.querySelector('#player');
 const username = usernameFromLocation(window.location.pathname, window.location.search);
 const player = username ? await getProfileByUsername(username) : null;
-const god = player ? await isGodProfile(player.id) : false;
-const membership = player ? await getMembershipOf(player.id) : null;
+const [god, membership] = player
+  ? await Promise.all([isGodProfile(player.id).catch(() => false), getMembershipOf(player.id)])
+  : [false, null];
 
 if (!player) {
   document.title = 'Jogador não encontrado · VarzeaPro';

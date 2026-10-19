@@ -58,6 +58,8 @@
   transition: width 1.2s cubic-bezier(.2, .8, .2, 1);
 }
 
+.xp-bar--max .xp-bar__fill { width: 100%; }
+
 .readout { font: 500 .75rem/1.7 var(--font-mono); letter-spacing: .06em; color: var(--cyan); }
 .readout b { color: var(--text); font-weight: 700; }
 

@@ -27,6 +27,7 @@
   background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, .45) 50%, transparent 65%);
   background-size: 250% 100%;
   animation: pcard-shine 3.2s linear infinite;
+  mix-blend-mode: normal;
   pointer-events: none;
 }
 .pcard--dono-da-rua .pcard__foot { letter-spacing: .12em; font-weight: 800; }
