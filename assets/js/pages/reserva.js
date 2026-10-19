@@ -99,7 +99,9 @@ function actionsSection({ res, isStaff, isOwner, stats }) {
         class: 'btn btn--ghost', type: 'button',
         onclick: async (event) => {
           const button = event.currentTarget;
-          const reason = await promptDialog({ title: 'Recusar pedido', label: 'Motivo (opcional)', confirmLabel: 'Recusar', danger: true });
+          const reason = await promptDialog({
+            title: 'Recusar pedido', label: 'Motivo (opcional)', confirmLabel: 'Recusar', danger: true, maxLength: 300,
+          });
           if (reason !== null) act(() => answerReservation(res.id, false, reason || null), 'Pedido recusado.', button);
         },
       }, 'Recusar')));
@@ -125,7 +127,8 @@ function actionsSection({ res, isStaff, isOwner, stats }) {
       onclick: async (event) => {
         const button = event.currentTarget;
         const reason = await promptDialog({
-          title: 'Cancelar reserva', label: 'Motivo (o time vai ver)', confirmLabel: 'Cancelar reserva', required: true, danger: true,
+          title: 'Cancelar reserva', label: 'Motivo (o time vai ver)', confirmLabel: 'Cancelar reserva',
+          required: true, danger: true, maxLength: 300,
         });
         if (reason) act(() => cancelReservation(res.id, reason), 'Reserva cancelada.', button);
       },

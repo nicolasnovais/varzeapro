@@ -25,7 +25,9 @@ export function createVenueReservations({ venue }) {
   async function answer(r, accept, button) {
     let reason = null;
     if (!accept) {
-      reason = await promptDialog({ title: 'Recusar pedido', label: 'Motivo (opcional)', confirmLabel: 'Recusar', danger: true });
+      reason = await promptDialog({
+        title: 'Recusar pedido', label: 'Motivo (opcional)', confirmLabel: 'Recusar', danger: true, maxLength: 300,
+      });
       if (reason === null) return;
     }
     button.disabled = true;

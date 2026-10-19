@@ -18,9 +18,9 @@ export function confirmDialog({ title, message, confirmLabel = 'Confirmar', dang
   });
 }
 
-export function promptDialog({ title, label, confirmLabel = 'Confirmar', required = false, danger = false }) {
+export function promptDialog({ title, label, confirmLabel = 'Confirmar', required = false, danger = false, maxLength = 500 }) {
   return new Promise((resolve) => {
-    const input = h('textarea', { id: 'f-prompt', rows: '3', maxlength: '500' });
+    const input = h('textarea', { id: 'f-prompt', rows: '3', maxlength: String(maxLength) });
     const ok = h('button', { class: `btn ${danger ? 'btn--danger' : 'btn--primary'}`, value: 'ok', disabled: required }, confirmLabel);
     input.addEventListener('input', () => { ok.disabled = required && !input.value.trim(); });
     const dialog = h('dialog', { class: 'dialog' },
