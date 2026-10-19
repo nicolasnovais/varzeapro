@@ -153,3 +153,5 @@ minutos (job `vp-team-deadlines`). Para conferir, rode no SQL Editor:
     select jobname, schedule, active from cron.job;
 
 **Atualização (Fase 3A):** o arquivo passou a mandar também os e-mails da moderação de locais (`venue_approved` e `venue_rejected`). Depois de cada mudança em `apps-script/avisos-email.gs`, abra o projeto `VarzeaPro Resumo` no Apps Script, substitua todo o conteúdo do arquivo `avisos-email.gs` pelo do repositório e salve. O gatilho de 15 minutos continua o mesmo.
+
+**Atualização (Fase 3B):** o arquivo passou a mandar também os e-mails de reserva (`reservation_requested`, `reservation_accepted`, `reservation_rejected` e `reservation_cancelled`). Substitua o conteúdo de `avisos-email.gs` no Apps Script pelo do repositório e salve. A migração `0008` agenda o job `vp-close-reservations` no `pg_cron`, que expira pedidos sem resposta e encerra reservas passadas a cada 15 minutos; ele aparece em `select jobname, schedule, active from cron.job;`.

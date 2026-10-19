@@ -1,5 +1,5 @@
 /**
- * VarzeaPro · E-mails dos avisos importantes: inclusão em time, pedido de entrada, capitania e moderação de locais.
+ * VarzeaPro · E-mails dos avisos importantes: time, moderação de locais e reservas.
  * Fica no mesmo projeto do resumo diário e usa as mesmas propriedades do script.
  * Instalação: docs/setup.md, seção 8.
  */
@@ -36,6 +36,10 @@ function prazo_(iso) {
   return Utilities.formatDate(new Date(iso), 'America/Sao_Paulo', "dd/MM 'às' HH'h'mm");
 }
 
+function horario_(p) {
+  return prazo_(p.starts_at) + ' (' + (p.minutes === 60 ? '1 h' : p.minutes === 90 ? '1 h 30' : '2 h') + ')';
+}
+
 function mensagem_(aviso) {
   const p = aviso.payload || {};
   const time = p.team_name || 'seu time';
@@ -70,6 +74,35 @@ function mensagem_(aviso) {
         assunto: 'Seu local ' + p.venue_name + ' precisa de ajustes',
         texto: 'A moderação pediu ajustes no ' + p.venue_name + ': ' + p.note + '. Corrija e envie de novo.',
         link: APP_URL + '/app/local.html?id=' + p.venue_id,
+      };
+    case 'reservation_requested':
+      return {
+        assunto: 'Novo pedido de reserva: ' + p.court_name + ', ' + prazo_(p.starts_at),
+        texto: '@' + p.actor + ' (' + time + ') pediu o ' + p.court_name + ' do ' + p.venue_name + ' em ' + horario_(p)
+          + '. Aceite ou recuse no app. Sem resposta até o início, o pedido expira.',
+        link: APP_URL + '/app/reserva.html?id=' + p.reservation_id,
+      };
+    case 'reservation_accepted':
+      return {
+        assunto: 'Reserva aceita: ' + p.venue_name + ', ' + prazo_(p.starts_at),
+        texto: 'O ' + p.venue_name + ' confirmou a reserva do ' + time + ' no ' + p.court_name + ' em ' + horario_(p)
+          + '. Monte a lista e chame os convidados pelo app.',
+        link: APP_URL + '/app/reserva.html?id=' + p.reservation_id,
+      };
+    case 'reservation_rejected':
+      return {
+        assunto: 'Reserva recusada: ' + p.venue_name + ', ' + prazo_(p.starts_at),
+        texto: 'O ' + p.venue_name + ' recusou a reserva do ' + time + ' em ' + horario_(p)
+          + (p.reason ? ': ' + p.reason + '.' : '.') + ' Escolha outro horário no app.',
+        link: APP_URL + '/app/reserva.html?id=' + p.reservation_id,
+      };
+    case 'reservation_cancelled':
+      return {
+        assunto: 'Reserva cancelada: ' + p.court_name + ', ' + prazo_(p.starts_at),
+        texto: p.by === 'owner'
+          ? 'O ' + p.venue_name + ' cancelou a reserva do ' + time + ' em ' + horario_(p) + ': ' + p.reason + '.'
+          : 'O ' + time + ' cancelou a reserva do ' + p.court_name + ' em ' + horario_(p) + '. O horário voltou a ficar livre.',
+        link: APP_URL + '/app/reserva.html?id=' + p.reservation_id,
       };
     default:
       return null;

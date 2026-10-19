@@ -85,6 +85,24 @@ Rode no celular (ou DevTools a 375 px) e no desktop. Marque cada item.
 - [ ] Conta comum vê "Acesso negado" em /app/moderacao.html.
 - [ ] Tudo a 375 px sem rolagem horizontal; console sem erro de CSP (mapa e ViaCEP carregam).
 
+## Reservas
+- [ ] Página da quadra, como capitão ou vice: aparece "Toque num horário para pedir a reserva"; como jogador comum, "Só o capitão ou um vice do time pede reserva"; sem time, "Entre num time para pedir reserva".
+- [ ] Tocar num horário abre a folha "Pedir reserva" com local, horário, duração, valor (com "pico" quando for o caso) e "Quem paga"; "Pedir reserva" leva à página da reserva com o toast de pedido enviado.
+- [ ] O horário pedido some da agenda livre para todos; pedir o mesmo horário com outro time mostra "Esse horário acabou de ser reservado".
+- [ ] O dono e os operadores recebem o aviso no sino; o dono recebe o e-mail "Novo pedido de reserva" em até 15 minutos.
+- [ ] Gestão do local → "Reservas": o pedido aparece no dia certo com "Aceitar" e "Recusar"; operador não tem esses botões (só vê pela página da reserva).
+- [ ] Aceitar: o capitão e os vices recebem o aviso e o e-mail "Reserva aceita"; o status vira "Confirmada".
+- [ ] Recusar com motivo: o time vê o motivo na página da reserva e no aviso.
+- [ ] Lista: elenco aparece com Capitão, Vice e Elenco; adicionar convidado por @username funciona; jogador do elenco é recusado; o 11º convidado é recusado; o convidado recebe o aviso e vê a reserva em "Minhas reservas".
+- [ ] Time cancela uma reserva confirmada com mais de 24 h: o dono é avisado. Com menos de 24 h, aparece "Faltam menos de 24 horas…" e não há botão.
+- [ ] Pedido pendente pode ser retirado pelo time ("Retirar pedido").
+- [ ] Dono cancela uma confirmada só com motivo; o time recebe o aviso e o e-mail.
+- [ ] Um pedido sem resposta até o horário vira "Recusada" com motivo "sem resposta" e aviso ao time (em até 15 minutos depois do início).
+- [ ] Painel: "Minhas reservas" mostra as próximas do time e as em que sou convidado; sem nenhuma, mostra o estado vazio.
+- [ ] Hexágono, como capitão ou vice: a primeira ação é "Reservar quadra".
+- [ ] Reativar um local suspenso avisa no sino ("foi reativado") e não manda o e-mail de aprovação.
+- [ ] Tudo a 375 px sem rolagem horizontal; console sem erro de CSP.
+
 ## Fundação Neon
 - [ ] Celular: topo com marca, sino e avatar; bottom nav com Início, Times, hexágono, Quadras e Perfil; o item da página atual em ciano.
 - [ ] Desktop: rail à esquerda com "Ação" no topo, os 4 itens e o avatar embaixo; o conteúdo não fica escondido atrás do rail.
@@ -104,4 +122,4 @@ Rode no celular (ou DevTools a 375 px) e no desktop. Marque cada item.
 - [ ] /jogador/{username} abre o perfil na URL da Vercel.
 - [ ] Console do navegador sem erros de CSP.
 - [ ] /time/{slug} e /convite/{codigo} abrem na URL da Vercel.
-- [ ] `npm test` passa; `supabase/tests/001` a `007` retornam OK.
+- [ ] `npm test` passa; `supabase/tests/001` a `008` retornam OK.
