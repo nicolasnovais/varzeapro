@@ -91,3 +91,9 @@ test('erros de reserva da Fase 3B', () => {
 test('erro do Modo Deus', () => {
   assert.equal(translateError({ message: 'VP_INVALID_PROFILE' }), MESSAGES.VP_INVALID_PROFILE);
 });
+
+test('erros de contato e novidades', () => {
+  assert.equal(translateError({ message: 'VP_CONTACT_LIMIT' }), 'Você já mandou 3 mensagens hoje. Tente amanhã.');
+  assert.equal(translateError({ message: 'VP_INVALID_CONTACT' }), MESSAGES.VP_INVALID_CONTACT);
+  assert.equal(translateError({ message: 'VP_RELEASE_NOT_FOUND' }), MESSAGES.VP_RELEASE_NOT_FOUND);
+});

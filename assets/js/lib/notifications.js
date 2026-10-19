@@ -66,6 +66,10 @@ export function describeNotification(n) {
     case 'reservation_guest_added':
       return result(`@${p.actor} colocou você na lista do ${team} no ${p.venue_name}: ${formatSlot(p.starts_at, p.minutes)}.`,
         { href: reservationHref(p.reservation_id) });
+    case 'release_news':
+      return result(`Novidades da versão ${p.version}: ${p.title}`, { href: '/app/novidades.html' });
+    case 'contact_message':
+      return result(`@${p.username} mandou uma mensagem: ${p.subject}`, { href: '/app/master.html#contato' });
     default:
       return { ...FALLBACK };
   }

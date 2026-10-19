@@ -521,3 +521,30 @@ export async function getVenueReservations(venueId, fromIso, toIso) {
     .gte('starts_at', fromIso).lt('starts_at', toIso)
     .order('starts_at'));
 }
+
+export async function getLatestRelease() {
+  return unwrap(await supabase.from('app_releases').select('*').order('published_at', { ascending: false }).limit(1).maybeSingle());
+}
+
+export async function listReleases() {
+  return unwrap(await supabase.from('app_releases').select('*').order('published_at', { ascending: false }));
+}
+
+export async function ackRelease(version) {
+  unwrap(await supabase.rpc('ack_release', { p_version: version }));
+}
+
+export async function sendContactMessage({ subject, body }) {
+  return unwrap(await supabase.rpc('send_contact_message', { p_subject: subject, p_body: body }));
+}
+
+export async function getFounderCard() {
+  const rows = unwrap(await supabase.rpc('founder_card'));
+  return rows?.[0] ?? null;
+}
+
+export async function listContactMessages(limit = 20) {
+  return unwrap(await supabase.from('contact_messages')
+    .select('id,subject,body,created_at,profile:profiles(username,nickname)')
+    .order('created_at', { ascending: false }).limit(limit));
+}

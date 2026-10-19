@@ -97,3 +97,12 @@ test('reativação do local', () => {
   assert.equal(d.text, 'Seu local Arena Teste foi reativado e voltou para a busca.');
   assert.equal(d.href, '/app/local.html?id=3');
 });
+
+test('describeNotification: novidades e contato', () => {
+  const news = describeNotification({ type: 'release_news', payload: { version: '2026.10.19', title: 'Bem-vindo ao VP' } });
+  assert.equal(news.text, 'Novidades da versão 2026.10.19: Bem-vindo ao VP');
+  assert.equal(news.href, '/app/novidades.html');
+  const msg = describeNotification({ type: 'contact_message', payload: { username: 'joao', subject: 'Ideia' } });
+  assert.equal(msg.text, '@joao mandou uma mensagem: Ideia');
+  assert.equal(msg.href, '/app/master.html#contato');
+});
