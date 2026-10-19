@@ -54,6 +54,7 @@
   - `public.ack_release(p_version text) returns void`;
   - `public.send_contact_message(p_subject text, p_body text) returns bigint`;
   - `public.founder_card() returns table (username text, nickname text, avatar_url text)`, executável por `anon` e `authenticated`;
+  - `public.search_players(p_query text, p_limit int default 6) returns table (id uuid, username text, nickname text, avatar_url text)`, só `authenticated`: prefixo do username (ignora `@` e maiúsculas) ou do apelido, mínimo 2 letras, só contas com carta e não banidas, `%` e `_` literais, até 10;
   - tipos de aviso `release_news` (só sino) e `contact_message` (sino e e-mail);
   - códigos `VP_RELEASE_NOT_FOUND`, `VP_INVALID_CONTACT`, `VP_CONTACT_LIMIT`.
 
@@ -176,6 +177,26 @@ as $$
    limit 1
 $$;
 grant execute on function public.founder_card() to anon, authenticated;
+
+-- Busca de jogadores enquanto digita (convidados, operadores, inclusão no time). Só dados públicos.
+create or replace function public.search_players(p_query text, p_limit int default 6)
+returns table (id uuid, username text, nickname text, avatar_url text)
+language sql stable security definer set search_path = public
+as $$
+  with q as (
+    select replace(replace(replace(lower(ltrim(btrim(coalesce(p_query, '')), '@')), '\', '\\'), '%', '\%'), '_', '\_') as term
+  )
+  select p.id, p.username, p.nickname, p.avatar_url
+    from public.profiles p, q
+   where auth.uid() is not null
+     and char_length(q.term) >= 2
+     and p.onboarding_done and not p.banned
+     and (p.username like q.term || '%' or lower(p.nickname) like q.term || '%')
+   order by (p.username like q.term || '%') desc, p.username
+   limit least(greatest(coalesce(p_limit, 6), 1), 10)
+$$;
+revoke execute on function public.search_players(text, int) from public, anon;
+grant execute on function public.search_players(text, int) to authenticated;
 
 -- Primeira versão de novidades.
 insert into public.app_releases (version, title, items, published_at) values (
@@ -310,6 +331,13 @@ select vp_test.check((select bool_and(email_status = 'pending' and payload ->> '
 select vp_test.check((select count(*) from public.contact_messages) = 0, 'L14 jogador não lê mensagens de contato');
 select vp_test.as_user(vp_test.uid(4));
 select vp_test.check((select count(*) from public.contact_messages where profile_id = vp_test.uid(1)) = 3, 'L15 master lê mensagens');
+
+-- Busca de jogadores
+select vp_test.as_user(vp_test.uid(4));
+select vp_test.check((select count(*) from public.search_players('vpt_e')) = 2, 'L17 busca acha só contas com carta e não banidas');
+select vp_test.check((select count(*) from public.search_players('@VPT_E0')) = 2, 'L18 busca ignora @ e maiúsculas');
+select vp_test.check((select count(*) from public.search_players('v')) = 0, 'L19 busca exige 2 letras');
+select vp_test.check((select count(*) from public.search_players('vpt%')) = 0, 'L20 curinga % é literal');
 
 -- Card do fundador
 select vp_test.as_admin();
@@ -1042,3 +1070,267 @@ git commit -m "docs: add launch checklist, SMTP setup and email templates"
 - [ ] **Step 7: Entrega (controlador)**
 
 Com `0011` e `011` confirmados pelo usuário: entregar o Apps Script novo (área de transferência), guiar o SMTP e os modelos de e-mail, pedir o push do commit revisado e guiar o checklist "Lançamento 1".
+
+
+---
+
+### Task 7: Busca de jogador enquanto digita
+
+Pedido do usuário depois da spec: todo campo de adicionar alguém por @username mostra sugestões enquanto a pessoa digita.
+
+**Files:**
+- Create: `assets/js/components/player-search.js`, `assets/js/lib/player-search.js`, `tests/player-search.test.js`
+- Modify: `assets/js/core/api.js`, `assets/js/pages/local.js` (operadores), `assets/js/pages/reserva.js` (convidados), `assets/js/pages/time.js` (incluir jogador), `assets/css/components.css`
+
+**Interfaces:**
+- Consumes: RPC `search_players(p_query, p_limit)` (Tarefa 1).
+- Produces:
+  - `core/api.js`: `searchPlayers(query, limit = 6) → Promise<Array<{ id, username, nickname, avatar_url }>>`;
+  - `lib/player-search.js`: `normalizeQuery(raw) → string` (tira espaços e `@`, minúsculas); `shouldSearch(raw) → boolean` (2+ caracteres depois de normalizar); `SEARCH_DEBOUNCE_MS = 200`;
+  - `components/player-search.js`: `attachPlayerSearch(input, { onPick } = {}) → { destroy() }`. Transforma o `input` num combobox acessível: lista de sugestões abaixo dele, setas ↑/↓ movem a seleção, Enter escolhe, Esc fecha, toque escolhe. Escolher preenche o input com `@username` e chama `onPick(player)`.
+
+- [ ] **Step 1: Testes que falham (`tests/player-search.test.js`)**
+
+```js
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { normalizeQuery, shouldSearch } from '../assets/js/lib/player-search.js';
+
+test('normalizeQuery: tira @, espaços e maiúsculas', () => {
+  assert.equal(normalizeQuery('  @Rui '), 'rui');
+  assert.equal(normalizeQuery(''), '');
+});
+
+test('shouldSearch: a partir de 2 letras', () => {
+  assert.equal(shouldSearch('@r'), false);
+  assert.equal(shouldSearch('ru'), true);
+});
+```
+
+Run `npm test` e veja falhar.
+
+- [ ] **Step 2: Implementar**
+
+`assets/js/lib/player-search.js`:
+
+```js
+// Regras da busca de jogador enquanto digita. O banco aplica o mínimo de 2 letras em public.search_players (0011).
+export const SEARCH_DEBOUNCE_MS = 200;
+
+export function normalizeQuery(raw = '') {
+  return raw.trim().replace(/^@+/, '').toLowerCase();
+}
+
+export function shouldSearch(raw) {
+  return normalizeQuery(raw).length >= 2;
+}
+```
+
+`assets/js/core/api.js`:
+
+```js
+export async function searchPlayers(query, limit = 6) {
+  return unwrap(await supabase.rpc('search_players', { p_query: query, p_limit: limit })) ?? [];
+}
+```
+
+`assets/js/components/player-search.js`, com estes requisitos (código no padrão `h()` do projeto):
+- No `input`: `autocomplete="off"`, `autocapitalize="none"`, `autocorrect="off"`, `spellcheck="false"` (desliga a correção do sistema, que hoje cobre o campo), `role="combobox"`, `aria-autocomplete="list"`, `aria-expanded`, `aria-controls` apontando para a lista.
+- Lista `ul[role=listbox]` abaixo do input (envolva o input num `span.player-search` com `position: relative`); cada `li[role=option]` com avatar 32 px (`avatar_url` ou o placeholder `/assets/img/avatar-placeholder.svg`), apelido em negrito e `@username`; alvo de toque ≥ 44 px; item ativo com `aria-selected="true"` e `aria-activedescendant` no input.
+- Ao digitar: se `!shouldSearch`, fecha a lista; senão, depois de `SEARCH_DEBOUNCE_MS`, chama `searchPlayers(normalizeQuery(value))`. Descarte respostas antigas (contador de sequência). Sem resultados: um item desabilitado "Nenhum jogador encontrado".
+- Erro de rede: fecha a lista e registra `console.error('[VarzeaPro:player-search]', err)`; o formulário continua funcionando com o @ digitado.
+- Escolher: input recebe `@${username}`, lista fecha, `onPick(player)`. Enter sem item ativo não intercepta (o envio do formulário segue normal).
+- Clique fora fecha. `destroy()` remove os ouvintes.
+
+CSS em `components.css`:
+
+```css
+/* Busca de jogador */
+.player-search { position: relative; display: block; flex: 1; }
+.player-search__list {
+  position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 20;
+  margin: 0; padding: 4px; list-style: none;
+  background: var(--surface-solid); border: 1px solid rgba(0, 229, 255, .3);
+  max-height: 320px; overflow-y: auto;
+}
+.player-search__item { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 8px; cursor: pointer; }
+.player-search__item[aria-selected="true"], .player-search__item:hover { background: rgba(0, 229, 255, .12); }
+.player-search__item img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; flex: none; }
+.player-search__item small { display: block; color: var(--muted); }
+```
+
+Confira os nomes dos tokens em `tokens.css` (`--surface-solid`, `--muted`) e ajuste.
+
+- [ ] **Step 3: Ligar nos três formulários**
+
+- `local.js` `operatorsSection()`: depois de montar o `form`, `attachPlayerSearch(form.elements.namedItem('username'))`.
+- `reserva.js` `guestForm(res)`: `attachPlayerSearch(input)`.
+- `time.js` formulário "Incluir jogador" (perto da linha 166): `attachPlayerSearch(<input do username>)`.
+
+O envio continua igual: o valor do input vai para o RPC de sempre. Se o layout `inline-form` quebrar com o `span.player-search`, ajuste o CSS para o span ocupar o espaço do input.
+
+- [ ] **Step 4: Conferir**
+
+Run: `npm test` e `node --check` nos JS alterados. Expected: PASS.
+
+Verificação visual com página temporária e Chrome headless (lista aberta com 3 itens falsos, a 375 px). Não commite páginas temporárias; pare servidores.
+
+- [ ] **Step 5: Commit**
+
+```bash
+git add assets/js/components/player-search.js assets/js/lib/player-search.js tests/player-search.test.js assets/js/core/api.js assets/js/pages/local.js assets/js/pages/reserva.js assets/js/pages/time.js assets/css/components.css
+git commit -m "feat: suggest players while typing a username"
+```
+
+---
+
+### Task 8: Pino do mapa pelo endereço
+
+Pedido do usuário depois da spec: ao preencher CEP, rua e número no cadastro do local, o mapa coloca o pino no endereço.
+
+**Files:**
+- Create: `assets/js/lib/geocode.js`, `tests/geocode.test.js`
+- Modify: `assets/js/pages/local.js` (formulário de endereço), `vercel.json` (CSP)
+
+**Interfaces:**
+- Produces: `lib/geocode.js`: `buildGeocodeUrls({ street, number, city, state, cep }) → string[]` (até 2 URLs, da mais precisa para a menos precisa); `parseNominatim(json) → { lat, lng } | null`; `geocodeAddress(address, fetchFn = fetch) → Promise<{ lat, lng, precise } | null>`; `GEOCODE_DEBOUNCE_MS = 1200`.
+
+- [ ] **Step 1: Testes que falham (`tests/geocode.test.js`)**
+
+```js
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { buildGeocodeUrls, parseNominatim, geocodeAddress } from '../assets/js/lib/geocode.js';
+
+const addr = { street: 'Rua Eurácio Maurício', number: '380', city: 'Guarulhos', state: 'SP', cep: '07260-070' };
+
+test('buildGeocodeUrls: endereço completo primeiro, depois só o CEP', () => {
+  const [full, cepOnly] = buildGeocodeUrls(addr);
+  assert.match(full, /^https:\/\/nominatim\.openstreetmap\.org\/search\?/);
+  const u = new URL(full);
+  assert.equal(u.searchParams.get('street'), '380 Rua Eurácio Maurício');
+  assert.equal(u.searchParams.get('city'), 'Guarulhos');
+  assert.equal(u.searchParams.get('state'), 'SP');
+  assert.equal(u.searchParams.get('countrycodes'), 'br');
+  assert.equal(u.searchParams.get('format'), 'jsonv2');
+  assert.equal(new URL(cepOnly).searchParams.get('postalcode'), '07260-070');
+});
+
+test('buildGeocodeUrls: sem rua não busca endereço completo', () => {
+  assert.equal(buildGeocodeUrls({ cep: '07260070' }).length, 1);
+  assert.deepEqual(buildGeocodeUrls({}), []);
+});
+
+test('parseNominatim: lê o primeiro resultado', () => {
+  assert.deepEqual(parseNominatim([{ lat: '-23.45', lon: '-46.53' }]), { lat: -23.45, lng: -46.53 });
+  assert.equal(parseNominatim([]), null);
+  assert.equal(parseNominatim(null), null);
+});
+
+test('geocodeAddress: cai para o CEP quando o endereço completo não acha', async () => {
+  const calls = [];
+  const fetchFn = async (url) => {
+    calls.push(url);
+    const body = calls.length === 1 ? [] : [{ lat: '-23.4', lon: '-46.5' }];
+    return { ok: true, json: async () => body };
+  };
+  assert.deepEqual(await geocodeAddress(addr, fetchFn), { lat: -23.4, lng: -46.5, precise: false });
+  assert.equal(calls.length, 2);
+});
+
+test('geocodeAddress: falha de rede devolve null', async () => {
+  const fetchFn = async () => { throw new Error('offline'); };
+  assert.equal(await geocodeAddress(addr, fetchFn), null);
+});
+```
+
+Run `npm test` e veja falhar.
+
+- [ ] **Step 2: Implementar `assets/js/lib/geocode.js`**
+
+```js
+// Endereço → coordenadas pelo Nominatim (OpenStreetMap). Uso gratuito: no máximo 1 busca por segundo.
+// Falha nunca trava o cadastro: devolve null e o dono marca o pino à mão.
+const ENDPOINT = 'https://nominatim.openstreetmap.org/search';
+export const GEOCODE_DEBOUNCE_MS = 1200;
+const MIN_INTERVAL_MS = 1100;
+let lastCall = 0;
+
+const clean = (v) => String(v ?? '').trim();
+
+function url(params) {
+  const search = new URLSearchParams({ format: 'jsonv2', limit: '1', countrycodes: 'br', ...params });
+  return `${ENDPOINT}?${search}`;
+}
+
+export function buildGeocodeUrls({ street, number, city, state, cep } = {}) {
+  const urls = [];
+  if (clean(street) && clean(city)) {
+    urls.push(url({
+      street: [clean(number), clean(street)].filter(Boolean).join(' '),
+      city: clean(city), state: clean(state), ...(clean(cep) ? { postalcode: clean(cep) } : {}),
+    }));
+  }
+  if (clean(cep)) urls.push(url({ postalcode: clean(cep) }));
+  return urls;
+}
+
+export function parseNominatim(json) {
+  const first = Array.isArray(json) ? json[0] : null;
+  if (!first) return null;
+  const lat = Number(first.lat);
+  const lng = Number(first.lon);
+  return Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng } : null;
+}
+
+async function throttle() {
+  const wait = lastCall + MIN_INTERVAL_MS - Date.now();
+  if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
+  lastCall = Date.now();
+}
+
+export async function geocodeAddress(address, fetchFn = fetch) {
+  const urls = buildGeocodeUrls(address);
+  const precise = Boolean(clean(address?.street) && clean(address?.city));
+  for (const [i, u] of urls.entries()) {
+    try {
+      if (fetchFn === fetch) await throttle();
+      const response = await fetchFn(u, { headers: { 'Accept-Language': 'pt-BR' } });
+      if (!response.ok) continue;
+      const point = parseNominatim(await response.json());
+      if (point) return { ...point, precise: precise && i === 0 };
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
+```
+
+- [ ] **Step 3: Ligar no formulário (`local.js`)**
+
+No formulário de endereço (perto de `fillFromCep`):
+- importe `geocodeAddress` e `GEOCODE_DEBOUNCE_MS`;
+- crie `scheduleGeocode()`: com debounce de `GEOCODE_DEBOUNCE_MS`, lê `street`, `number`, `city`, `state` e `cep` do `form`; só busca se houver rua e cidade, ou CEP com 8 números; descarta respostas antigas (contador de sequência);
+  - achou e `precise`: `pinHandle?.moveTo(point)` e `pinStatus.textContent = 'Pino colocado no endereço. Arraste se precisar ajustar.'`;
+  - achou e não `precise`: `pinHandle?.moveTo(point)` e `pinStatus.textContent = 'Não achamos o número exato. Confira o pino e arraste se precisar.'`;
+  - não achou: `pinStatus.textContent = 'Não achamos esse endereço no mapa. Marque o pino à mão.'`;
+- chame `scheduleGeocode()` nos eventos `input` dos campos `street`, `number`, `city`, `state` e `cep`, e no fim de `fillFromCep()` quando o CEP preencher o endereço;
+- não rode quando o formulário estiver travado (`locked`).
+
+`moveTo` já chama `onChange`, então o pino entra no formulário como se o dono tivesse clicado no mapa. O pino continua arrastável e "Usar minha localização" continua funcionando; uma nova edição do endereço reposiciona o pino.
+
+- [ ] **Step 4: CSP (`vercel.json`)**
+
+No `connect-src` do `Content-Security-Policy`, acrescente `https://nominatim.openstreetmap.org` depois de `https://viacep.com.br`. Se algum teste em `tests/` conferir o texto da CSP, atualize-o.
+
+- [ ] **Step 5: Conferir**
+
+Run: `npm test` e `node --check assets/js/lib/geocode.js assets/js/pages/local.js`. Expected: PASS.
+
+- [ ] **Step 6: Commit**
+
+```bash
+git add assets/js/lib/geocode.js tests/geocode.test.js assets/js/pages/local.js vercel.json
+git commit -m "feat: place the venue pin from the typed address"
+```
