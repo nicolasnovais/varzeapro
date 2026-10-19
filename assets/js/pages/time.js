@@ -331,12 +331,13 @@ function dangerPanel(godOnly) {
 }
 
 async function manageSection({ active, reserved, isCaptain, godOnly }) {
-  const [requests, invites] = await Promise.all([getTeamRequests(team.id), getTeamInvites(team.id)]);
+  // Convites, pedidos e vagas guardadas leem por is_team_staff: o master que não é do time veria tudo vazio.
+  const [requests, invites] = godOnly ? [[], []] : await Promise.all([getTeamRequests(team.id), getTeamInvites(team.id)]);
   return h('section', { class: 'stack' },
     includePanel(),
-    invitesPanel(invites),
-    requestsPanel(requests),
-    reserved.length ? reservedPanel(reserved, isCaptain) : null,
+    godOnly ? null : invitesPanel(invites),
+    godOnly ? null : requestsPanel(requests),
+    !godOnly && reserved.length ? reservedPanel(reserved, isCaptain) : null,
     membersPanel(active, isCaptain, godOnly),
     editPanel(),
     isCaptain ? dangerPanel(godOnly) : null);

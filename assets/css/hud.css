@@ -46,6 +46,13 @@
   font: 700 1rem var(--font-display);
   color: var(--text);
 }
+/* Coroa do Modo Deus: fica no invólucro, fora do clip-path do hexágono. */
+.hex-wrap { position: relative; flex: none; }
+.hex-wrap--god { margin-top: 10px; }
+.hex-wrap--god::before {
+  content: "\265B"; position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
+  z-index: 1; font-size: 1rem; line-height: 1; color: var(--gold); text-shadow: 0 0 6px var(--gold);
+}
 .hex-level--god { background: var(--div-dono-da-rua); }
 .hex-level--god > span { color: var(--gold); }
 

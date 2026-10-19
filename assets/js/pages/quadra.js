@@ -25,8 +25,12 @@ let godTeams = null;
 if (god) {
   try {
     const all = [];
-    for (let offset = 0; ; offset += 60) {
+    const seenFirst = new Set();
+    for (let offset = 0, pages = 0; pages < 50; offset += 60, pages += 1) {
       const page = await listTeams({ limit: 60, offset });
+      // Trava contra paginação que repete: para se a primeira linha da página já apareceu.
+      if (page.length && seenFirst.has(page[0].id)) break;
+      if (page.length) seenFirst.add(page[0].id);
       all.push(...page);
       if (page.length < 60) break;
     }
@@ -105,7 +109,7 @@ function agenda(court) {
             class: `slot__button${godBook && !isStaffBook ? ' is-god' : ''}`, type: 'button',
             'aria-label': `Pedir ${s.start}, ${formatCents(price)} por jogador${s.isPeak ? ', pico' : ''}`,
             onclick: (event) => openBookingSheet({
-              venue, court, slot: s, minutes, priceCents: price, team: membership?.team ?? null, teams: godTeams, opener: event.currentTarget, onFail: refresh,
+              venue, court, slot: s, minutes, priceCents: price, team: membership?.team ?? null, teams: godTeams, ownStaff: isStaffBook, opener: event.currentTarget, onFail: refresh,
             }),
           }, content));
       }) : [h('li', { class: 'muted' }, 'Nenhum horário livre nesse dia.')]));

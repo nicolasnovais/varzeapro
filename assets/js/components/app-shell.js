@@ -73,7 +73,7 @@ export function mountAppShell() {
     const canModerate = state.roles.some((r) => r.role === 'master' || r.role === 'moderator');
     return [
       god
-        ? h('p', { class: 'god-badge', role: 'presentation' }, 'MODO DEUS') : null,
+        ? h('p', { class: 'god-badge', 'aria-hidden': 'true' }, 'MODO DEUS') : null,
       state.profile?.username
         ? menuItem(`/app/jogador.html?u=${encodeURIComponent(state.profile.username)}`, 'Minha carta', 'card') : null,
       canModerate ? menuItem('/app/moderacao.html', 'Moderação', 'mod') : null,
@@ -115,7 +115,7 @@ export function mountAppShell() {
       state.roles = roles;
       if (membership !== undefined) state.membership = membership;
       avatarImg.src = profile.avatar_url || PLACEHOLDER;
-      avatarBtn.setAttribute('aria-label', `Menu da conta de ${profile.nickname || profile.username || 'jogador'}`);
+      avatarBtn.setAttribute('aria-label', `Menu da conta de ${profile.nickname || profile.username || 'jogador'}${isGod(roles, profile) ? ', Modo Deus' : ''}`);
       avatarBtn.disabled = false;
       if (profile.onboarding_done && !bellMounted) {
         bellMounted = true;

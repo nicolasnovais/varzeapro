@@ -17,7 +17,8 @@ export function headView({ profile, regionName = null, god = false }) {
   const where = [division.label, regionName].filter(Boolean).join(' · ').toUpperCase();
   return [
     h('div', { class: 'painel-head__row' },
-      h('div', { class: `hex-level${god ? ' hex-level--god' : ''}`, 'aria-hidden': 'true' }, h('span', {}, String(profile.level))),
+      h('div', { class: `hex-wrap${god ? ' hex-wrap--god' : ''}`, 'aria-hidden': 'true' },
+        h('div', { class: `hex-level${god ? ' hex-level--god' : ''}` }, h('span', {}, String(profile.level)))),
       h('div', {},
         h('h1', { class: 'painel-head__name' }, profile.nickname),
         h('p', { class: 'mono painel-head__meta' }, `${where} · ONLINE`, h('span', { class: 'blink', 'aria-hidden': 'true' }, '_')),
