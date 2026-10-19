@@ -74,3 +74,16 @@ test('erros de locais e quadras da Fase 3A', () => {
   const dup = { code: '23505', message: 'duplicate key value violates unique constraint "venues_address_active"' };
   assert.equal(translateError(dup), MESSAGES.VP_VENUE_DUPLICATE);
 });
+
+test('erros de reserva da Fase 3B', () => {
+  for (const key of [
+    'VP_VENUE_NOT_APPROVED', 'VP_SLOT_OUTSIDE_HOURS', 'VP_SLOT_UNAVAILABLE', 'VP_SLOT_TOO_SOON', 'VP_RESERVATION_CLOSED',
+    'VP_CANCEL_TOO_LATE', 'VP_GUEST_LIMIT', 'VP_GUEST_IN_TEAM', 'VP_DURATION_UNAVAILABLE', 'VP_INVALID_RESERVATION',
+    'VP_RESERVATION_NOT_FOUND', 'VP_GUEST_ALREADY', 'VP_GUEST_NOT_FOUND',
+  ]) {
+    assert.ok(MESSAGES[key], `falta mensagem para ${key}`);
+    assert.equal(translateError({ message: key }), MESSAGES[key]);
+  }
+  const overlap = { code: '23P01', message: 'conflicting key value violates exclusion constraint "reservations_no_overlap"' };
+  assert.equal(translateError(overlap), MESSAGES.VP_SLOT_UNAVAILABLE);
+});

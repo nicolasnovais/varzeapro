@@ -64,3 +64,36 @@ test('avisos de locais levam à gestão do local', () => {
   assert.equal(added.text, 'Você agora é operador do local Arena Centro.');
   assert.equal(added.href, '/app/quadra.html?q=arena-centro');
 });
+
+test('avisos de reserva', () => {
+  const p = {
+    reservation_id: 9, starts_at: '2026-10-21T22:00:00Z', minutes: 60, court_name: 'Campo 1',
+    venue_id: 3, venue_name: 'Arena Teste', venue_slug: 'arena-teste', team_name: 'Unidos FC', team_slug: 'unidos-fc',
+    actor: 'ze',
+  };
+  const slot = 'qua, 21/10 · 19h00–20h00';
+  const cases = {
+    reservation_requested: [p, `@ze (Unidos FC) pediu o Campo 1 do Arena Teste: ${slot}.`],
+    reservation_accepted: [p, `O Arena Teste confirmou a reserva do Unidos FC: ${slot}.`],
+    reservation_rejected: [{ ...p, reason: 'Gramado em obra' }, `O Arena Teste recusou a reserva do Unidos FC (${slot}): Gramado em obra`],
+    reservation_expired: [p, `O pedido do Unidos FC no Arena Teste (${slot}) expirou sem resposta.`],
+    reservation_guest_added: [p, `@ze colocou você na lista do Unidos FC no Arena Teste: ${slot}.`],
+  };
+  for (const [type, [payload, text]] of Object.entries(cases)) {
+    const d = describeNotification({ type, payload });
+    assert.equal(d.text, text, type);
+    assert.equal(d.href, '/app/reserva.html?id=9', type);
+  }
+  assert.equal(describeNotification({ type: 'reservation_rejected', payload: p }).text,
+    `O Arena Teste recusou a reserva do Unidos FC (${slot}).`);
+  assert.equal(describeNotification({ type: 'reservation_cancelled', payload: { ...p, by: 'team' } }).text,
+    `O Unidos FC cancelou a reserva de ${slot} no Arena Teste.`);
+  assert.equal(describeNotification({ type: 'reservation_cancelled', payload: { ...p, by: 'owner', reason: 'Chuva' } }).text,
+    `O Arena Teste cancelou a reserva do Unidos FC (${slot}): Chuva`);
+});
+
+test('reativação do local', () => {
+  const d = describeNotification({ type: 'venue_reactivated', payload: { venue_id: 3, venue_name: 'Arena Teste' } });
+  assert.equal(d.text, 'Seu local Arena Teste foi reativado e voltou para a busca.');
+  assert.equal(d.href, '/app/local.html?id=3');
+});

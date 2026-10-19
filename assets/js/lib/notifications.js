@@ -1,5 +1,6 @@
 // Texto e destino de cada aviso. Usado pelo sino e pela página de notificações.
-import { teamHref, venueManageHref, venueHref } from './url.js';
+import { teamHref, venueManageHref, venueHref, reservationHref } from './url.js';
+import { formatSlot } from './reservation.js';
 import { formatDeadline } from './format.js';
 
 const FALLBACK = { text: 'Você tem um novo aviso.', href: '/app/notificacoes.html', canRespond: false };
@@ -43,6 +44,28 @@ export function describeNotification(n) {
       return result(`Seu local ${p.venue_name} foi suspenso: ${p.note}`, { href: venueManageHref(p.venue_id) });
     case 'venue_operator_added':
       return result(`Você agora é operador do local ${p.venue_name}.`, { href: venueHref(p.venue_slug) });
+    case 'venue_reactivated':
+      return result(`Seu local ${p.venue_name} foi reativado e voltou para a busca.`, { href: venueManageHref(p.venue_id) });
+    case 'reservation_requested':
+      return result(`@${p.actor} (${team}) pediu o ${p.court_name} do ${p.venue_name}: ${formatSlot(p.starts_at, p.minutes)}.`,
+        { href: reservationHref(p.reservation_id) });
+    case 'reservation_accepted':
+      return result(`O ${p.venue_name} confirmou a reserva do ${team}: ${formatSlot(p.starts_at, p.minutes)}.`,
+        { href: reservationHref(p.reservation_id) });
+    case 'reservation_rejected':
+      return result(`O ${p.venue_name} recusou a reserva do ${team} (${formatSlot(p.starts_at, p.minutes)})${p.reason ? `: ${p.reason}` : '.'}`,
+        { href: reservationHref(p.reservation_id) });
+    case 'reservation_expired':
+      return result(`O pedido do ${team} no ${p.venue_name} (${formatSlot(p.starts_at, p.minutes)}) expirou sem resposta.`,
+        { href: reservationHref(p.reservation_id) });
+    case 'reservation_cancelled':
+      return result(p.by === 'owner'
+        ? `O ${p.venue_name} cancelou a reserva do ${team} (${formatSlot(p.starts_at, p.minutes)}): ${p.reason}`
+        : `O ${team} cancelou a reserva de ${formatSlot(p.starts_at, p.minutes)} no ${p.venue_name}.`,
+      { href: reservationHref(p.reservation_id) });
+    case 'reservation_guest_added':
+      return result(`@${p.actor} colocou você na lista do ${team} no ${p.venue_name}: ${formatSlot(p.starts_at, p.minutes)}.`,
+        { href: reservationHref(p.reservation_id) });
     default:
       return { ...FALLBACK };
   }

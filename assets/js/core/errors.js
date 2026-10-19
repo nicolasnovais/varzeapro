@@ -54,6 +54,19 @@ export const MESSAGES = {
   VP_OPERATOR_INVALID: 'Esse jogador já gerencia o local.',
   VP_HOURS_INVALID: 'Confira os horários: de 30 em 30 minutos, o fim depois do início e sem faixas sobrepostas.',
   VP_PRICE_INVALID: 'Escolha um valor da lista (R$ 5 a R$ 50 por jogador) para cada duração.',
+  VP_VENUE_NOT_APPROVED: 'Esse local não está recebendo reservas agora.',
+  VP_SLOT_OUTSIDE_HOURS: 'A quadra não abre nesse horário.',
+  VP_SLOT_UNAVAILABLE: 'Esse horário acabou de ser reservado. Escolha outro.',
+  VP_SLOT_TOO_SOON: 'Peça com pelo menos 1 hora de antecedência e até 60 dias à frente.',
+  VP_RESERVATION_CLOSED: 'Essa reserva já foi respondida, cancelada ou encerrada.',
+  VP_CANCEL_TOO_LATE: 'Faltam menos de 24 horas. Para cancelar, fale com o dono da quadra.',
+  VP_GUEST_LIMIT: 'A reserva já tem 10 convidados.',
+  VP_GUEST_IN_TEAM: 'Esse jogador já está no elenco.',
+  VP_DURATION_UNAVAILABLE: 'Essa quadra não oferece essa duração.',
+  VP_INVALID_RESERVATION: 'Confira os dados da reserva.',
+  VP_RESERVATION_NOT_FOUND: 'Reserva não encontrada.',
+  VP_GUEST_ALREADY: 'Esse jogador já está na lista.',
+  VP_GUEST_NOT_FOUND: 'Esse jogador não está na lista.',
 };
 
 const AUTH_PATTERNS = [
@@ -81,6 +94,7 @@ export function translateError(err) {
     if (message.includes('venues_address_active')) return MESSAGES.VP_VENUE_DUPLICATE;
     return MESSAGES.DUPLICATE;
   }
+  if (err.code === '23P01') return MESSAGES.VP_SLOT_UNAVAILABLE;
   if (err.code === '42501' || /row-level security|permission denied/i.test(message)) return MESSAGES.VP_FORBIDDEN;
   if (err.status === 429 || /rate limit/i.test(message)) return MESSAGES.RATE_LIMIT;
 

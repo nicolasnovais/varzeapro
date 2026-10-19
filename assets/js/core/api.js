@@ -452,3 +452,56 @@ export async function removeCourtBlock(id) {
 export async function getCourtBusy(courtId, fromIso, toIso) {
   return unwrap(await supabase.rpc('court_busy', { p_court: courtId, p_from: fromIso, p_to: toIso }));
 }
+
+// Reservas (Fase 3B)
+const RESERVATION_FULL = 'id,team_id,starts_at,ends_at,minutes,price_cents,is_peak,payment_mode,status,status_reason,'
+  + 'answered_at,cancelled_at,created_at,'
+  + 'court:courts(id,name,modality,venue:venues(id,name,slug,owner_id,street,number,neighborhood,city,state,phone)),'
+  + 'team:teams(id,name,slug,tag,crest_url,color_primary,color_secondary)';
+
+export async function requestReservation({ courtId, startsAt, minutes, paymentMode }) {
+  return unwrap(await supabase.rpc('request_reservation', {
+    p_court: courtId, p_starts: startsAt, p_minutes: minutes, p_payment_mode: paymentMode,
+  }));
+}
+
+export async function answerReservation(id, accept, reason) {
+  unwrap(await supabase.rpc('answer_reservation', { p_res: id, p_accept: accept, p_reason: reason ?? null }));
+}
+
+export async function cancelReservation(id, reason) {
+  unwrap(await supabase.rpc('cancel_reservation', { p_res: id, p_reason: reason ?? null }));
+}
+
+export async function addReservationGuest(id, username) {
+  unwrap(await supabase.rpc('add_reservation_guest', { p_res: id, p_username: username }));
+}
+
+export async function removeReservationGuest(id, profileId) {
+  unwrap(await supabase.rpc('remove_reservation_guest', { p_res: id, p_profile: profileId }));
+}
+
+export async function getReservation(id) {
+  return unwrap(await supabase.from('reservations').select(RESERVATION_FULL).eq('id', id).maybeSingle());
+}
+
+export async function getReservationRoster(id) {
+  return unwrap(await supabase.rpc('reservation_roster', { p_res: id }));
+}
+
+export async function getTeamReservationStats(teamId) {
+  const rows = unwrap(await supabase.rpc('team_reservation_stats', { p_team: teamId }));
+  return rows?.[0] ?? { completed: 0, no_show: 0 };
+}
+
+export async function getMyUpcomingReservations() {
+  return unwrap(await supabase.rpc('my_upcoming_reservations'));
+}
+
+export async function getVenueReservations(venueId, fromIso, toIso) {
+  return unwrap(await supabase.from('reservations')
+    .select('id,starts_at,ends_at,minutes,status,payment_mode,price_cents,court:courts!inner(id,name,venue_id),team:teams(name,tag,slug)')
+    .eq('court.venue_id', venueId)
+    .gte('starts_at', fromIso).lt('starts_at', toIso)
+    .order('starts_at'));
+}
