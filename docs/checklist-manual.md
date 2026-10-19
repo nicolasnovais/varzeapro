@@ -107,6 +107,23 @@ Rode no celular (ou DevTools a 375 px) e no desktop. Marque cada item.
 - [ ] /app/reserva.html e o "Minhas reservas" do Painel a 375 px, sem rolagem horizontal.
 - [ ] Tudo a 375 px sem rolagem horizontal; console sem erro de CSP.
 
+## Modo Deus
+Use a conta master e uma conta comum (sem papel). Toda ação marcada com contorno dourado só aparece por causa do Modo Deus.
+- [ ] Menu do avatar do master mostra o selo "MODO DEUS"; o da conta comum não mostra.
+- [ ] Painel do master: card dourado "DONO DA RUA", hexágono 99 dourado e "MAX" na barra de XP. Painel da conta comum continua com a divisão normal.
+- [ ] Página do master vista pela conta comum (`/jogador/<username>`): card "Dono da Rua"; Nível "Dono da Rua".
+- [ ] Página da quadra de um local alheio: "Modo Deus: toque num horário e escolha o time"; horários a partir de agora (menos de 1 h); a folha tem o seletor de time; o pedido sai em nome do time escolhido.
+- [ ] Página dessa reserva: "Aceitar" e "Recusar" com contorno dourado, também quando o pedido vem de um time em que o master é capitão ou vice; aceitar funciona; o capitão do time recebe o aviso; o master não recebe aviso no sino.
+- [ ] Mesma reserva: adicionar e remover convidado funciona.
+- [ ] Cancelar como dono pede motivo com o aviso de Modo Deus; o time recebe o aviso.
+- [ ] Gestão de um local alheio (`/app/local.html?id=...` ou "Gerenciar (Modo Deus)" na moderação, que aparece em locais pendentes, aprovados e suspensos): aviso "VOCÊ NÃO É O DONO DESTE LOCAL"; editar preço salva; Pix aparece.
+- [ ] Página de um time alheio: aba "Gestão" aparece; "Tornar vice", "Transferir capitania" e "Remover" funcionam; um master que é vice também ganha os controles de capitão; depois da transferência há um só capitão (o capitão atual passa a jogador).
+- [ ] Dissolver um time alheio pede confirmação com o aviso de Modo Deus.
+- [ ] Perfil de um jogador: "Editar apelido" e "Banir/Desbanir" aparecem só em outros jogadores e funcionam; "Banir" nunca aparece no perfil de outro master; desbanir devolve o acesso.
+- [ ] O master não consegue banir a si mesmo (o botão não aparece na própria página).
+- [ ] Conta comum: nenhum dos botões dourados aparece; abrir `/app/local.html?id=<local alheio>` mostra "Local não encontrado".
+- [ ] Tudo a 375 px sem rolagem horizontal; console sem erro de CSP.
+
 ## Fundação Neon
 - [ ] Celular: topo com marca, sino e avatar; bottom nav com Início, Times, hexágono, Quadras e Perfil; o item da página atual em ciano.
 - [ ] Desktop: rail à esquerda com "Ação" no topo, os 4 itens e o avatar embaixo; o conteúdo não fica escondido atrás do rail.
@@ -126,4 +143,4 @@ Rode no celular (ou DevTools a 375 px) e no desktop. Marque cada item.
 - [ ] /jogador/{username} abre o perfil na URL da Vercel.
 - [ ] Console do navegador sem erros de CSP.
 - [ ] /time/{slug} e /convite/{codigo} abrem na URL da Vercel.
-- [ ] `npm test` passa; `supabase/tests/001` a `008`, mais `007b` e `008b`, retornam OK (rode `0008b` antes de `008b`).
+- [ ] `npm test` passa; `supabase/tests/001` a `008`, mais `007b`, `008b` e `010`, retornam OK (rode `0008b` antes de `008b`); a migração `0010` está aplicada.
