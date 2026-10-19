@@ -67,7 +67,7 @@ export function attachPlayerSearch(input, { onPick, prefix = '@' } = {}) {
         onclick: () => pick(p),
       },
       h('img', { src: p.avatar_url || PLACEHOLDER, alt: '', referrerpolicy: 'no-referrer', loading: 'lazy' }),
-      h('span', {}, h('strong', {}, p.nickname ?? p.username), h('small', {}, `@${p.username}`))))
+      h('div', {}, h('strong', {}, p.nickname ?? p.username), h('small', {}, `@${p.username}`))))
       : [h('li', { class: 'player-search__item player-search__empty', role: 'option', 'aria-disabled': 'true' }, 'Nenhum jogador encontrado')]));
     list.hidden = false;
     input.setAttribute('aria-expanded', 'true');
@@ -106,19 +106,27 @@ export function attachPlayerSearch(input, { onPick, prefix = '@' } = {}) {
   }
 
   function onOutside(event) {
+    if (!input.isConnected) { api.destroy(); return; }
     if (!wrap.contains(event.target)) close();
+  }
+
+  function onFocusout(event) {
+    if (!event.relatedTarget || !wrap.contains(event.relatedTarget)) close();
   }
 
   input.addEventListener('input', onInput);
   input.addEventListener('keydown', onKeydown);
   document.addEventListener('click', onOutside);
+  wrap.addEventListener('focusout', onFocusout);
 
-  return {
+  const api = {
     destroy() {
       close();
       input.removeEventListener('input', onInput);
       input.removeEventListener('keydown', onKeydown);
       document.removeEventListener('click', onOutside);
+      wrap.removeEventListener('focusout', onFocusout);
     },
   };
+  return api;
 }
