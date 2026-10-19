@@ -1,12 +1,14 @@
 import { boot } from '../components/boot.js';
 import { h } from '../components/dom.js';
 import { requireAuth, requireOnboarding } from '../core/guard.js';
-import { getMyRoles, getRegions, getProfileByUsername, getMembershipOf, isGodProfile } from '../core/api.js';
+import { getMyRoles, getRegions, getProfileByUsername, getMembershipOf, isGodProfile, adminSetBanned, adminUpdateProfile } from '../core/api.js';
 import { renderTeamCrest } from '../components/team-crest.js';
 import { teamHref } from '../lib/url.js';
 import { mountAppShell } from '../components/app-shell.js';
 import { renderPlayerCard } from '../components/player-card.js';
 import { showToast, notifyError } from '../components/toast.js';
+import { confirmDialog, promptDialog } from '../components/modal.js';
+import { isGod, GOD_CONFIRM } from '../lib/god.js';
 import { usernameFromLocation } from '../lib/url.js';
 import { POSITION_LABELS, FOOT_LABELS, divisionFor } from '../lib/overall.js';
 
@@ -17,6 +19,7 @@ const { profile: me } = await requireAuth();
 await requireOnboarding(me);
 const [roles, regions] = await Promise.all([getMyRoles(), getRegions()]);
 shell.setUser({ profile: me, roles });
+const viewerGod = isGod(roles, me);
 
 const root = document.querySelector('#player');
 const username = usernameFromLocation(window.location.pathname, window.location.search);
@@ -24,6 +27,45 @@ const player = username ? await getProfileByUsername(username) : null;
 const [god, membership] = player
   ? await Promise.all([isGodProfile(player.id).catch(() => false), getMembershipOf(player.id)])
   : [false, null];
+
+function godActions(target) {
+  return h('div', { class: 'manage-row__actions' },
+    h('button', {
+      class: 'btn btn--secondary is-god', type: 'button',
+      onclick: async () => {
+        const nickname = await promptDialog({
+          title: 'Editar jogador', label: `Apelido (2 a 20 letras). ${GOD_CONFIRM}`, confirmLabel: 'Salvar', required: true, maxLength: 20,
+        });
+        if (!nickname) return;
+        try {
+          await adminUpdateProfile({ profileId: target.id, nickname, shirtNumber: target.shirt_number ?? null, position: target.position ?? null });
+          showToast('Jogador atualizado.', 'success');
+          window.location.reload();
+        } catch (err) {
+          notifyError(err, 'admin-update-profile');
+        }
+      },
+    }, 'Editar apelido'),
+    h('button', {
+      class: 'btn btn--danger is-god', type: 'button',
+      onclick: async () => {
+        const banned = Boolean(target.banned);
+        const ok = await confirmDialog({
+          title: banned ? 'Desbanir jogador' : 'Banir jogador',
+          message: `${banned ? 'O jogador volta a usar o app.' : 'O jogador perde o acesso ao app.'} ${GOD_CONFIRM}`,
+          confirmLabel: banned ? 'Desbanir' : 'Banir', danger: !banned,
+        });
+        if (!ok) return;
+        try {
+          await adminSetBanned(target.id, !banned);
+          showToast(banned ? 'Jogador desbanido.' : 'Jogador banido.', 'success');
+          window.location.reload();
+        } catch (err) {
+          notifyError(err, 'admin-ban');
+        }
+      },
+    }, target.banned ? 'Desbanir' : 'Banir'));
+}
 
 if (!player) {
   document.title = 'Jogador não encontrado · VarzeaPro';
@@ -63,5 +105,6 @@ if (!player) {
           .then(() => showToast('Link copiado!', 'success'))
           .catch((err) => notifyError(err, 'clipboard')),
       }, 'Copiar link do perfil'),
+      viewerGod && player.id !== me.id ? godActions(player) : null,
       player.id === me.id ? h('a', { class: 'btn btn--primary btn--block', href: '/app/perfil.html' }, 'Editar perfil') : null));
 }

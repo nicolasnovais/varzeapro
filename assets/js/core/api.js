@@ -5,7 +5,7 @@ import { processAvatar } from '../lib/image.js';
 const PUBLIC_COLUMNS = [
   'id', 'username', 'full_name', 'nickname', 'region_id', 'neighborhood', 'position', 'foot', 'height_cm',
   'bio', 'avatar_url', 'attr_pac', 'attr_sho', 'attr_pas', 'attr_dri', 'attr_def', 'attr_phy',
-  'overall', 'xp', 'level', 'shirt_number', 'created_at',
+  'overall', 'xp', 'level', 'shirt_number', 'banned', 'created_at',
 ].join(',');
 
 export const EDITABLE_FIELDS = [

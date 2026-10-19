@@ -6,7 +6,8 @@ import { mountAppShell } from '../components/app-shell.js';
 import { confirmDialog, promptDialog } from '../components/modal.js';
 import { showToast, notifyError } from '../components/toast.js';
 import { googleMapsUrl, formatCep, formatPhone } from '../lib/venue.js';
-import { venueHref } from '../lib/url.js';
+import { venueHref, venueManageHref } from '../lib/url.js';
+import { isGod } from '../lib/god.js';
 
 boot();
 const shell = mountAppShell();
@@ -16,6 +17,7 @@ await requireOnboarding(profile);
 const roles = await requireAnyRole(['master', 'moderator']);
 shell.setUser({ profile, roles });
 
+const god = isGod(roles, profile);
 const regions = await getRegions();
 const modRegions = new Set(roles.filter((r) => r.role === 'moderator' && r.region_id != null).map((r) => r.region_id));
 const canModerateAll = roles.some((r) => r.role === 'master' || (r.role === 'moderator' && r.region_id == null));
@@ -61,6 +63,7 @@ function pendingCard(v) {
     h('span', {}, address(v)),
     h('span', {}, v.phone ? formatPhone(v.phone) : 'Sem telefone'),
     h('a', { href: venueHref(v.slug) }, 'Ver página do local'),
+    god ? h('a', { class: 'is-god', href: venueManageHref(v.id) }, 'Gerenciar (Modo Deus)') : null,
     h('a', { href: googleMapsUrl(v.lat, v.lng), target: '_blank', rel: 'noopener' }, 'Conferir no Google Maps'),
     near,
     h('div', { class: 'moderation-card__actions' },

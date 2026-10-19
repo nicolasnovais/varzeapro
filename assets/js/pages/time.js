@@ -14,6 +14,7 @@ import { teamFieldset, readTeam } from '../components/team-form.js';
 import { createCrestPicker } from '../components/crest-upload.js';
 import { confirmRefusal } from '../components/notification-bell.js';
 import { confirmDialog } from '../components/modal.js';
+import { isGod, GOD_CONFIRM } from '../lib/god.js';
 import { showToast, notifyError } from '../components/toast.js';
 import { clearFieldErrors, showFieldErrors, withBusy } from '../components/form-utils.js';
 import { MODALITIES, ROLE_LABELS } from '../lib/team.js';
@@ -28,6 +29,7 @@ const { profile: me } = await requireAuth();
 await requireOnboarding(me);
 const [roles, regions] = await Promise.all([getMyRoles(), getRegions()]);
 shell.setUser({ profile: me, roles });
+const god = isGod(roles, me);
 
 const root = document.querySelector('#team');
 const slug = teamSlugFromLocation(window.location.pathname, window.location.search);
@@ -225,22 +227,26 @@ function reservedPanel(reserved, isCaptain) {
         () => releaseReservation(team.id, m.profile.id), 'Vaga liberada.', 'release')) : null))));
 }
 
-function membersPanel(active, isCaptain) {
-  const others = active.filter((m) => m.profile.id !== me.id && m.role !== 'captain');
+function membersPanel(active, isCaptain, godOnly) {
+  const godClass = godOnly ? ' is-god' : '';
+  const godNote = godOnly ? ` ${GOD_CONFIRM}` : '';
+  const others = godOnly
+    ? active.filter((m) => m.role !== 'captain')
+    : active.filter((m) => m.profile.id !== me.id && m.role !== 'captain');
   const rows = others.map((m) => {
     const name = `@${m.profile.username}`;
     const actions = [];
     if (isCaptain) {
       actions.push(m.role === 'vice'
-        ? button('Tirar vice', 'btn--ghost', () => act(() => setVice(team.id, m.profile.id, false), `${name} voltou a jogador.`, 'unset-vice'))
-        : button('Tornar vice', 'btn--secondary', () => act(() => setVice(team.id, m.profile.id, true), `${name} agora é vice.`, 'set-vice')));
-      actions.push(button('Passar capitania', 'btn--ghost', () => confirmAndAct(
-        { title: 'Passar capitania', message: `${name} vira capitão e você passa a jogador. Só o novo capitão pode desfazer.`, confirmLabel: 'Passar capitania', danger: true },
+        ? button('Tirar vice', `btn--ghost${godClass}`, () => act(() => setVice(team.id, m.profile.id, false), `${name} voltou a jogador.`, 'unset-vice'))
+        : button('Tornar vice', `btn--secondary${godClass}`, () => act(() => setVice(team.id, m.profile.id, true), `${name} agora é vice.`, 'set-vice')));
+      actions.push(button('Passar capitania', `btn--ghost${godClass}`, () => confirmAndAct(
+        { title: 'Passar capitania', message: `${name} vira capitão e você passa a jogador. Só o novo capitão pode desfazer.${godNote}`, confirmLabel: 'Passar capitania', danger: true },
         () => transferCaptaincy(team.id, m.profile.id), 'Capitania transferida.', 'transfer')));
     }
     if (isCaptain || m.role === 'player') {
-      actions.push(button('Remover', 'btn--ghost', () => confirmAndAct(
-        { title: 'Remover jogador', message: `Remover ${name} do ${team.name}?`, confirmLabel: 'Remover', danger: true },
+      actions.push(button('Remover', `btn--ghost${godClass}`, () => confirmAndAct(
+        { title: 'Remover jogador', message: `Remover ${name} do ${team.name}?${godNote}`, confirmLabel: 'Remover', danger: true },
         () => removePlayer(team.id, m.profile.id), `${name} removido.`, 'remove')));
     }
     const role = isOpen(m.refuse_until)
@@ -290,7 +296,7 @@ function editPanel() {
     form);
 }
 
-function confirmTypedName(name) {
+function confirmTypedName(name, godOnly = false) {
   return new Promise((resolve) => {
     const input = h('input', { id: 'f-confirm-name', autocomplete: 'off' });
     const ok = h('button', { class: 'btn btn--danger', value: 'ok', disabled: true }, 'Dissolver');
@@ -298,7 +304,7 @@ function confirmTypedName(name) {
     const dialog = h('dialog', { class: 'dialog' },
       h('form', { method: 'dialog', class: 'stack' },
         h('h2', { class: 'dialog__title' }, 'Dissolver time'),
-        h('div', { class: 'field' }, h('label', { for: 'f-confirm-name' }, `Digite ${name} para confirmar`), input),
+        h('div', { class: 'field' }, h('label', { for: 'f-confirm-name' }, godOnly ? `Digite ${name} para confirmar. ${GOD_CONFIRM}` : `Digite ${name} para confirmar`), input),
         h('div', { class: 'dialog__actions' },
           h('button', { class: 'btn btn--ghost', value: 'cancel' }, 'Cancelar'),
           ok)));
@@ -311,12 +317,12 @@ function confirmTypedName(name) {
   });
 }
 
-function dangerPanel() {
+function dangerPanel(godOnly) {
   return h('div', { class: 'panel stack' },
     h('h2', {}, 'Dissolver time'),
     h('p', { class: 'muted' }, 'O time some da lista, o elenco é avisado e os convites param de funcionar. Não dá para desfazer.'),
-    button('Dissolver time', 'btn--danger', async () => {
-      if (!(await confirmTypedName(team.name))) return;
+    button('Dissolver time', godOnly ? 'btn--danger is-god' : 'btn--danger', async () => {
+      if (!(await confirmTypedName(team.name, godOnly))) return;
       try {
         await dissolveTeam(team.id);
         window.location.replace('/app/times.html?dissolvido=1');
@@ -326,16 +332,16 @@ function dangerPanel() {
     }));
 }
 
-async function manageSection({ active, reserved, isCaptain }) {
+async function manageSection({ active, reserved, isCaptain, godOnly }) {
   const [requests, invites] = await Promise.all([getTeamRequests(team.id), getTeamInvites(team.id)]);
   return h('section', { class: 'stack' },
     includePanel(),
     invitesPanel(invites),
     requestsPanel(requests),
     reserved.length ? reservedPanel(reserved, isCaptain) : null,
-    membersPanel(active, isCaptain),
+    membersPanel(active, isCaptain, godOnly),
     editPanel(),
-    isCaptain ? dangerPanel() : null);
+    isCaptain ? dangerPanel(godOnly) : null);
 }
 
 async function render() {
@@ -343,7 +349,8 @@ async function render() {
   const active = members.filter((m) => m.status === 'active' && m.profile);
   const reserved = members.filter((m) => m.status === 'reserved' && m.profile);
   const mine = active.find((m) => m.profile.id === me.id) ?? null;
-  const isCaptain = mine?.role === 'captain';
+  const godOnly = god && !['captain', 'vice'].includes(mine?.role);
+  const isCaptain = mine?.role === 'captain' || godOnly;
   const isStaff = isCaptain || mine?.role === 'vice';
   const modality = MODALITIES[team.modality];
   document.title = `${team.name} · VarzeaPro`;
@@ -355,7 +362,7 @@ async function render() {
     return;
   }
 
-  const managePanel = await manageSection({ active, reserved, isCaptain });
+  const managePanel = await manageSection({ active, reserved, isCaptain, godOnly });
   const tabs = [['elenco', 'Elenco', rosterPanel], ['gestao', 'Gestão', managePanel]];
   const tabButtons = tabs.map(([id, label, panel]) => {
     panel.id = `panel-${id}`;
