@@ -3,6 +3,7 @@ import { h } from '../components/dom.js';
 import { requireAuth, requireRole } from '../core/guard.js';
 import {
   getRegions, adminListUsers, adminGrantRole, adminRevokeRole, adminSetBanned, getAuditLog,
+  listContactMessages,
 } from '../core/api.js';
 import { mountAppShell } from '../components/app-shell.js';
 import { confirmDialog } from '../components/modal.js';
@@ -128,6 +129,28 @@ async function loadAudit() {
   }) : [h('li', {}, 'Nenhuma ação registrada ainda.')]));
 }
 
+async function loadContacts() {
+  const contactList = document.querySelector('#contact-list');
+  contactList.setAttribute('aria-busy', 'true');
+  try {
+    const rows = await listContactMessages(20);
+    contactList.replaceChildren(...(rows.length
+      ? rows.map((m) => h('li', { class: 'contact-item' },
+        h('details', {},
+          h('summary', {},
+            h('strong', {}, m.subject), ' · ',
+            m.profile ? h('a', { href: `/app/jogador.html?u=${encodeURIComponent(m.profile.username)}` }, `@${m.profile.username}`) : 'conta removida',
+            ' · ', new Date(m.created_at).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })),
+          h('p', { class: 'contact-item__body' }, m.body))))
+      : [h('li', { class: 'muted' }, 'Nenhuma mensagem ainda.')]));
+  } catch (err) {
+    notifyError(err, 'contact-list');
+    contactList.replaceChildren(h('li', { class: 'muted' }, 'Não deu para carregar as mensagens.'));
+  } finally {
+    contactList.removeAttribute('aria-busy');
+  }
+}
+
 searchForm.addEventListener('submit', (event) => {
   event.preventDefault();
   loadUsers({ reset: true }).catch((err) => notifyError(err, 'master-search'));
@@ -136,3 +159,4 @@ moreButton.addEventListener('click', () => loadUsers().catch((err) => notifyErro
 
 await loadUsers({ reset: true });
 await loadAudit();
+loadContacts();
