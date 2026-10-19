@@ -1,11 +1,11 @@
 import { boot } from '../components/boot.js';
 import { requireAuth, requireOnboarding, halt } from '../core/guard.js';
-import { getMyRoles, getMyMembership, getRegions } from '../core/api.js';
+import { getMyRoles, getMyMembership, getRegions, getMyUpcomingReservations } from '../core/api.js';
 import { mountAppShell } from '../components/app-shell.js';
 import { showToast } from '../components/toast.js';
 import { skeleton, errorState } from '../components/states.js';
 import { isInstalled, startInstall } from '../components/pwa.js';
-import { headView, cardStageView, missionsView, teamView } from '../components/painel-view.js';
+import { headView, cardStageView, missionsView, teamView, reservationsView } from '../components/painel-view.js';
 import { getMissions, missionProgress, showCompleteBadge } from '../lib/missions.js';
 
 boot();
@@ -16,11 +16,13 @@ const slots = {
   card: document.querySelector('#my-card'),
   missions: document.querySelector('#missions'),
   team: document.querySelector('#my-team'),
+  reservations: document.querySelector('#my-reservations'),
 };
 slots.head.append(skeleton('panel'));
 slots.card.append(skeleton('card'));
 slots.missions.append(skeleton('list'));
 slots.team.append(skeleton('panel'));
+slots.reservations.append(skeleton('list'));
 
 const fill = (slot, nodes) => {
   slot.replaceChildren(...[nodes].flat().filter(Boolean));
@@ -51,8 +53,11 @@ await requireOnboarding(profile);
 let roles;
 let membership;
 let regions;
+let reservations;
 try {
-  [roles, membership, regions] = await Promise.all([getMyRoles(), getMyMembership(), getRegions()]);
+  [roles, membership, regions, reservations] = await Promise.all([
+    getMyRoles(), getMyMembership(), getRegions(), getMyUpcomingReservations(),
+  ]);
 } catch (err) {
   Object.values(slots).forEach((slot) => fill(slot, null));
   fill(slots.head, errorState({ error: err, onRetry: () => window.location.reload() }));
@@ -80,3 +85,5 @@ if (complete && !showCompleteBadge(completedAt(profile.id, complete))) {
 }
 
 fill(slots.team, teamView({ membership }));
+const canBook = Boolean(membership?.team) && ['captain', 'vice'].includes(membership.role);
+fill(slots.reservations, reservationsView({ reservations, canBook }));

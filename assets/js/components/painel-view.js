@@ -6,7 +6,8 @@ import { emptyState } from './states.js';
 import { ATTR_LABELS, attrsFromProfile, divisionForLevel } from '../lib/overall.js';
 import { missionProgress } from '../lib/missions.js';
 import { ROLE_LABELS } from '../lib/team.js';
-import { teamHref } from '../lib/url.js';
+import { teamHref, reservationHref } from '../lib/url.js';
+import { STATUS_LABELS, formatSlot } from '../lib/reservation.js';
 import { formatDeadline, isOpen } from '../lib/format.js';
 
 // Partes visuais do Painel. Só desenham: quem chama busca os dados e guarda estado.
@@ -95,4 +96,25 @@ export function teamView({ membership }) {
       ? h('p', { class: 'field-hint' }, `Você foi incluído e pode recusar até ${formatDeadline(membership.refuse_until)}. `,
         h('a', { href: teamHref(team.slug) }, 'Responder'))
       : null);
+}
+
+export function reservationsView({ reservations, canBook }) {
+  const head = h('div', { class: 'hud-panel__head' },
+    h('h2', { class: 'hud-panel__title' }, 'Minhas reservas'),
+    reservations.length ? h('span', { class: 'hud-panel__meta' }, String(reservations.length)) : null);
+  if (!reservations.length) {
+    return h('section', { class: 'hud-panel brk' }, head, emptyState({
+      icon: icon('court'),
+      title: 'Nenhuma reserva marcada',
+      text: canBook ? 'Escolha uma quadra e peça um horário para o seu time.' : 'Quando o seu time reservar uma quadra, ela aparece aqui.',
+      action: { label: canBook ? 'Reservar quadra' : 'Ver quadras', href: '/app/quadras.html' },
+    }));
+  }
+  return h('section', { class: 'hud-panel brk' }, head,
+    h('ul', { class: 'my-res-list' }, reservations.map((r) => h('li', {},
+      h('a', { class: 'my-res', href: reservationHref(r.id) },
+        h('span', { class: 'mono' }, formatSlot(r.starts_at, r.minutes)),
+        h('strong', {}, `${r.venue_name} · ${r.court_name}`),
+        h('small', { class: 'muted' },
+          `${r.origin === 'guest' ? `Convidado do ${r.team_name}` : r.team_name} · ${STATUS_LABELS[r.status] ?? r.status}`))))));
 }
