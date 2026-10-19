@@ -17,6 +17,7 @@ import { showToast, notifyError } from '../components/toast.js';
 import { translateError } from '../core/errors.js';
 import { clearFieldErrors, showFieldErrors, withBusy } from '../components/form-utils.js';
 import { lookupCep } from '../lib/viacep.js';
+import { geocodeAddress, GEOCODE_DEBOUNCE_MS } from '../lib/geocode.js';
 import {
   normalizeCep, formatCep, normalizePhone, formatPhone, normalizePixKey, PIX_KEY_TYPES, VENUE_STATUS_LABELS,
   venueMissing, googleMapsUrl,
@@ -156,6 +157,42 @@ function addressSection() {
       if (found[key]) form.elements.namedItem(key).value = found[key];
     }
     cepStatus.textContent = 'Endereço preenchido. Confira e informe o número.';
+    scheduleGeocode();
+  }
+
+  let geocodeTimer = null;
+  let geocodeSeq = 0;
+  function scheduleGeocode() {
+    if (locked) return;
+    clearTimeout(geocodeTimer);
+    geocodeTimer = setTimeout(runGeocode, GEOCODE_DEBOUNCE_MS);
+  }
+
+  async function runGeocode() {
+    const value = (name) => form.elements.namedItem(name).value.trim();
+    const address = {
+      street: value('street'), number: value('number'), city: value('city'),
+      state: value('state'), cep: normalizeCep(value('cep')) ? value('cep') : '',
+    };
+    if (!(address.street && address.city) && !address.cep) return;
+    const seq = ++geocodeSeq;
+    pinStatus.textContent = 'Procurando o endereço no mapa...';
+    const found = await geocodeAddress(address);
+    if (seq !== geocodeSeq) return;
+    if (!found) {
+      pinStatus.textContent = 'Não achamos esse endereço no mapa. Marque o pino à mão.';
+      return;
+    }
+    pinHandle?.moveTo({ lat: found.lat, lng: found.lng });
+    pinStatus.textContent = found.precise
+      ? 'Pino colocado no endereço. Arraste se precisar ajustar.'
+      : 'Não achamos o número exato. Confira o pino e arraste se precisar.';
+  }
+
+  if (!locked) {
+    for (const name of ['street', 'number', 'city', 'state', 'cep']) {
+      form.elements.namedItem(name).addEventListener('input', scheduleGeocode);
+    }
   }
 
   function useMyLocation() {
