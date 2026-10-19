@@ -30,9 +30,9 @@ export function isOpenReservation(r, now = new Date()) {
   return false;
 }
 
-export function teamCancelState(r, now = new Date()) {
+export function teamCancelState(r, now = new Date(), { god = false } = {}) {
   if (!isOpenReservation(r, now)) return 'closed';
-  if (r.status === 'confirmed' && Date.parse(r.starts_at) - now.getTime() < CANCEL_LIMIT_HOURS * HOUR_MS) return 'too_late';
+  if (!god && r.status === 'confirmed' && Date.parse(r.starts_at) - now.getTime() < CANCEL_LIMIT_HOURS * HOUR_MS) return 'too_late';
   return 'ok';
 }
 

@@ -47,3 +47,10 @@ test('horário no fuso de São Paulo, independente do fuso do aparelho', () => {
   assert.equal(formatSlot('2026-11-01T11:00:00Z', 120), 'dom, 01/11 · 08h00–10h00');
   assert.equal(formatTimeRange('2026-10-21T22:00:00Z', 90), '19h00–20h30');
 });
+
+test('teamCancelState: Deus não tem a regra das 24 h', () => {
+  const now = new Date('2026-10-20T12:00:00-03:00');
+  const r = { status: 'confirmed', starts_at: '2026-10-20T20:00:00-03:00', ends_at: '2026-10-20T21:00:00-03:00' };
+  assert.equal(teamCancelState(r, now), 'too_late');
+  assert.equal(teamCancelState(r, now, { god: true }), 'ok');
+});

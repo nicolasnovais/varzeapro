@@ -3,6 +3,7 @@
 
 export const SLOT_STEP = 30;
 export const MIN_LEAD_MINUTES = 60;
+export const GOD_LEAD_MINUTES = 1;
 export const MAX_DAYS_AHEAD = 60;
 // America/Sao_Paulo não tem horário de verão desde 2019.
 const TZ_OFFSET = '-03:00';
@@ -29,14 +30,14 @@ export function saoPauloToday(now = new Date()) {
   return new Date(now.getTime() - 3 * 3600000).toISOString().slice(0, 10);
 }
 
-export function freeStarts({ date, minutes, hours = [], extras = [], peaks = [], busy = [], now = new Date() }) {
+export function freeStarts({ date, minutes, hours = [], extras = [], peaks = [], busy = [], now = new Date(), minLeadMinutes = MIN_LEAD_MINUTES }) {
   const weekday = weekdayOf(date);
   const windows = [
     ...hours.filter((h) => h.weekday === weekday).map((h) => [toMinutes(h.opens), toMinutes(h.closes)]),
     ...extras.filter((e) => e.day === date).map((e) => [toMinutes(e.starts), toMinutes(e.ends)]),
   ];
   const busyMs = busy.map((b) => [Date.parse(b.starts_at), Date.parse(b.ends_at)]);
-  const earliest = now.getTime() + MIN_LEAD_MINUTES * 60000;
+  const earliest = now.getTime() + minLeadMinutes * 60000;
   const latest = now.getTime() + MAX_DAYS_AHEAD * DAY_MS;
 
   const candidates = new Set();

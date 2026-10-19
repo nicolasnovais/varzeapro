@@ -7,6 +7,7 @@ export const MESSAGES = {
   USERNAME_TAKEN: 'Esse nome de usuário já está em uso.',
   DUPLICATE: 'Esse registro já existe.',
   VP_ATTR_CAP: 'Seus atributos passaram do limite: soma máxima 360 e overall máximo 65.',
+  VP_INVALID_PROFILE: 'Confira o apelido (2 a 20 letras) e a posição.',
   VP_PROTECTED_FIELD: 'Você não pode alterar esse campo.',
   VP_FORBIDDEN: 'Você não tem permissão para essa ação.',
   VP_ONBOARDING_INCOMPLETE: 'Complete todos os campos obrigatórios e envie sua foto antes de continuar.',

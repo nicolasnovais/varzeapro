@@ -87,3 +87,7 @@ test('erros de reserva da Fase 3B', () => {
   const overlap = { code: '23P01', message: 'conflicting key value violates exclusion constraint "reservations_no_overlap"' };
   assert.equal(translateError(overlap), MESSAGES.VP_SLOT_UNAVAILABLE);
 });
+
+test('erro do Modo Deus', () => {
+  assert.equal(translateError({ message: 'VP_INVALID_PROFILE' }), MESSAGES.VP_INVALID_PROFILE);
+});

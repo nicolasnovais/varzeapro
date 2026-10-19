@@ -55,3 +55,10 @@ export function divisionForLevel(level) {
   for (const division of DIVISIONS) if (level >= division.min) current = division;
   return current;
 }
+
+export const GOD_DIVISION = { key: 'dono-da-rua', label: 'Dono da Rua' };
+
+// A divisão do master não vem do nível: nenhum jogador chega nela.
+export function divisionFor(profile, { god = false } = {}) {
+  return god ? GOD_DIVISION : divisionForLevel(profile?.level ?? 1);
+}

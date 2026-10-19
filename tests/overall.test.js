@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  computeOverall, attrSum, attrsFromProfile, divisionForLevel, WEIGHTS, ATTR_KEYS,
+  computeOverall, attrSum, attrsFromProfile, divisionForLevel, divisionFor, GOD_DIVISION, WEIGHTS, ATTR_KEYS,
 } from '../assets/js/lib/overall.js';
 
 const a = (pac, sho, pas, dri, def, phy) => ({ pac, sho, pas, dri, def, phy });
@@ -43,4 +43,12 @@ test('divisionForLevel respeita as faixas', () => {
   const cases = [[1, 'bronze'], [19, 'bronze'], [20, 'prata'], [39, 'prata'], [40, 'ouro'],
     [60, 'elite'], [79, 'elite'], [80, 'lenda'], [99, 'lenda'], [100, 'icone']];
   for (const [level, key] of cases) assert.equal(divisionForLevel(level).key, key, `nível ${level}`);
+});
+
+test('divisionFor: Dono da Rua só para o Deus', () => {
+  assert.deepEqual(divisionFor({ level: 99 }, { god: true }), GOD_DIVISION);
+  assert.equal(GOD_DIVISION.label, 'Dono da Rua');
+  assert.equal(divisionFor({ level: 99 }).key, 'lenda');
+  assert.equal(divisionFor({ level: 45 }, { god: false }).key, 'ouro');
+  assert.equal(divisionFor({}).key, 'bronze');
 });

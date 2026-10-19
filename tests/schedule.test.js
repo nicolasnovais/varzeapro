@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  toMinutes, fromMinutes, weekdayOf, addDays, saoPauloToday, freeStarts, priceFor, rangesValid, dayChipLabel,
+  toMinutes, fromMinutes, weekdayOf, addDays, saoPauloToday, freeStarts, priceFor, rangesValid, dayChipLabel, GOD_LEAD_MINUTES,
 } from '../assets/js/lib/schedule.js';
 
 const WED = '2026-10-14'; // quarta-feira
@@ -122,4 +122,13 @@ test('rótulo do dia nos chips da agenda', () => {
   assert.equal(dayChipLabel('2026-10-15', '2026-10-14'), 'Amanhã');
   assert.equal(dayChipLabel('2026-10-17', '2026-10-14'), 'Sáb 17/10');
   assert.equal(dayChipLabel('2026-10-21', '2026-10-14'), 'Qua 21/10');
+});
+
+test('freeStarts: antecedência menor para o Deus', () => {
+  const now = new Date('2026-10-20T13:10:00-03:00');
+  const hours = [{ weekday: 2, opens: '00:00', closes: '24:00' }];
+  const normal = freeStarts({ date: '2026-10-20', minutes: 60, hours, now });
+  const god = freeStarts({ date: '2026-10-20', minutes: 60, hours, now, minLeadMinutes: GOD_LEAD_MINUTES });
+  assert.equal(normal[0].start, '14:30');
+  assert.equal(god[0].start, '13:30');
 });

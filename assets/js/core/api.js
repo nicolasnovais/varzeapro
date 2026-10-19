@@ -90,6 +90,16 @@ export async function adminSetBanned(targetId, banned) {
   unwrap(await supabase.rpc('admin_set_banned', { p_target: targetId, p_banned: banned }));
 }
 
+export async function isGodProfile(profileId) {
+  return Boolean(unwrap(await supabase.rpc('is_god_profile', { p_profile: profileId })));
+}
+
+export async function adminUpdateProfile({ profileId, nickname, shirtNumber, position }) {
+  unwrap(await supabase.rpc('admin_update_profile', {
+    p_profile: profileId, p_nickname: nickname, p_shirt_number: shirtNumber, p_position: position,
+  }));
+}
+
 export async function getAuditLog(limit = 20) {
   return unwrap(await supabase
     .from('audit_log')
@@ -462,6 +472,12 @@ const RESERVATION_FULL = 'id,team_id,starts_at,ends_at,minutes,price_cents,is_pe
 export async function requestReservation({ courtId, startsAt, minutes, paymentMode }) {
   return unwrap(await supabase.rpc('request_reservation', {
     p_court: courtId, p_starts: startsAt, p_minutes: minutes, p_payment_mode: paymentMode,
+  }));
+}
+
+export async function requestReservationAs({ teamId, courtId, startsAt, minutes, paymentMode }) {
+  return unwrap(await supabase.rpc('request_reservation_as', {
+    p_team: teamId, p_court: courtId, p_starts: startsAt, p_minutes: minutes, p_payment_mode: paymentMode,
   }));
 }
 
