@@ -230,9 +230,7 @@ function reservedPanel(reserved, isCaptain) {
 function membersPanel(active, isCaptain, godOnly) {
   const godClass = godOnly ? ' is-god' : '';
   const godNote = godOnly ? ` ${GOD_CONFIRM}` : '';
-  const others = godOnly
-    ? active.filter((m) => m.role !== 'captain')
-    : active.filter((m) => m.profile.id !== me.id && m.role !== 'captain');
+  const others = active.filter((m) => m.profile.id !== me.id && m.role !== 'captain');
   const rows = others.map((m) => {
     const name = `@${m.profile.username}`;
     const actions = [];
@@ -241,7 +239,7 @@ function membersPanel(active, isCaptain, godOnly) {
         ? button('Tirar vice', `btn--ghost${godClass}`, () => act(() => setVice(team.id, m.profile.id, false), `${name} voltou a jogador.`, 'unset-vice'))
         : button('Tornar vice', `btn--secondary${godClass}`, () => act(() => setVice(team.id, m.profile.id, true), `${name} agora é vice.`, 'set-vice')));
       actions.push(button('Passar capitania', `btn--ghost${godClass}`, () => confirmAndAct(
-        { title: 'Passar capitania', message: `${name} vira capitão e você passa a jogador. Só o novo capitão pode desfazer.${godNote}`, confirmLabel: 'Passar capitania', danger: true },
+        { title: 'Passar capitania', message: `${name} vira capitão e ${godOnly ? 'o capitão atual' : 'você'} passa a jogador. Só o novo capitão pode desfazer.${godNote}`, confirmLabel: 'Passar capitania', danger: true },
         () => transferCaptaincy(team.id, m.profile.id), 'Capitania transferida.', 'transfer')));
     }
     if (isCaptain || m.role === 'player') {
@@ -349,7 +347,7 @@ async function render() {
   const active = members.filter((m) => m.status === 'active' && m.profile);
   const reserved = members.filter((m) => m.status === 'reserved' && m.profile);
   const mine = active.find((m) => m.profile.id === me.id) ?? null;
-  const godOnly = god && !['captain', 'vice'].includes(mine?.role);
+  const godOnly = god && mine?.role !== 'captain';
   const isCaptain = mine?.role === 'captain' || godOnly;
   const isStaff = isCaptain || mine?.role === 'vice';
   const modality = MODALITIES[team.modality];

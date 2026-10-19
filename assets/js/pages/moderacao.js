@@ -39,6 +39,8 @@ async function act(action, success) {
   }
 }
 
+const godLink = (v) => (god ? h('a', { class: 'is-god', href: venueManageHref(v.id) }, 'Gerenciar (Modo Deus)') : null);
+
 function address(v) {
   return [v.street, v.number, v.complement, v.neighborhood, `${v.city ?? ''}/${v.state ?? ''}`, formatCep(v.cep)].filter(Boolean).join(', ');
 }
@@ -63,7 +65,7 @@ function pendingCard(v) {
     h('span', {}, address(v)),
     h('span', {}, v.phone ? formatPhone(v.phone) : 'Sem telefone'),
     h('a', { href: venueHref(v.slug) }, 'Ver página do local'),
-    god ? h('a', { class: 'is-god', href: venueManageHref(v.id) }, 'Gerenciar (Modo Deus)') : null,
+    godLink(v),
     h('a', { href: googleMapsUrl(v.lat, v.lng), target: '_blank', rel: 'noopener' }, 'Conferir no Google Maps'),
     near,
     h('div', { class: 'moderation-card__actions' },
@@ -87,6 +89,7 @@ function pendingCard(v) {
 function approvedCard(v) {
   return h('li', { class: 'moderation-row' },
     h('a', { href: venueHref(v.slug) }, v.name), h('span', { class: 'muted' }, regionName(v.region_id)),
+    godLink(v),
     h('button', {
       class: 'btn btn--ghost btn--sm', type: 'button',
       onclick: async () => {
@@ -99,6 +102,7 @@ function approvedCard(v) {
 function suspendedCard(v) {
   return h('li', { class: 'moderation-row' },
     h('strong', {}, v.name), h('span', { class: 'muted' }, v.review_note ?? ''),
+    godLink(v),
     h('button', {
       class: 'btn btn--secondary btn--sm', type: 'button',
       onclick: async () => {

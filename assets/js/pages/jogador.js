@@ -28,27 +28,31 @@ const [god, membership] = player
   ? await Promise.all([isGodProfile(player.id).catch(() => false), getMembershipOf(player.id)])
   : [false, null];
 
-function godActions(target) {
+function godActions(target, targetIsGod) {
   return h('div', { class: 'manage-row__actions' },
     h('button', {
       class: 'btn btn--secondary is-god', type: 'button',
-      onclick: async () => {
+      onclick: async (event) => {
+        const btn = event.currentTarget;
         const nickname = await promptDialog({
           title: 'Editar jogador', label: `Apelido (2 a 20 letras). ${GOD_CONFIRM}`, confirmLabel: 'Salvar', required: true, maxLength: 20,
         });
         if (!nickname) return;
+        btn.disabled = true;
         try {
           await adminUpdateProfile({ profileId: target.id, nickname, shirtNumber: target.shirt_number ?? null, position: target.position ?? null });
           showToast('Jogador atualizado.', 'success');
           window.location.reload();
         } catch (err) {
+          btn.disabled = false;
           notifyError(err, 'admin-update-profile');
         }
       },
     }, 'Editar apelido'),
-    h('button', {
+    targetIsGod ? null : h('button', {
       class: 'btn btn--danger is-god', type: 'button',
-      onclick: async () => {
+      onclick: async (event) => {
+        const btn = event.currentTarget;
         const banned = Boolean(target.banned);
         const ok = await confirmDialog({
           title: banned ? 'Desbanir jogador' : 'Banir jogador',
@@ -56,11 +60,13 @@ function godActions(target) {
           confirmLabel: banned ? 'Desbanir' : 'Banir', danger: !banned,
         });
         if (!ok) return;
+        btn.disabled = true;
         try {
           await adminSetBanned(target.id, !banned);
           showToast(banned ? 'Jogador desbanido.' : 'Jogador banido.', 'success');
           window.location.reload();
         } catch (err) {
+          btn.disabled = false;
           notifyError(err, 'admin-ban');
         }
       },
@@ -105,6 +111,6 @@ if (!player) {
           .then(() => showToast('Link copiado!', 'success'))
           .catch((err) => notifyError(err, 'clipboard')),
       }, 'Copiar link do perfil'),
-      viewerGod && player.id !== me.id ? godActions(player) : null,
+      viewerGod && player.id !== me.id ? godActions(player, god) : null,
       player.id === me.id ? h('a', { class: 'btn btn--primary btn--block', href: '/app/perfil.html' }, 'Editar perfil') : null));
 }
