@@ -1,6 +1,6 @@
 -- VarzeaPro · Testes do Modo Deus (0010). Rode no SQL Editor depois de 0010.
--- Os casos G9 e G10 usam um horário daqui a 2 a 32 minutos. Se rodar entre 23h28 e meia-noite (São Paulo),
--- a quadra (aberta 00h-24h) não comporta 1 h e o G10 falha: rode de novo depois da meia-noite.
+-- Os casos G9 e G10 usam um horário daqui a 2 a 32 minutos. Se rodar entre 22h58 e 23h28 (São Paulo),
+-- o horário cai às 23h30, a hora cheia de 1 h passa de 24h e o G10 falha: rode de novo depois das 23h28.
 
 create schema vp_test;
 
@@ -227,6 +227,7 @@ select vp_test.expect_error(format($q$select public.admin_revoke_role(%L, 'maste
 -- Dissolver por último (cancela as reservas abertas do time).
 select public.dissolve_team(vp_test.team('VPT Omega'));
 select vp_test.check(vp_test.dissolved(vp_test.team('VPT Omega')), 'G32 master dissolve time alheio');
+select vp_test.check(vp_test.notifs(1) = 0, 'G34 master não recebe aviso depois das ações de time');
 
 -- Ação comum depois de uma do Deus não herda a marca.
 select vp_test.as_user(vp_test.uid(2));

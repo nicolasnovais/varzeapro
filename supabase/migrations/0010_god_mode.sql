@@ -14,8 +14,8 @@ returns void language sql security definer set search_path = public
 as $$ select set_config('vp.god', case when p_used then 'on' else 'off' end, true) $$;
 
 create or replace function public.vp_god_payload()
-returns jsonb language sql stable
-as $$ select case when current_setting('vp.god', true) = 'on' then '{"god": true}'::jsonb else '{}'::jsonb end $$;
+returns jsonb language sql stable set search_path = public
+as $ select case when current_setting('vp.god', true) = 'on' then '{"god": true}'::jsonb else '{}'::jsonb end $$;
 
 -- O card de qualquer jogador sabe se ele é o master.
 create or replace function public.is_god_profile(p_profile uuid)
@@ -54,6 +54,10 @@ begin
       return 'captain';
     end if;
     raise exception 'VP_NOT_TEAM_STAFF';
+  end if;
+  if v_role = 'vice' and public.vp_is_god() then
+    perform public.vp_set_god(true);
+    return 'captain';
   end if;
   return v_role;
 end;
@@ -182,7 +186,7 @@ begin
 end;
 $$;
 
--- Horário: corpo da 0008; para o master a antecedência mínima é "depois de agora" em vez de 1 h.
+-- Horário: corpo da 0008; na via auditada do Modo Deus (marca ligada) a antecedência mínima é 1 minuto em vez de 1 h.
 create or replace function public.vp_check_slot(p_court bigint, p_starts timestamptz, p_minutes int)
 returns boolean language plpgsql stable security definer set search_path = public
 as $$
@@ -200,7 +204,7 @@ begin
   v_t := extract(hour from v_local)::int * 60 + extract(minute from v_local)::int;
   v_end := p_starts + make_interval(mins => p_minutes);
   if extract(second from v_local) <> 0 or v_t % 30 <> 0 then raise exception 'VP_SLOT_OUTSIDE_HOURS'; end if;
-  if p_starts < now() + case when public.vp_is_god() then interval '1 minute' else interval '1 hour' end
+  if p_starts < now() + case when current_setting('vp.god', true) = 'on' then interval '1 minute' else interval '1 hour' end
      or p_starts > now() + interval '60 days' then
     raise exception 'VP_SLOT_TOO_SOON';
   end if;
