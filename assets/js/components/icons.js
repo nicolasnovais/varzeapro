@@ -17,6 +17,9 @@ const PATHS = {
   install: ['M12 3v12', 'M7 10l5 5 5-5', 'M5 21h14'],
   share: ['M12 3v13', 'M8 7l4-4 4 4', 'M5 12v9h14v-9'],
   close: ['M6 6l12 12', 'M18 6 6 18'],
+  bell: ['M6 16V11a6 6 0 0 1 12 0v5l2 2H4z', 'M10 21h4'],
+  info: ['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z', 'M12 11v5', 'M12 7.5v.01'],
+  mail: ['M3 5h18v14H3z', 'M3 6l9 7 9-7'],
 };
 
 export function icon(name) {

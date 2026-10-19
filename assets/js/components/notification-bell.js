@@ -128,7 +128,11 @@ export function mountNotificationBell(host, profile) {
   document.addEventListener('keydown', (event) => { if (event.key === 'Escape') close(); });
 
   host.append(wrap);
-  countUnreadNotifications().then(setCount).catch((err) => console.error('[VarzeaPro:bell]', err));
+  const refreshCount = () => countUnreadNotifications().then(setCount);
+  refreshCount().catch((err) => console.error('[VarzeaPro:bell]', err));
+  window.addEventListener('vp:notifications-changed', () => {
+    refreshCount().catch((err) => console.error('[VarzeaPro:bell]', err));
+  });
   subscribeNotifications(profile.id, (n) => {
     setCount(unread + 1);
     showToast(describeNotification(n).text, 'info', 6000);

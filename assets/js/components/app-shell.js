@@ -18,6 +18,7 @@ export function mountAppShell() {
   if (instance) return instance;
   const state = { profile: null, roles: [], membership: undefined };
   let bellMounted = false;
+  let releaseChecked = false;
   const menuFactories = [];
   const section = navSection(window.location.pathname);
 
@@ -76,6 +77,9 @@ export function mountAppShell() {
         ? h('p', { class: 'god-badge', 'aria-hidden': 'true' }, 'MODO DEUS') : null,
       state.profile?.username
         ? menuItem(`/app/jogador.html?u=${encodeURIComponent(state.profile.username)}`, 'Minha carta', 'card') : null,
+      menuItem('/app/novidades.html', 'Novidades', 'bell'),
+      menuItem('/sobre.html', 'Sobre o VP', 'info'),
+      menuItem('/app/contato.html', 'Fale com o criador', 'mail'),
       canModerate ? menuItem('/app/moderacao.html', 'Moderação', 'mod') : null,
       isMaster ? menuItem('/app/master.html', 'Master', 'master') : null,
       ...menuFactories.map((factory) => factory()),
@@ -122,6 +126,12 @@ export function mountAppShell() {
         import('./notification-bell.js')
           .then(({ mountNotificationBell }) => mountNotificationBell(bellSlot, profile))
           .catch((err) => console.error('[VarzeaPro:bell]', err));
+      }
+      if (profile.onboarding_done && !releaseChecked) {
+        releaseChecked = true;
+        import('./release-popup.js')
+          .then(({ maybeShowRelease }) => maybeShowRelease(profile))
+          .catch((err) => console.error('[VarzeaPro:release]', err));
       }
     },
   };

@@ -472,3 +472,8 @@
 }
 .is-god { box-shadow: 0 0 0 2px var(--gold); }
 .is-god:focus-visible { box-shadow: 0 0 0 2px var(--gold), 0 0 0 4px var(--cyan, #00E5FF); }
+
+/* Pop-up de novidades */
+.release-dialog { max-width: 420px; }
+.release-dialog__kicker { margin: 0; color: var(--cyan); font-size: .75rem; letter-spacing: .14em; }
+.release-dialog__list { margin: 0; padding-left: 1.1rem; display: grid; gap: 6px; }
