@@ -70,4 +70,6 @@
   --div-lenda-ink: #071A3A;
   --div-icone: linear-gradient(160deg, #F5F5F5 0%, #F5C542 50%, #FFFFFF 100%);
   --div-icone-ink: #2B1F00;
+  --div-dono-da-rua: linear-gradient(160deg, #5C3D00 0%, #FFD600 30%, #FFF4B8 50%, #E0A800 72%, #3D2800 100%);
+  --div-dono-da-rua-ink: #1A1200;
 }

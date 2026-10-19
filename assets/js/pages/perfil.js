@@ -13,6 +13,7 @@ import { attachPasswordHelper } from '../components/password-helper.js';
 import {
   validateBasics, validatePositionFoot, validateAttributes, validatePassword, isEmpty,
 } from '../lib/validate.js';
+import { isGod } from '../lib/god.js';
 import { attrsFromProfile } from '../lib/overall.js';
 
 boot();
@@ -22,12 +23,13 @@ let { profile } = await requireAuth();
 await requireOnboarding(profile);
 const [roles, regions, membership] = await Promise.all([getMyRoles(), getRegions(), getMyMembership()]);
 shell.setUser({ profile, roles, membership });
+const god = isGod(roles, profile);
 
 const preview = document.querySelector('#preview');
 const form = document.querySelector('#profile-form');
 
 const draft = () => ({ ...profile, ...readBasics(form), ...readAttributes(form), overall: undefined });
-const refresh = () => preview.replaceChildren(renderPlayerCard(draft(), { size: 'lg', team: membership?.team, mine: true }));
+const refresh = () => preview.replaceChildren(renderPlayerCard(draft(), { size: 'lg', team: membership?.team, mine: true, god }));
 
 const teamColors = membership?.team
   ? { primary: membership.team.color_primary, secondary: membership.team.color_secondary }

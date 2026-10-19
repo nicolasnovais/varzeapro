@@ -3,7 +3,7 @@ import { icon } from './icons.js';
 import { renderPlayerCard } from './player-card.js';
 import { renderTeamCrest } from './team-crest.js';
 import { emptyState } from './states.js';
-import { ATTR_LABELS, attrsFromProfile, divisionForLevel } from '../lib/overall.js';
+import { ATTR_LABELS, attrsFromProfile, divisionFor } from '../lib/overall.js';
 import { missionProgress } from '../lib/missions.js';
 import { ROLE_LABELS } from '../lib/team.js';
 import { teamHref, reservationHref } from '../lib/url.js';
@@ -12,12 +12,12 @@ import { formatDeadline, isOpen } from '../lib/format.js';
 
 // Partes visuais do Painel. Só desenham: quem chama busca os dados e guarda estado.
 
-export function headView({ profile, regionName = null }) {
-  const division = divisionForLevel(profile.level);
+export function headView({ profile, regionName = null, god = false }) {
+  const division = divisionFor(profile, { god });
   const where = [division.label, regionName].filter(Boolean).join(' · ').toUpperCase();
   return [
     h('div', { class: 'painel-head__row' },
-      h('div', { class: 'hex-level', 'aria-hidden': 'true' }, h('span', {}, String(profile.level))),
+      h('div', { class: `hex-level${god ? ' hex-level--god' : ''}`, 'aria-hidden': 'true' }, h('span', {}, String(profile.level))),
       h('div', {},
         h('h1', { class: 'painel-head__name' }, profile.nickname),
         h('p', { class: 'mono painel-head__meta' }, `${where} · ONLINE`, h('span', { class: 'blink', 'aria-hidden': 'true' }, '_')),
@@ -26,12 +26,12 @@ export function headView({ profile, regionName = null }) {
       class: 'xp-bar', role: 'progressbar', 'aria-label': 'Progresso de XP',
       'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': '0',
     }, h('div', { class: 'xp-bar__fill' })),
-    h('div', { class: 'mono painel-head__xp' }, h('span', {}, `XP ${profile.xp}`), h('span', {}, `NV ${profile.level + 1} ▸`)),
-    h('p', { class: 'field-hint' }, 'O XP chega com os jogos, na próxima fase do app.'),
+    h('div', { class: 'mono painel-head__xp' }, h('span', {}, `XP ${profile.xp}`), h('span', {}, god ? 'MAX' : `NV ${profile.level + 1} ▸`)),
+    god ? null : h('p', { class: 'field-hint' }, 'O XP chega com os jogos, na próxima fase do app.'),
   ];
 }
 
-export function cardStageView({ profile, team = null }) {
+export function cardStageView({ profile, team = null, god = false }) {
   const attrs = attrsFromProfile(profile);
   const readout = (keys) => keys.flatMap((key) => [ATTR_LABELS[key], ' ', h('b', {}, String(attrs[key])), h('br')]);
   return [
@@ -39,7 +39,7 @@ export function cardStageView({ profile, team = null }) {
     h('span', { class: 'card-stage__arc', 'aria-hidden': 'true' }),
     h('p', { class: 'readout card-stage__readout card-stage__readout--left', 'aria-hidden': 'true' }, readout(['pac', 'sho', 'pas'])),
     h('p', { class: 'readout card-stage__readout card-stage__readout--right', 'aria-hidden': 'true' }, readout(['dri', 'def', 'phy'])),
-    renderPlayerCard(profile, { size: 'lg', team, mine: true }),
+    renderPlayerCard(profile, { size: 'lg', team, mine: true, god }),
     h('span', { class: 'tag-street', 'aria-hidden': 'true' }, 'rua é rua!'),
   ];
 }

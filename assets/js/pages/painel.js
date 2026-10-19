@@ -6,6 +6,7 @@ import { showToast } from '../components/toast.js';
 import { skeleton, errorState } from '../components/states.js';
 import { isInstalled, startInstall } from '../components/pwa.js';
 import { headView, cardStageView, missionsView, teamView, reservationsView } from '../components/painel-view.js';
+import { isGod } from '../lib/god.js';
 import { getMissions, missionProgress, showCompleteBadge } from '../lib/missions.js';
 
 boot();
@@ -72,9 +73,10 @@ if (new URLSearchParams(window.location.search).get('bemvindo') === '1') {
   history.replaceState(null, '', '/app/painel.html');
 }
 
+const god = isGod(roles, profile);
 const regionName = regions.find((r) => r.id === profile.region_id)?.name ?? null;
-fill(slots.head, headView({ profile, regionName }));
-fill(slots.card, cardStageView({ profile, team: membership?.team ?? null }));
+fill(slots.head, headView({ profile, regionName, god }));
+fill(slots.card, cardStageView({ profile, team: membership?.team ?? null, god }));
 
 const missions = getMissions({ profile, membership, isStandalone: isInstalled() });
 const { complete } = missionProgress(missions);

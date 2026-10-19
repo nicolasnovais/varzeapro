@@ -1,14 +1,14 @@
 import { boot } from '../components/boot.js';
 import { h } from '../components/dom.js';
 import { requireAuth, requireOnboarding } from '../core/guard.js';
-import { getMyRoles, getRegions, getProfileByUsername, getMembershipOf } from '../core/api.js';
+import { getMyRoles, getRegions, getProfileByUsername, getMembershipOf, isGodProfile } from '../core/api.js';
 import { renderTeamCrest } from '../components/team-crest.js';
 import { teamHref } from '../lib/url.js';
 import { mountAppShell } from '../components/app-shell.js';
 import { renderPlayerCard } from '../components/player-card.js';
 import { showToast, notifyError } from '../components/toast.js';
 import { usernameFromLocation } from '../lib/url.js';
-import { POSITION_LABELS, FOOT_LABELS, divisionForLevel } from '../lib/overall.js';
+import { POSITION_LABELS, FOOT_LABELS, divisionFor } from '../lib/overall.js';
 
 boot();
 const shell = mountAppShell();
@@ -21,6 +21,7 @@ shell.setUser({ profile: me, roles });
 const root = document.querySelector('#player');
 const username = usernameFromLocation(window.location.pathname, window.location.search);
 const player = username ? await getProfileByUsername(username) : null;
+const god = player ? await isGodProfile(player.id) : false;
 const membership = player ? await getMembershipOf(player.id) : null;
 
 if (!player) {
@@ -32,12 +33,12 @@ if (!player) {
 } else {
   document.title = `${player.nickname} · VarzeaPro`;
   const region = regions.find((r) => r.id === player.region_id);
-  const division = divisionForLevel(player.level);
+  const division = divisionFor(player, { god });
   const shareUrl = `${window.location.origin}/jogador/${player.username}`;
   const item = (label, value) => (value ? [h('dt', {}, label), h('dd', {}, String(value))] : []);
 
   root.replaceChildren(
-    h('div', { class: 'editor__preview' }, renderPlayerCard(player, { size: 'lg', team: membership?.team, mine: player.id === me.id })),
+    h('div', { class: 'editor__preview' }, renderPlayerCard(player, { size: 'lg', team: membership?.team, mine: player.id === me.id, god })),
     h('section', { class: 'panel stack' },
       h('h1', {}, player.nickname),
       h('p', { class: 'muted' }, `@${player.username}`),
@@ -52,7 +53,7 @@ if (!player) {
         item('Altura', player.height_cm ? `${player.height_cm} cm` : null),
         item('Cidade', region ? `${region.name}/${region.state}` : null),
         item('Bairro', player.neighborhood),
-        item('Nível', `${player.level} · ${division.label}`),
+        item('Nível', god ? 'Dono da Rua' : `${player.level} · ${division.label}`),
         item('Overall', player.overall)),
       player.bio ? h('p', {}, player.bio) : null,
       h('button', {

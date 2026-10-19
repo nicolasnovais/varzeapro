@@ -46,6 +46,8 @@
   font: 700 1rem var(--font-display);
   color: var(--text);
 }
+.hex-level--god { background: var(--div-dono-da-rua); }
+.hex-level--god > span { color: var(--gold); }
 
 /* Barra de XP segmentada */
 .xp-bar { position: relative; height: 8px; background: rgba(0, 229, 255, .1); }

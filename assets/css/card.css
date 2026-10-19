@@ -15,6 +15,25 @@
 .pcard--elite { --card-bg: var(--div-elite); --card-ink: var(--div-elite-ink); }
 .pcard--lenda { --card-bg: var(--div-lenda); --card-ink: var(--div-lenda-ink); }
 .pcard--icone { --card-bg: var(--div-icone); --card-ink: var(--div-icone-ink); }
+/* Dono da Rua: só o master. Ouro holográfico com brilho que corre. */
+.pcard--dono-da-rua {
+  --card-bg: var(--div-dono-da-rua);
+  --card-ink: var(--div-dono-da-rua-ink);
+  filter: drop-shadow(var(--shadow-card)) drop-shadow(0 0 22px rgba(255, 214, 0, .55));
+}
+.pcard--dono-da-rua .pcard__front::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, .45) 50%, transparent 65%);
+  background-size: 250% 100%;
+  animation: pcard-shine 3.2s linear infinite;
+  pointer-events: none;
+}
+.pcard--dono-da-rua .pcard__foot { letter-spacing: .12em; font-weight: 800; }
+@keyframes pcard-shine { from { background-position: 150% 0; } to { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .pcard--dono-da-rua .pcard__front::after { animation: none; }
+}
 
 .pcard__inner {
   position: relative;

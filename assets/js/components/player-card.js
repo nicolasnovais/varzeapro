@@ -1,16 +1,16 @@
 import { h } from './dom.js';
 import { renderTeamCrest } from './team-crest.js';
 import {
-  ATTR_KEYS, ATTR_LABELS, POSITION_LABELS, FOOT_LABELS, attrsFromProfile, computeOverall, divisionForLevel,
+  ATTR_KEYS, ATTR_LABELS, POSITION_LABELS, FOOT_LABELS, attrsFromProfile, computeOverall, divisionFor,
 } from '../lib/overall.js';
 
 const PLACEHOLDER = '/assets/img/avatar-placeholder.svg';
 
-export function renderPlayerCard(profile, { flippable = true, size = 'md', team = null, mine = false } = {}) {
+export function renderPlayerCard(profile, { flippable = true, size = 'md', team = null, mine = false, god = false } = {}) {
   const attrs = attrsFromProfile(profile);
   const overall = profile.overall ?? computeOverall(profile.position, attrs);
   const level = profile.level ?? 1;
-  const division = divisionForLevel(level);
+  const division = divisionFor(profile, { god });
   const name = profile.nickname || profile.full_name || 'Jogador';
 
   const front = h('div', { class: 'pcard__face pcard__front' },
@@ -26,7 +26,7 @@ export function renderPlayerCard(profile, { flippable = true, size = 'md', team 
     h('div', { class: 'pcard__name' }, name),
     h('ul', { class: 'pcard__attrs' },
       ATTR_KEYS.map((key) => h('li', {}, h('b', {}, String(attrs[key])), ' ', ATTR_LABELS[key]))),
-    h('div', { class: 'pcard__foot' }, `Nv ${level} · ${division.label}`));
+    h('div', { class: 'pcard__foot' }, god ? 'DONO DA RUA' : `Nv ${level} · ${division.label}`));
 
   const detail = (label, value) => (value ? h('li', {}, h('b', {}, label), ' ', String(value)) : null);
   const back = h('div', { class: 'pcard__face pcard__back' },
@@ -46,7 +46,7 @@ export function renderPlayerCard(profile, { flippable = true, size = 'md', team 
   if (flippable) {
     card.tabIndex = 0;
     card.setAttribute('role', 'button');
-    card.setAttribute('aria-label', `Carta de ${name}. Toque para virar.`);
+    card.setAttribute('aria-label', god ? `Carta de ${name}, Dono da Rua. Toque para virar.` : `Carta de ${name}. Toque para virar.`);
     const flip = () => card.classList.toggle('is-flipped');
     card.addEventListener('click', flip);
     card.addEventListener('keydown', (event) => {
