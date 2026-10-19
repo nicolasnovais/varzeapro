@@ -204,7 +204,7 @@ begin
   v_t := extract(hour from v_local)::int * 60 + extract(minute from v_local)::int;
   v_end := p_starts + make_interval(mins => p_minutes);
   if extract(second from v_local) <> 0 or v_t % 30 <> 0 then raise exception 'VP_SLOT_OUTSIDE_HOURS'; end if;
-  if p_starts < now() + case when current_setting('vp.god', true) = 'on' then interval '1 minute' else interval '1 hour' end
+  if p_starts < now() + (case when current_setting('vp.god', true) = 'on' then interval '1 minute' else interval '1 hour' end)
      or p_starts > now() + interval '60 days' then
     raise exception 'VP_SLOT_TOO_SOON';
   end if;
