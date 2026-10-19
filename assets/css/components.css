@@ -433,3 +433,15 @@
 .moderation-card__actions { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-1); }
 .moderation-alert { color: var(--gold); }
 .moderation-row { display: flex; flex-wrap: wrap; gap: var(--s-2); align-items: center; justify-content: space-between; }
+
+/* Reserva */
+.reservation__title { margin: 0; font-size: clamp(1.3rem, 5vw, 1.8rem); overflow-wrap: anywhere; }
+.reservation__slot { margin: 0; font-size: .9rem; }
+.roster-list { list-style: none; margin: 0; padding: 0; display: grid; }
+.roster-row {
+  display: flex; align-items: center; gap: var(--s-3);
+  min-height: 56px; padding: var(--s-2) 0;
+  border-bottom: 1px dashed rgba(0, 229, 255, .15);
+}
+.roster-row__avatar { flex: none; width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: var(--bg-2); }
+.roster-row__name { flex: 1; min-width: 0; display: grid; overflow-wrap: anywhere; }
