@@ -15,7 +15,7 @@ as $$ select set_config('vp.god', case when p_used then 'on' else 'off' end, tru
 
 create or replace function public.vp_god_payload()
 returns jsonb language sql stable set search_path = public
-as $ select case when current_setting('vp.god', true) = 'on' then '{"god": true}'::jsonb else '{}'::jsonb end $$;
+as $$ select case when current_setting('vp.god', true) = 'on' then '{"god": true}'::jsonb else '{}'::jsonb end $$;
 
 -- O card de qualquer jogador sabe se ele é o master.
 create or replace function public.is_god_profile(p_profile uuid)
