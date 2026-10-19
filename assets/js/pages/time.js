@@ -330,14 +330,14 @@ function dangerPanel(godOnly) {
     }));
 }
 
-async function manageSection({ active, reserved, isCaptain, godOnly }) {
+async function manageSection({ active, reserved, isCaptain, godOnly, godOutsider }) {
   // Convites, pedidos e vagas guardadas leem por is_team_staff: o master que não é do time veria tudo vazio.
-  const [requests, invites] = godOnly ? [[], []] : await Promise.all([getTeamRequests(team.id), getTeamInvites(team.id)]);
+  const [requests, invites] = godOutsider ? [[], []] : await Promise.all([getTeamRequests(team.id), getTeamInvites(team.id)]);
   return h('section', { class: 'stack' },
     includePanel(),
-    godOnly ? null : invitesPanel(invites),
-    godOnly ? null : requestsPanel(requests),
-    !godOnly && reserved.length ? reservedPanel(reserved, isCaptain) : null,
+    godOutsider ? null : invitesPanel(invites),
+    godOutsider ? null : requestsPanel(requests),
+    !godOutsider && reserved.length ? reservedPanel(reserved, isCaptain) : null,
     membersPanel(active, isCaptain, godOnly),
     editPanel(),
     isCaptain ? dangerPanel(godOnly) : null);
@@ -349,6 +349,8 @@ async function render() {
   const reserved = members.filter((m) => m.status === 'reserved' && m.profile);
   const mine = active.find((m) => m.profile.id === me.id) ?? null;
   const godOnly = god && mine?.role !== 'captain';
+  // Master de fora do time (nem capitão nem vice): sem leitura de convites/pedidos/vagas por RLS.
+  const godOutsider = god && !['captain', 'vice'].includes(mine?.role);
   const isCaptain = mine?.role === 'captain' || godOnly;
   const isStaff = isCaptain || mine?.role === 'vice';
   const modality = MODALITIES[team.modality];
@@ -361,7 +363,7 @@ async function render() {
     return;
   }
 
-  const managePanel = await manageSection({ active, reserved, isCaptain, godOnly });
+  const managePanel = await manageSection({ active, reserved, isCaptain, godOnly, godOutsider });
   const tabs = [['elenco', 'Elenco', rosterPanel], ['gestao', 'Gestão', managePanel]];
   const tabButtons = tabs.map(([id, label, panel]) => {
     panel.id = `panel-${id}`;
