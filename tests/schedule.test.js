@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  toMinutes, fromMinutes, weekdayOf, addDays, saoPauloToday, freeStarts, priceFor, rangesValid,
+  toMinutes, fromMinutes, weekdayOf, addDays, saoPauloToday, freeStarts, priceFor, rangesValid, dayChipLabel,
 } from '../assets/js/lib/schedule.js';
 
 const WED = '2026-10-14'; // quarta-feira
@@ -115,4 +115,11 @@ test('paridade com o banco: faixas vizinhas não se somam', () => {
     date: WED, minutes: 60, hours: grid('18:00', '20:00'), extras: [{ day: WED, starts: '20:00', ends: '22:00' }],
   });
   assert.deepEqual(list, ['18:00', '18:30', '19:00', '20:00', '20:30', '21:00']);
+});
+
+test('rótulo do dia nos chips da agenda', () => {
+  assert.equal(dayChipLabel('2026-10-14', '2026-10-14'), 'Hoje');
+  assert.equal(dayChipLabel('2026-10-15', '2026-10-14'), 'Amanhã');
+  assert.equal(dayChipLabel('2026-10-17', '2026-10-14'), 'Sáb 17/10');
+  assert.equal(dayChipLabel('2026-10-21', '2026-10-14'), 'Qua 21/10');
 });

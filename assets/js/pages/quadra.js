@@ -1,13 +1,14 @@
 import { boot } from '../components/boot.js';
 import { h } from '../components/dom.js';
 import { requireAuth, requireOnboarding } from '../core/guard.js';
-import { getMyRoles, getVenueBySlug, getCourtBusy } from '../core/api.js';
+import { getMyRoles, getMyMembership, getVenueBySlug, getCourtBusy } from '../core/api.js';
 import { mountAppShell } from '../components/app-shell.js';
 import { createVenuesMap } from '../components/venue-map.js';
+import { openBookingSheet } from '../components/booking-sheet.js';
 import { notifyError } from '../components/toast.js';
 import { MODALITIES } from '../lib/team.js';
-import { formatCents, DURATIONS, DURATION_LABELS, googleMapsUrl, formatPhone, WEEKDAY_LABELS, formatCep } from '../lib/venue.js';
-import { freeStarts, priceFor, saoPauloToday, addDays, weekdayOf } from '../lib/schedule.js';
+import { formatCents, DURATIONS, DURATION_LABELS, googleMapsUrl, formatPhone, formatCep } from '../lib/venue.js';
+import { freeStarts, priceFor, saoPauloToday, addDays, dayChipLabel } from '../lib/schedule.js';
 import { venueSlugFromLocation, venueManageHref } from '../lib/url.js';
 
 boot();
@@ -15,8 +16,12 @@ const shell = mountAppShell();
 
 const { profile } = await requireAuth();
 await requireOnboarding(profile);
-const roles = await getMyRoles();
-shell.setUser({ profile, roles });
+const [roles, membership] = await Promise.all([getMyRoles(), getMyMembership()]);
+shell.setUser({ profile, roles, membership });
+const canBook = Boolean(membership?.team) && ['captain', 'vice'].includes(membership.role);
+const bookingHint = !membership?.team
+  ? 'Entre num time para pedir reserva.'
+  : canBook ? 'Toque num horário para pedir a reserva.' : 'Só o capitão ou um vice do time pede reserva.';
 
 const root = document.querySelector('#content');
 const slug = venueSlugFromLocation(window.location.pathname, window.location.search);
@@ -50,7 +55,7 @@ function agenda(court) {
   const dayButtons = days.map((d) => h('button', {
     class: 'chip', type: 'button', 'aria-pressed': String(d === day),
     onclick: () => { day = d; refresh(); },
-  }, i18nDay(d, today)));
+  }, dayChipLabel(d, today)));
   const durationSelect = h('select', { 'aria-label': 'Duração', onchange: () => { minutes = Number(durationSelect.value); refresh(); } },
     offered.map((m) => h('option', { value: m }, DURATION_LABELS[m])));
 
@@ -68,10 +73,19 @@ function agenda(court) {
       const busy = await getCourtBusy(court.id, from, to);
       if (mine !== seq) return;
       const free = freeStarts({ date: day, minutes, hours: court.hours, extras: court.extras, peaks: court.peaks, busy });
-      slots.replaceChildren(...(free.length ? free.map((s) => h('li', { class: `slot${s.isPeak ? ' slot--peak' : ''}` },
-        h('strong', {}, s.start), h('small', {}, formatCents(priceFor(court.prices, minutes, s.isPeak))),
-        s.isPeak ? h('small', {}, 'pico') : null))
-        : [h('li', { class: 'muted' }, 'Nenhum horário livre nesse dia.')]));
+      slots.replaceChildren(...(free.length ? free.map((s) => {
+        const price = priceFor(court.prices, minutes, s.isPeak);
+        const content = [h('strong', {}, s.start), h('small', {}, formatCents(price)), s.isPeak ? h('small', {}, 'pico') : null];
+        if (!canBook) return h('li', { class: `slot${s.isPeak ? ' slot--peak' : ''}` }, content);
+        return h('li', { class: `slot slot--pick${s.isPeak ? ' slot--peak' : ''}` },
+          h('button', {
+            class: 'slot__button', type: 'button',
+            'aria-label': `Pedir ${s.start}, ${formatCents(price)} por jogador${s.isPeak ? ', pico' : ''}`,
+            onclick: (event) => openBookingSheet({
+              venue, court, slot: s, minutes, priceCents: price, team: membership.team, opener: event.currentTarget, onFail: refresh,
+            }),
+          }, content));
+      }) : [h('li', { class: 'muted' }, 'Nenhum horário livre nesse dia.')]));
     } catch (err) {
       if (mine !== seq) return;
       slots.replaceChildren(h('li', { class: 'muted' }, 'Não deu para carregar os horários. Tente de novo.'));
@@ -83,14 +97,8 @@ function agenda(court) {
   return h('div', { class: 'stack agenda' },
     h('div', { class: 'chips day-chips' }, dayButtons),
     h('label', { class: 'agenda__duration' }, 'Duração ', durationSelect),
+    h('p', { class: 'field-hint' }, bookingHint),
     slots);
-}
-
-function i18nDay(date, today) {
-  if (date === today) return 'Hoje';
-  if (date === addDays(today, 1)) return 'Amanhã';
-  const [, month, dayNumber] = date.split('-');
-  return `${WEEKDAY_LABELS[weekdayOf(date)].slice(0, 3)} ${dayNumber}/${month}`;
 }
 
 if (!venue) {

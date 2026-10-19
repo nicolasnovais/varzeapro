@@ -406,6 +406,23 @@
 .slot { display: grid; gap: 2px; justify-items: center; padding: var(--s-2); border: 1px solid var(--border); border-radius: var(--r-sm); }
 .slot--peak { border-color: var(--gold); }
 .slot--peak small:last-child { color: var(--gold); }
+.slot--pick { padding: 0; }
+.slot__button {
+  display: grid; gap: 2px; justify-items: center;
+  width: 100%; min-height: 44px; padding: var(--s-2);
+  border: 0; background: none; color: inherit; font: inherit; cursor: pointer;
+}
+.slot--pick:hover, .slot--pick:focus-within { border-color: var(--cyan); box-shadow: var(--glow-cyan); }
+.booking-summary { display: grid; grid-template-columns: auto 1fr; gap: var(--s-1) var(--s-3); margin: 0; }
+.booking-summary dt { color: var(--text-2); }
+.booking-summary dd { margin: 0; font-weight: 600; }
+.radio-card {
+  display: flex; align-items: center; gap: var(--s-3);
+  min-height: 44px; padding: 0 var(--s-3); margin-top: var(--s-2);
+  border: 1px solid var(--line); cursor: pointer;
+}
+.radio-card:has(input:checked) { border-color: var(--cyan); background: rgba(0, 229, 255, .06); }
+.radio-card input { width: auto; min-height: auto; accent-color: var(--cyan); }
 
 /* Moderação */
 .moderation-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-3); }

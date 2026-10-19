@@ -69,3 +69,13 @@ export function rangesValid(ranges) {
   const sorted = [...parsed].sort((a, b) => a.group.localeCompare(b.group) || a.start - b.start);
   return sorted.every((r, i) => i === 0 || sorted[i - 1].group !== r.group || sorted[i - 1].end <= r.start);
 }
+
+const SHORT_WEEKDAYS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+
+// Rótulo dos chips de dia (agenda da quadra e reservas do local).
+export function dayChipLabel(date, today) {
+  if (date === today) return 'Hoje';
+  if (date === addDays(today, 1)) return 'Amanhã';
+  const [, month, day] = date.split('-');
+  return `${SHORT_WEEKDAYS[weekdayOf(date)]} ${day}/${month}`;
+}
