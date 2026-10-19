@@ -1,14 +1,15 @@
 import { boot } from '../components/boot.js';
 import { h } from '../components/dom.js';
 import { requireAuth, requireOnboarding } from '../core/guard.js';
-import { getMyRoles, getMyMembership, getVenueBySlug, getCourtBusy } from '../core/api.js';
+import { getMyRoles, getMyMembership, getVenueBySlug, getCourtBusy, listTeams } from '../core/api.js';
 import { mountAppShell } from '../components/app-shell.js';
 import { createVenuesMap } from '../components/venue-map.js';
 import { openBookingSheet } from '../components/booking-sheet.js';
 import { notifyError } from '../components/toast.js';
 import { MODALITIES } from '../lib/team.js';
 import { formatCents, DURATIONS, DURATION_LABELS, googleMapsUrl, formatPhone, formatCep } from '../lib/venue.js';
-import { freeStarts, priceFor, saoPauloToday, addDays, dayChipLabel } from '../lib/schedule.js';
+import { freeStarts, GOD_LEAD_MINUTES, priceFor, saoPauloToday, addDays, dayChipLabel } from '../lib/schedule.js';
+import { isGod } from '../lib/god.js';
 import { venueSlugFromLocation, venueManageHref } from '../lib/url.js';
 
 boot();
@@ -18,10 +19,14 @@ const { profile } = await requireAuth();
 await requireOnboarding(profile);
 const [roles, membership] = await Promise.all([getMyRoles(), getMyMembership()]);
 shell.setUser({ profile, roles, membership });
-const canBook = Boolean(membership?.team) && ['captain', 'vice'].includes(membership.role);
-const bookingHint = !membership?.team
-  ? 'Entre num time para pedir reserva.'
-  : canBook ? 'Toque num horário para pedir a reserva.' : 'Só o capitão ou um vice do time pede reserva.';
+const god = isGod(roles, profile);
+const godTeams = god ? (await listTeams({ limit: 100 })).map((t) => ({ id: t.id, name: t.name })) : null;
+const canBook = god || (Boolean(membership?.team) && ['captain', 'vice'].includes(membership.role));
+const bookingHint = god
+  ? 'Modo Deus: toque num horário e escolha o time.'
+  : !membership?.team
+    ? 'Entre num time para pedir reserva.'
+    : canBook ? 'Toque num horário para pedir a reserva.' : 'Só o capitão ou um vice do time pede reserva.';
 
 const root = document.querySelector('#content');
 const slug = venueSlugFromLocation(window.location.pathname, window.location.search);
@@ -72,7 +77,8 @@ function agenda(court) {
       const to = new Date(`${addDays(day, 1)}T00:00:00-03:00`).toISOString();
       const busy = await getCourtBusy(court.id, from, to);
       if (mine !== seq) return;
-      const free = freeStarts({ date: day, minutes, hours: court.hours, extras: court.extras, peaks: court.peaks, busy });
+      const free = freeStarts({ date: day, minutes, hours: court.hours, extras: court.extras, peaks: court.peaks, busy,
+        minLeadMinutes: god ? GOD_LEAD_MINUTES : undefined });
       slots.replaceChildren(...(free.length ? free.map((s) => {
         const price = priceFor(court.prices, minutes, s.isPeak);
         const content = [h('strong', {}, s.start), h('small', {}, formatCents(price)), s.isPeak ? h('small', {}, 'pico') : null];
@@ -82,7 +88,7 @@ function agenda(court) {
             class: 'slot__button', type: 'button',
             'aria-label': `Pedir ${s.start}, ${formatCents(price)} por jogador${s.isPeak ? ', pico' : ''}`,
             onclick: (event) => openBookingSheet({
-              venue, court, slot: s, minutes, priceCents: price, team: membership.team, opener: event.currentTarget, onFail: refresh,
+              venue, court, slot: s, minutes, priceCents: price, team: membership?.team ?? null, teams: godTeams, opener: event.currentTarget, onFail: refresh,
             }),
           }, content));
       }) : [h('li', { class: 'muted' }, 'Nenhum horário livre nesse dia.')]));
@@ -115,7 +121,8 @@ if (!venue) {
     h('section', { class: 'stack' },
       h('div', { class: 'page-head' },
         h('h1', {}, venue.name),
-        venue.owner_id === profile.id ? h('a', { class: 'btn btn--secondary btn--sm', href: venueManageHref(venue.id) }, 'Gerenciar') : null),
+        venue.owner_id === profile.id || god
+          ? h('a', { class: `btn btn--secondary btn--sm${venue.owner_id !== profile.id ? ' is-god' : ''}`, href: venueManageHref(venue.id) }, 'Gerenciar') : null),
       h('ul', { class: 'venue-gallery' }, (venue.photos ?? []).map((p) => h('li', {},
         h('img', { src: p.url, alt: p.kind === 'facade' ? `Fachada do ${venue.name}` : `Foto do ${venue.name}`, loading: 'lazy' })))),
       venue.description ? h('p', {}, venue.description) : null,

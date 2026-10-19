@@ -1,3 +1,4 @@
+import { isGod } from '../lib/god.js';
 import { boot } from '../components/boot.js';
 import { h } from '../components/dom.js';
 import { requireAuth, requireOnboarding } from '../core/guard.js';
@@ -28,6 +29,7 @@ const { profile } = await requireAuth();
 await requireOnboarding(profile);
 const [roles, regions] = await Promise.all([getMyRoles(), getRegions()]);
 shell.setUser({ profile, roles });
+const god = isGod(roles, profile);
 
 const root = document.querySelector('#content');
 const venueId = Number(new URLSearchParams(window.location.search).get('id')) || null;
@@ -296,6 +298,8 @@ function operatorsSection() {
 function render() {
   renderToken += 1;
   root.replaceChildren(...[
+    god && venue.owner_id !== profile.id
+      ? h('p', { class: 'god-badge' }, 'MODO DEUS · VOCÊ NÃO É O DONO DESTE LOCAL') : null,
     statusPanel(),
     ['approved', 'suspended'].includes(venue.status) ? createVenueReservations({ venue }) : null,
     addressSection(),
@@ -315,12 +319,12 @@ async function reload() {
 let loadFailed = false;
 try {
   venue = venueId ? await getVenueById(venueId) : null;
-  if (venue && venue.owner_id === profile.id) pix = await getVenuePrivate(venueId);
+  if (venue && (venue.owner_id === profile.id || god)) pix = await getVenuePrivate(venueId);
 } catch (err) {
   notifyError(err, 'venue-manage');
   loadFailed = true;
 }
-if (loadFailed || !venue || venue.owner_id !== profile.id) {
+if (loadFailed || !venue || (venue.owner_id !== profile.id && !god)) {
   root.replaceChildren(h('div', { class: 'panel stack' },
     h('h1', {}, 'Local não encontrado'),
     h('p', { class: 'muted' }, 'Só o dono gerencia o local.'),

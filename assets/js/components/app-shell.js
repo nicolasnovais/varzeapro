@@ -70,6 +70,8 @@ export function mountAppShell() {
     const isMaster = state.roles.some((r) => r.role === 'master');
     const canModerate = state.roles.some((r) => r.role === 'master' || r.role === 'moderator');
     return [
+      isMaster && !state.profile?.banned
+        ? h('p', { class: 'god-badge', role: 'presentation' }, 'MODO DEUS') : null,
       state.profile?.username
         ? menuItem(`/app/jogador.html?u=${encodeURIComponent(state.profile.username)}`, 'Minha carta', 'card') : null,
       canModerate ? menuItem('/app/moderacao.html', 'Moderação', 'mod') : null,

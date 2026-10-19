@@ -459,3 +459,16 @@
 }
 .venue-res__link:hover strong, .my-res:hover strong { color: var(--cyan); }
 .my-res { border-bottom: 1px dashed rgba(0, 229, 255, .15); }
+
+/* Modo Deus: selo no menu e contorno dourado nas ações liberadas só pelo Modo Deus. */
+.god-badge {
+  margin: 0 0 var(--s-2);
+  padding: 4px 10px;
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  font: 700 .75rem var(--font-mono, monospace);
+  letter-spacing: .14em;
+  text-align: center;
+}
+.is-god { box-shadow: 0 0 0 2px var(--gold); }
+.is-god:focus-visible { box-shadow: 0 0 0 2px var(--gold), 0 0 0 4px var(--cyan, #00E5FF); }
