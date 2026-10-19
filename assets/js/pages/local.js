@@ -171,7 +171,7 @@ function addressSection() {
   async function runGeocode() {
     const value = (name) => form.elements.namedItem(name).value.trim();
     const address = {
-      street: value('street'), number: value('number'), city: value('city'),
+      street: value('street'), number: value('number'), neighborhood: value('neighborhood'), city: value('city'),
       state: value('state'), cep: normalizeCep(value('cep')) ? value('cep') : '',
     };
     if (!(address.street && address.city) && !address.cep) return;
@@ -190,7 +190,7 @@ function addressSection() {
   }
 
   if (!locked) {
-    for (const name of ['street', 'number', 'city', 'state', 'cep']) {
+    for (const name of ['street', 'number', 'neighborhood', 'city', 'state', 'cep']) {
       form.elements.namedItem(name).addEventListener('input', scheduleGeocode);
     }
   }

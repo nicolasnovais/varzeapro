@@ -12,15 +12,17 @@ function url(params) {
   return `${ENDPOINT}?${search}`;
 }
 
-export function buildGeocodeUrls({ street, number, city, state, cep } = {}) {
+// Ordem: endereço com número, rua sem número, bairro, CEP. O CEP não vai junto da rua
+// na busca estruturada: o Nominatim deixa de achar quando os dois vêm juntos.
+export function buildGeocodeUrls({ street, number, neighborhood, city, state, cep } = {}) {
   const urls = [];
-  if (clean(street) && clean(city)) {
-    urls.push(url({
-      street: [clean(number), clean(street)].filter(Boolean).join(' '),
-      city: clean(city), state: clean(state), ...(clean(cep) ? { postalcode: clean(cep) } : {}),
-    }));
+  const [st, nb, nh, ct, uf, zip] = [street, number, neighborhood, city, state, cep].map(clean);
+  if (st && ct) {
+    urls.push(url({ street: [nb, st].filter(Boolean).join(' '), city: ct, state: uf }));
+    if (nb) urls.push(url({ street: st, city: ct, state: uf }));
   }
-  if (clean(cep)) urls.push(url({ postalcode: clean(cep) }));
+  if (nh && ct) urls.push(url({ q: [nh, ct, uf].filter(Boolean).join(', ') }));
+  if (zip) urls.push(url({ postalcode: zip }));
   return urls;
 }
 
