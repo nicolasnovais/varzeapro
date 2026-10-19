@@ -19,6 +19,7 @@ import {
   STATUS_LABELS, PAYMENT_MODES, GUEST_LIMIT, isOpenReservation, teamCancelState, canAnswer, formatSlot,
 } from '../lib/reservation.js';
 import { teamHref, venueHref } from '../lib/url.js';
+import { attachPlayerSearch } from '../components/player-search.js';
 
 boot();
 const shell = mountAppShell();
@@ -151,6 +152,7 @@ function guestForm(res, godGuest = false) {
   const button = h('button', { class: 'btn btn--secondary', type: 'submit' }, 'Adicionar');
   const form = h('form', { class: `inline-form${godGuest ? ' is-god' : ''}`, novalidate: true },
     h('label', { class: 'visually-hidden', for: 'f-guest' }, 'Convidado (@username)'), input, button);
+  attachPlayerSearch(input);
   form.addEventListener('submit', (event) => {
     event.preventDefault();
     const username = input.value.trim();

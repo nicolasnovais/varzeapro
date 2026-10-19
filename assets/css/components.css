@@ -489,3 +489,21 @@
 .about-founder__photo { width: 88px; height: 88px; border-radius: 50%; object-fit: cover; flex: none; border: 2px solid var(--gold); }
 .about-founder__name { margin: 0; font-weight: 700; }
 @media (max-width: 420px) { .about-founder__row { flex-direction: column; align-items: flex-start; } }
+
+/* Busca de jogador */
+.player-search { position: relative; display: block; flex: 1 1 160px; min-width: 0; }
+.player-search input { width: 100%; }
+.input-prefix .player-search { padding: 0; background: none; border: 0; border-radius: 0; display: block; }
+.player-search__list {
+  position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 20;
+  margin: 0; padding: 4px; list-style: none;
+  background: var(--surface-solid); border: 1px solid rgba(0, 229, 255, .3);
+  max-height: 320px; overflow-y: auto;
+}
+.player-search__item { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 8px; cursor: pointer; }
+.player-search__item[aria-selected="true"], .player-search__item:hover { background: rgba(0, 229, 255, .12); }
+.player-search__item img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; flex: none; }
+.player-search__item small { display: block; color: var(--text-2); }
+.player-search__empty { cursor: default; color: var(--text-2); }
+.player-search__empty:hover { background: none; }
+.panel:has(.player-search):focus-within { position: relative; z-index: 5; }

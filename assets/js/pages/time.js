@@ -20,6 +20,7 @@ import { clearFieldErrors, showFieldErrors, withBusy } from '../components/form-
 import { MODALITIES, ROLE_LABELS } from '../lib/team.js';
 import { teamSlugFromLocation, teamShareUrl, inviteUrl } from '../lib/url.js';
 import { formatDeadline, isOpen } from '../lib/format.js';
+import { attachPlayerSearch } from '../components/player-search.js';
 import { validateTeam, validateUsername, normalizeUsername, isEmpty } from '../lib/validate.js';
 
 boot();
@@ -164,6 +165,7 @@ function includePanel() {
         'Entra na hora. O jogador tem 48 horas para recusar; se ele tinha time, a vaga dele lá fica guardada nesse prazo.'),
       h('small', { class: 'field-error', 'data-error-for': 'username' })),
     h('button', { class: 'btn btn--primary', type: 'submit' }, 'Incluir'));
+  attachPlayerSearch(form.elements.namedItem('username'), { prefix: '' });
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     clearFieldErrors(form);

@@ -6,6 +6,7 @@ import {
   getMyRoles, getRegions, getVenueById, getVenuePrivate, updateVenue, setVenuePix, submitVenue, venuesNear,
   addVenueOperator, removeVenueOperator,
 } from '../core/api.js';
+import { attachPlayerSearch } from '../components/player-search.js';
 import { mountAppShell } from '../components/app-shell.js';
 import { createPinPicker, createVenuesMap } from '../components/venue-map.js';
 import { createVenuePhotos } from '../components/venue-photos.js';
@@ -264,6 +265,7 @@ function operatorsSection() {
   const form = h('form', { class: 'inline-form', novalidate: true },
     h('input', { name: 'username', placeholder: '@usuario', autocomplete: 'off', 'aria-label': 'Usuário do operador' }),
     h('button', { class: 'btn btn--secondary btn--sm', type: 'submit', disabled: operators.length >= 3 }, 'Adicionar'));
+  attachPlayerSearch(form.elements.namedItem('username'));
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     const username = form.elements.namedItem('username').value.trim().replace(/^@/, '').toLowerCase();

@@ -548,3 +548,7 @@ export async function listContactMessages(limit = 20) {
     .select('id,subject,body,created_at,profile:profiles(username,nickname)')
     .order('created_at', { ascending: false }).limit(limit));
 }
+
+export async function searchPlayers(query, limit = 6) {
+  return unwrap(await supabase.rpc('search_players', { p_query: query, p_limit: limit })) ?? [];
+}
