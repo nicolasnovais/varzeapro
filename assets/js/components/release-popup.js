@@ -24,14 +24,18 @@ export async function maybeShowRelease(profile) {
       h('ul', { class: 'release-dialog__list' }, (release.items ?? []).map((item) => h('li', {}, item))),
       error,
       ok));
+  let acked = false;
   // Esc não fecha: a pessoa precisa marcar "Ciente". O clique no fundo também não fecha (showModal não fecha sozinho).
   dialog.addEventListener('cancel', (event) => event.preventDefault());
+  // O close watcher do Chrome pode fechar com Esc/voltar do Android mesmo com cancel bloqueado: reabre.
+  dialog.addEventListener('close', () => { if (!acked && dialog.isConnected) dialog.showModal(); });
   ok.addEventListener('click', async () => {
     ok.disabled = true;
     error.textContent = '';
     try {
       await ackRelease(release.version);
       profile.last_seen_release = release.version;
+      acked = true;
       dialog.close();
       dialog.remove();
       window.dispatchEvent(new CustomEvent('vp:notifications-changed'));
