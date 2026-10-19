@@ -31,6 +31,11 @@ export function openBookingSheet({ venue, court, slot, minutes, priceCents, team
     error,
     submit);
 
+  if (teams && !teams.length) {
+    submit.disabled = true;
+    error.textContent = 'Nenhum time disponível.';
+  }
+
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     submit.disabled = true;

@@ -20,9 +20,26 @@ await requireOnboarding(profile);
 const [roles, membership] = await Promise.all([getMyRoles(), getMyMembership()]);
 shell.setUser({ profile, roles, membership });
 const god = isGod(roles, profile);
-const godTeams = god ? (await listTeams({ limit: 100 })).map((t) => ({ id: t.id, name: t.name })) : null;
-const canBook = god || (Boolean(membership?.team) && ['captain', 'vice'].includes(membership.role));
-const bookingHint = god
+// list_teams pagina em 60: junta todas as páginas. Se falhar, o master reserva como um usuário comum.
+let godTeams = null;
+if (god) {
+  try {
+    const all = [];
+    for (let offset = 0; ; offset += 60) {
+      const page = await listTeams({ limit: 60, offset });
+      all.push(...page);
+      if (page.length < 60) break;
+    }
+    godTeams = all.map((t) => ({ id: t.id, name: t.name }));
+  } catch (err) {
+    console.error('[VarzeaPro:god-teams]', err);
+    godTeams = null;
+  }
+}
+const godBook = godTeams !== null;
+const isStaffBook = Boolean(membership?.team) && ['captain', 'vice'].includes(membership.role);
+const canBook = godBook || isStaffBook;
+const bookingHint = godBook
   ? 'Modo Deus: toque num horário e escolha o time.'
   : !membership?.team
     ? 'Entre num time para pedir reserva.'
@@ -78,14 +95,14 @@ function agenda(court) {
       const busy = await getCourtBusy(court.id, from, to);
       if (mine !== seq) return;
       const free = freeStarts({ date: day, minutes, hours: court.hours, extras: court.extras, peaks: court.peaks, busy,
-        minLeadMinutes: god ? GOD_LEAD_MINUTES : undefined });
+        minLeadMinutes: godBook ? GOD_LEAD_MINUTES : undefined });
       slots.replaceChildren(...(free.length ? free.map((s) => {
         const price = priceFor(court.prices, minutes, s.isPeak);
         const content = [h('strong', {}, s.start), h('small', {}, formatCents(price)), s.isPeak ? h('small', {}, 'pico') : null];
         if (!canBook) return h('li', { class: `slot${s.isPeak ? ' slot--peak' : ''}` }, content);
         return h('li', { class: `slot slot--pick${s.isPeak ? ' slot--peak' : ''}` },
           h('button', {
-            class: 'slot__button', type: 'button',
+            class: `slot__button${godBook && !isStaffBook ? ' is-god' : ''}`, type: 'button',
             'aria-label': `Pedir ${s.start}, ${formatCents(price)} por jogador${s.isPeak ? ', pico' : ''}`,
             onclick: (event) => openBookingSheet({
               venue, court, slot: s, minutes, priceCents: price, team: membership?.team ?? null, teams: godTeams, opener: event.currentTarget, onFail: refresh,

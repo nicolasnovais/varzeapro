@@ -2,6 +2,7 @@ import { h } from './dom.js';
 import { icon } from './icons.js';
 import { openSheet } from './sheet.js';
 import { notifyError } from './toast.js';
+import { isGod } from '../lib/god.js';
 import { NAV_ITEMS, navSection } from '../lib/nav.js';
 import { visibleActions } from '../lib/quick-actions.js';
 import { currentInstallMode, startInstall } from './pwa.js';
@@ -68,9 +69,10 @@ export function mountAppShell() {
   const menuItem = (href, label, iconName) => h('a', { class: 'shell-menu__item', role: 'menuitem', href }, icon(iconName), label);
   function buildMenu() {
     const isMaster = state.roles.some((r) => r.role === 'master');
+    const god = isGod(state.roles, state.profile);
     const canModerate = state.roles.some((r) => r.role === 'master' || r.role === 'moderator');
     return [
-      isMaster && !state.profile?.banned
+      god
         ? h('p', { class: 'god-badge', role: 'presentation' }, 'MODO DEUS') : null,
       state.profile?.username
         ? menuItem(`/app/jogador.html?u=${encodeURIComponent(state.profile.username)}`, 'Minha carta', 'card') : null,

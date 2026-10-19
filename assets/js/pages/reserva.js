@@ -48,7 +48,7 @@ async function load() {
   const me = roster.find((p) => p.profile_id === profile.id);
   const isStaff = me?.origin === 'team' && ['captain', 'vice'].includes(me.role);
   const isOwner = res.court?.venue?.owner_id === profile.id;
-  const asOwner = isOwner || (god && !isStaff);
+  const asOwner = isOwner || god;
   const stats = asOwner && canAnswer(res) ? await getTeamReservationStats(res.team_id) : null;
   return { res, roster, isStaff, isOwner, asOwner, stats };
 }
