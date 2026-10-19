@@ -10,6 +10,7 @@ import { createPinPicker, createVenuesMap } from '../components/venue-map.js';
 import { createVenuePhotos } from '../components/venue-photos.js';
 import { confirmDialog } from '../components/modal.js';
 import { createVenueCourts } from '../components/venue-courts.js';
+import { createVenueReservations } from '../components/venue-reservations.js';
 import { showToast, notifyError } from '../components/toast.js';
 import { translateError } from '../core/errors.js';
 import { clearFieldErrors, showFieldErrors, withBusy } from '../components/form-utils.js';
@@ -294,13 +295,15 @@ function operatorsSection() {
 
 function render() {
   renderToken += 1;
-  root.replaceChildren(
+  root.replaceChildren(...[
     statusPanel(),
+    ['approved', 'suspended'].includes(venue.status) ? createVenueReservations({ venue }) : null,
     addressSection(),
     photosSection(),
     pixSection(),
     createVenueCourts({ venue, onChange: reload }),
-    operatorsSection());
+    operatorsSection(),
+  ].filter(Boolean));
 }
 
 async function reload() {

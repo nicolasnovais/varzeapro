@@ -445,3 +445,17 @@
 }
 .roster-row__avatar { flex: none; width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: var(--bg-2); }
 .roster-row__name { flex: 1; min-width: 0; display: grid; overflow-wrap: anywhere; }
+
+/* Reservas do local e do jogador */
+.venue-res-list, .my-res-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-1); }
+.venue-res {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-2);
+  border-bottom: 1px dashed rgba(0, 229, 255, .15);
+}
+.venue-res.is-pending { border-left: 3px solid var(--magenta); padding-left: var(--s-2); }
+.venue-res__link, .my-res {
+  display: grid; gap: 2px; flex: 1 1 200px; min-width: 0; min-height: 44px; padding: var(--s-2) 0;
+  color: var(--text); text-decoration: none;
+}
+.venue-res__link:hover strong, .my-res:hover strong { color: var(--cyan); }
+.my-res { border-bottom: 1px dashed rgba(0, 229, 255, .15); }
