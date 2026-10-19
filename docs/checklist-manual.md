@@ -107,6 +107,23 @@ Rode no celular (ou DevTools a 375 px) e no desktop. Marque cada item.
 - [ ] /app/reserva.html e o "Minhas reservas" do Painel a 375 px, sem rolagem horizontal.
 - [ ] Tudo a 375 px sem rolagem horizontal; console sem erro de CSP.
 
+## Lançamento 1
+- [ ] SMTP: "Esqueci minha senha" com uma conta iCloud de teste; o e-mail chega em português, com a cara do VP, e o link abre a tela de nova senha.
+- [ ] Cadastro novo recebe o e-mail "Confirme seu e-mail" em português.
+- [ ] Ao entrar no app, o pop-up "Bem-vindo ao VP" abre com a data e a lista de novidades; Esc e clique fora não fecham.
+- [ ] "Ciente" fecha o pop-up; só depois disso o sino mostra "Novidades da versão 2026.10.19: Bem-vindo ao VP"; tocar no aviso abre a página Novidades.
+- [ ] Recarregar a página e entrar em outro aparelho com a mesma conta: o pop-up não volta.
+- [ ] Menu do avatar: "Novidades", "Sobre o VP" e "Fale com o criador".
+- [ ] `/sobre.html` sem login: textos completos, sua foto no bloco do criador, "Entrar" e "Criar minha carta" no topo; "Falar com o criador" leva ao login e volta para o contato.
+- [ ] `/sobre.html` logado: "Voltar ao app" no topo.
+- [ ] Rodapé da landing tem "Sobre o VP".
+- [ ] Contato: mandar uma mensagem; toast "Mensagem enviada!"; o master recebe o aviso no sino e o e-mail "Contato no VP: ..." em até 15 minutos; "Responder" no Gmail vai para o e-mail de quem mandou.
+- [ ] A 4ª mensagem no mesmo dia mostra "Você já mandou 3 mensagens hoje. Tente amanhã."
+- [ ] Painel master → "Mensagens de contato" lista as mensagens com @username e data; o texto abre ao tocar.
+- [ ] Busca de jogador: em Operadores (gestão do local), Convidados (página da reserva) e Incluir jogador (time), digitar 2 letras mostra sugestões com foto, apelido e @; setas e Enter escolhem; tocar escolhe; a correção do teclado não cobre o campo.
+- [ ] Pino pelo endereço: no cadastro do local, ao preencher rua, número, bairro e cidade (ou o CEP), o pino vai sozinho para o endereço com a mensagem de status; endereço sem número exato cai na rua ou no bairro com o aviso "Confira o pino"; o pino continua arrastável.
+- [ ] Tudo a 375 px sem rolagem horizontal; console sem erro de CSP.
+
 ## Modo Deus
 Use a conta master e uma conta comum (sem papel). Toda ação marcada com contorno dourado só aparece por causa do Modo Deus.
 - [ ] Menu do avatar do master mostra o selo "MODO DEUS"; o da conta comum não mostra.
@@ -143,4 +160,4 @@ Use a conta master e uma conta comum (sem papel). Toda ação marcada com contor
 - [ ] /jogador/{username} abre o perfil na URL da Vercel.
 - [ ] Console do navegador sem erros de CSP.
 - [ ] /time/{slug} e /convite/{codigo} abrem na URL da Vercel.
-- [ ] `npm test` passa; `supabase/tests/001` a `008`, mais `007b`, `008b` e `010`, retornam OK (rode `0008b` antes de `008b`); a migração `0010` está aplicada.
+- [ ] `npm test` passa; `supabase/tests/001` a `008`, mais `007b`, `008b`, `010` e `011`, retornam OK (rode `0008b` antes de `008b`); as migrações `0010` e `0011` estão aplicadas.

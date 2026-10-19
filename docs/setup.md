@@ -75,6 +75,14 @@ testes. Antes de divulgar o app, configure um SMTP gratuito:
    porta `587`, usuário e senha do Brevo, remetente `varzeapro.master@gmail.com`,
    nome `VarzeaPro`.
 
+### SMTP (Gmail)
+Alternativa ao Brevo da seção 3.5, usando o Gmail master:
+1. Na conta Google do Gmail master, ligue a **verificação em duas etapas**.
+2. Em Segurança → **Senhas de app**, crie uma senha chamada `VarzeaPro Supabase` e copie as 16 letras.
+3. No Supabase → **Authentication → Emails → SMTP Settings**: ative o SMTP próprio, host `smtp.gmail.com`, porta `465`, usuário e remetente com o Gmail master, senha = a senha de app, nome `VarzeaPro`.
+4. Em **Rate Limits**, suba o limite de e-mails por hora para o que o Gmail aguenta (cerca de 100 por dia).
+5. Em **Email Templates**, cole o HTML de `docs/email-templates/confirmacao.html` em "Confirm signup" (assunto `Confirme seu e-mail no VarzeaPro`) e o de `docs/email-templates/recuperacao.html` em "Reset password" (assunto `Sua nova senha no VarzeaPro`).
+
 ### 3.6 Banco de dados
 No **SQL Editor**, rode em ordem, cada arquivo numa consulta nova:
 1. `supabase/migrations/0001_foundation_schema.sql`
@@ -155,3 +163,5 @@ minutos (job `vp-team-deadlines`). Para conferir, rode no SQL Editor:
 **Atualização (Fase 3A):** o arquivo passou a mandar também os e-mails da moderação de locais (`venue_approved` e `venue_rejected`). Depois de cada mudança em `apps-script/avisos-email.gs`, abra o projeto `VarzeaPro Resumo` no Apps Script, substitua todo o conteúdo do arquivo `avisos-email.gs` pelo do repositório e salve. O gatilho de 15 minutos continua o mesmo.
 
 **Atualização (Fase 3B):** o arquivo passou a mandar também os e-mails de reserva (`reservation_requested`, `reservation_accepted`, `reservation_rejected` e `reservation_cancelled`). Substitua o conteúdo de `avisos-email.gs` no Apps Script pelo do repositório e salve. A migração `0008` agenda o job `vp-close-reservations` no `pg_cron`, que expira pedidos sem resposta e encerra reservas passadas a cada 15 minutos; ele aparece em `select jobname, schedule, active from cron.job;`.
+
+**Atualização (Lançamento 1):** o arquivo passou a mandar também as mensagens de contato (`contact_message`), com Reply-To para o e-mail de quem escreveu. Substitua o conteúdo de `avisos-email.gs` no Apps Script pelo do repositório e salve.

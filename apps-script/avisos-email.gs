@@ -104,6 +104,13 @@ function mensagem_(aviso) {
           : 'O ' + time + ' cancelou a reserva do ' + p.court_name + ' em ' + horario_(p) + '. O horário voltou a ficar livre.',
         link: APP_URL + '/app/reserva.html?id=' + p.reservation_id,
       };
+    case 'contact_message':
+      return {
+        assunto: 'Contato no VP: ' + p.subject,
+        texto: '@' + p.username + ' (' + p.nickname + ') mandou uma mensagem:\n\n' + p.body,
+        link: APP_URL + '/app/master.html#contato',
+        replyTo: p.reply_to,
+      };
     default:
       return null;
   }
@@ -125,6 +132,7 @@ function enviarAvisos() {
         to: aviso.email,
         subject: '[VarzeaPro] ' + msg.assunto,
         name: 'VarzeaPro',
+        replyTo: msg.replyTo || undefined,
         body: [
           'Fala, ' + (aviso.nickname || 'craque') + '!',
           '',

@@ -13,6 +13,8 @@ Produção: https://varzeapro.vercel.app (PWA: dá para instalar no celular).
 - **Avisos:** sino no app e e-mail (Google Apps Script) para os avisos importantes.
 - **Visual Neon Cage HUD:** painel com missões, navegação com trilho lateral no desktop e ações rápidas no hexágono.
 - **Modo Deus:** a conta master tem acesso total (reservas, locais, times e jogadores), com carta exclusiva "Dono da Rua". Toda ação que só passou pelo Modo Deus fica registrada na auditoria. Os demais usuários seguem as regras normais.
+- **Sobre o VP e contato:** página pública com a proposta e o criador, contato direto por e-mail e novidades a cada versão.
+- **Busca e mapa:** busca de jogador enquanto digita (operadores, convidados e inclusão em time) e pino do mapa que vai sozinho para o endereço do local.
 
 ## Documentação
 
@@ -29,7 +31,7 @@ Testes do banco: rode as migrações de `supabase/migrations/` e depois os arqui
 
 ## Atualizações
 
-- **2026-10-19:** Modo Deus para a conta master (migração `0010`) e carta "Dono da Rua". Reservas de quadra (Fase 3B, migrações `0008` e `0008b`).
+- **2026-10-19:** Lançamento 1: Sobre o VP, contato com o criador e novidades (migração `0011`). Modo Deus para a conta master (migração `0010`) e carta "Dono da Rua". Reservas de quadra (Fase 3B, migrações `0008` e `0008b`).
 - **2026-10-18:** Fundação Neon (visual novo, PWA) e locais e quadras (Fase 3A).
 - **2026-10-12:** Times (Fase 2) e polimento (avatar, número da camisa, escudo).
 - **2026-10-10:** Fundação (Fase 1): contas, perfil e carta.
