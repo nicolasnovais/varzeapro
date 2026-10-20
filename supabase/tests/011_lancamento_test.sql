@@ -90,10 +90,13 @@ select public.send_contact_message('Oi 2', 'Mensagem 2');
 select public.send_contact_message('Oi 3', 'Mensagem 3');
 select vp_test.expect_error($q$select public.send_contact_message('Oi 4', 'Mensagem 4')$q$, 'VP_CONTACT_LIMIT', 'L11 quarta mensagem do dia');
 select vp_test.check(vp_test.notifs(4, 'contact_message') = 3, 'L12 master recebe um aviso por mensagem');
+-- notifications tem RLS: o jogador não vê os avisos do master, então L13 lê como admin.
+select vp_test.as_admin();
 select vp_test.check((select bool_and(email_status = 'pending' and payload ->> 'reply_to' = 'e1@teste.varzeapro'
                                       and payload ->> 'username' = 'vpt_e01')
                         from public.notifications where profile_id = vp_test.uid(4) and type = 'contact_message'),
   'L13 aviso do master vai por e-mail com reply_to');
+select vp_test.as_user(vp_test.uid(1));
 
 -- Leitura
 select vp_test.check((select count(*) from public.contact_messages) = 0, 'L14 jogador não lê mensagens de contato');
