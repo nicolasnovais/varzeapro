@@ -100,6 +100,7 @@ async function submit(event) {
 }
 
 function addressSection() {
+  const token = renderToken;
   const locked = LOCKED.includes(venue.status);
   let point = venue.lat != null ? { lat: venue.lat, lng: venue.lng } : null;
   const pinStatus = h('small', { class: 'field-hint', 'aria-live': 'polite' },
@@ -162,8 +163,11 @@ function addressSection() {
 
   let geocodeTimer = null;
   let geocodeSeq = 0;
+  // Qualquer edição, pino manual ou nova renderização invalida a busca em andamento.
+  const stale = (seq) => seq !== geocodeSeq || token !== renderToken || !form.isConnected;
   function scheduleGeocode() {
     if (locked) return;
+    geocodeSeq += 1;
     clearTimeout(geocodeTimer);
     geocodeTimer = setTimeout(runGeocode, GEOCODE_DEBOUNCE_MS);
   }
@@ -174,19 +178,25 @@ function addressSection() {
       street: value('street'), number: value('number'), neighborhood: value('neighborhood'), city: value('city'),
       state: value('state'), cep: normalizeCep(value('cep')) ? value('cep') : '',
     };
-    if (!(address.street && address.city) && !address.cep) return;
-    const seq = ++geocodeSeq;
+    const seq = geocodeSeq;
+    if (stale(seq) || (!(address.street && address.city) && !address.cep)) return;
     pinStatus.textContent = 'Procurando o endereço no mapa...';
     const found = await geocodeAddress(address);
-    if (seq !== geocodeSeq) return;
+    if (stale(seq)) return;
     if (!found) {
       pinStatus.textContent = 'Não achamos esse endereço no mapa. Marque o pino à mão.';
       return;
     }
-    pinHandle?.moveTo({ lat: found.lat, lng: found.lng });
-    pinStatus.textContent = found.precise
-      ? 'Pino colocado no endereço. Arraste se precisar ajustar.'
-      : 'Não achamos o número exato. Confira o pino e arraste se precisar.';
+    if (!pinHandle) {
+      pinStatus.textContent = 'Endereço encontrado, mas o mapa ainda não carregou. Marque o pino quando ele aparecer.';
+      return;
+    }
+    const hadPin = point != null;
+    pinHandle.moveTo({ lat: found.lat, lng: found.lng });
+    if (!found.precise) pinStatus.textContent = 'Não achamos o número exato. Confira o pino e arraste se precisar.';
+    else pinStatus.textContent = hadPin
+      ? 'Pino movido para o endereço. Confira e arraste se precisar.'
+      : 'Pino colocado no endereço. Arraste se precisar ajustar.';
   }
 
   if (!locked) {
@@ -207,7 +217,6 @@ function addressSection() {
       { enableHighAccuracy: true, timeout: 10000 });
   }
 
-  const token = renderToken;
   queueMicrotask(async () => {
     try {
       pinHandle?.destroy();
@@ -218,6 +227,8 @@ function addressSection() {
           value: point,
           onChange: (p) => {
             point = p;
+            geocodeSeq += 1;
+            clearTimeout(geocodeTimer);
             pinStatus.textContent = 'Pino marcado. Salve os dados para gravar.';
           },
         });

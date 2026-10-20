@@ -58,3 +58,8 @@ test('geocodeAddress: acerto no endereço com número é preciso e para ali', as
   assert.deepEqual(await geocodeAddress(addr, fetchFn), { lat: -23.4, lng: -46.5, precise: true });
   assert.equal(n, 1);
 });
+
+test('geocodeAddress: rua sem número não é precisa', async () => {
+  const fetchFn = async () => ({ ok: true, json: async () => [{ lat: '-23.4', lon: '-46.5' }] });
+  assert.deepEqual(await geocodeAddress({ ...addr, number: '' }, fetchFn), { lat: -23.4, lng: -46.5, precise: false });
+});

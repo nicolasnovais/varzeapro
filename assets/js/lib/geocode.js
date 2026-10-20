@@ -42,7 +42,8 @@ async function throttle() {
 
 export async function geocodeAddress(address, fetchFn = fetch) {
   const urls = buildGeocodeUrls(address);
-  const precise = Boolean(clean(address?.street) && clean(address?.city));
+  // Só é exato quando a rua veio com número e a primeira busca acertou.
+  const precise = Boolean(clean(address?.street) && clean(address?.number) && clean(address?.city));
   for (const [i, u] of urls.entries()) {
     try {
       if (fetchFn === fetch) await throttle();

@@ -134,7 +134,8 @@ export function mountNotificationBell(host, profile) {
     refreshCount().catch((err) => console.error('[VarzeaPro:bell]', err));
   });
   subscribeNotifications(profile.id, (n) => {
-    setCount(unread + 1);
+    // Recontar no servidor: o aviso pode já ter chegado lido (ex.: Novidades após "Ciente")
+    refreshCount().catch((err) => console.error('[VarzeaPro:bell]', err));
     showToast(describeNotification(n).text, 'info', 6000);
     if (!panel.hidden) load().catch((err) => notifyError(err, 'bell'));
   });

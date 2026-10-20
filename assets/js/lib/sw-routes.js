@@ -1,6 +1,6 @@
 // Regras do service worker, num módulo puro para os testes usarem a mesma lógica do sw.js.
 // Suba SHELL_VERSION sempre que PRECACHE ou a lógica do sw.js mudar.
-export const SHELL_VERSION = '2026-10-18.2';
+export const SHELL_VERSION = '2026-10-20.1';
 export const SHELL_CACHE = `vp-shell-${SHELL_VERSION}`;
 export const RUNTIME_CACHE = `vp-runtime-${SHELL_VERSION}`;
 export const OFFLINE_URL = '/offline.html';

@@ -113,7 +113,8 @@ set role anon;
 select vp_test.check((select count(*) from public.founder_card()) = 1, 'L16 visitante vê o card do fundador');
 reset role;
 
--- Limpeza (avisos de teste enviados aos masters reais também saem antes de o Apps Script ler)
+-- Limpeza. O SQL Editor roda o script numa transação só, então os avisos de teste
+-- enviados aos masters reais nunca ficam visíveis para o Apps Script; apagar aqui só deixa o banco limpo.
 select vp_test.as_admin();
 delete from public.notifications where type = 'contact_message' and payload ->> 'username' like 'vpt\_e%';
 delete from public.app_releases where version = '2099.01.01';

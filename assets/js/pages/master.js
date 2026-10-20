@@ -139,8 +139,10 @@ async function loadContacts() {
         h('details', {},
           h('summary', {},
             h('strong', {}, m.subject), ' · ',
-            m.profile ? h('a', { href: `/app/jogador.html?u=${encodeURIComponent(m.profile.username)}` }, `@${m.profile.username}`) : 'conta removida',
+            m.profile ? `@${m.profile.username}` : 'conta removida',
             ' · ', new Date(m.created_at).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })),
+          m.profile ? h('p', { class: 'contact-item__from' },
+            'De: ', h('a', { href: `/app/jogador.html?u=${encodeURIComponent(m.profile.username)}` }, `@${m.profile.username}`)) : null,
           h('p', { class: 'contact-item__body' }, m.body))))
       : [h('li', { class: 'muted' }, 'Nenhuma mensagem ainda.')]));
   } catch (err) {

@@ -18,6 +18,11 @@
   padding: env(safe-area-inset-top) var(--s-4) 0;
 }
 .shell-top--public { position: sticky; top: 0; padding: var(--s-2) var(--s-4); }
+/* Celular estreito: só o hexágono, para os botões caberem numa linha */
+@media (max-width: 420px) {
+  .shell-top--public .shell-brand__name { display: none; }
+  .shell-top--public .btn { white-space: nowrap; }
+}
 @supports (backdrop-filter: blur(1px)) {
   .shell-top { background: rgba(5, 6, 12, .7); backdrop-filter: blur(12px); }
 }

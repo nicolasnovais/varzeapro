@@ -133,6 +133,8 @@
 .contact-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-3); }
 .contact-item__body { white-space: pre-wrap; margin: 8px 0 0; }
 .contact-item summary { min-height: 44px; cursor: pointer; }
+.contact-item summary, .contact-item__body { overflow-wrap: anywhere; }
+.contact-item__from { margin: 8px 0 0; }
 .audit-list time { color: var(--text); font-weight: 600; margin-right: var(--s-2); }
 
 /* Lista de detalhes (perfil público) */

@@ -66,22 +66,22 @@ Em "Reset password":
   https://varzeapro-*-turbo-charge.vercel.app/**
   ```
 
-### 3.5 Envio de e-mails em produção
+### 3.5 Envio de e-mails em produção (Gmail)
 O servidor de e-mail embutido do Supabase envia poucos e-mails por hora e serve só para
-testes. Antes de divulgar o app, configure um SMTP gratuito:
-1. Crie conta no Brevo (https://www.brevo.com, 300 e-mails/dia grátis) com o Gmail master.
-2. Em Brevo → SMTP & API, gere uma chave SMTP.
-3. No Supabase → **Authentication → Emails → SMTP Settings**: host `smtp-relay.brevo.com`,
-   porta `587`, usuário e senha do Brevo, remetente `varzeapro.master@gmail.com`,
-   nome `VarzeaPro`.
-
-### SMTP (Gmail)
-Alternativa ao Brevo da seção 3.5, usando o Gmail master:
+testes. Antes de divulgar o app, ligue o SMTP do Gmail master:
 1. Na conta Google do Gmail master, ligue a **verificação em duas etapas**.
 2. Em Segurança → **Senhas de app**, crie uma senha chamada `VarzeaPro Supabase` e copie as 16 letras.
-3. No Supabase → **Authentication → Emails → SMTP Settings**: ative o SMTP próprio, host `smtp.gmail.com`, porta `465`, usuário e remetente com o Gmail master, senha = a senha de app, nome `VarzeaPro`.
-4. Em **Rate Limits**, suba o limite de e-mails por hora para o que o Gmail aguenta (cerca de 100 por dia).
-5. Em **Email Templates**, cole o HTML de `docs/email-templates/confirmacao.html` em "Confirm signup" (assunto `Confirme seu e-mail no VarzeaPro`) e o de `docs/email-templates/recuperacao.html` em "Reset password" (assunto `Sua nova senha no VarzeaPro`).
+3. No Supabase → **Authentication → Emails → SMTP Settings**: ative o SMTP próprio, host `smtp.gmail.com`,
+   porta `465`, usuário e remetente com o Gmail master, senha = a senha de app, nome `VarzeaPro`.
+4. Em **Authentication → Rate Limits**, ponha **30 e-mails por hora**. O Gmail aguenta cerca de
+   500 e-mails por dia por SMTP; 30/h deixa folga e segura abuso.
+5. Em **Email Templates**, cole o HTML de `docs/email-templates/confirmacao.html` em "Confirm signup"
+   (assunto `Confirme seu e-mail no VarzeaPro`) e o de `docs/email-templates/recuperacao.html` em
+   "Reset password" (assunto `Sua nova senha no VarzeaPro`).
+
+Mais tarde, com domínio próprio: troque o Gmail por um serviço transacional (Brevo, 300 e-mails/dia
+grátis, host `smtp-relay.brevo.com`, porta `587`) com remetente do domínio. Os e-mails do Apps Script
+(seções 7 e 8) usam outra cota, a do MailApp, de cerca de 100 por dia.
 
 ### 3.6 Banco de dados
 No **SQL Editor**, rode em ordem, cada arquivo numa consulta nova:

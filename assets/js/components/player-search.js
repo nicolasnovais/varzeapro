@@ -10,7 +10,8 @@ let counter = 0;
 export function attachPlayerSearch(input, { onPick, prefix = '@' } = {}) {
   counter += 1;
   const listId = `player-search-${counter}`;
-  const list = h('ul', { class: 'player-search__list', id: listId, role: 'listbox', 'aria-label': 'Jogadores encontrados', hidden: true });
+  // mousedown na lista (itens e barra de rolagem) não tira o foco do input
+  const list = h('ul', { class: 'player-search__list', id: listId, role: 'listbox', 'aria-label': 'Jogadores encontrados', hidden: true, onmousedown: (event) => event.preventDefault() });
   const wrap = h('span', { class: 'player-search' });
   input.replaceWith(wrap);
   wrap.append(input, list);
@@ -62,8 +63,6 @@ export function attachPlayerSearch(input, { onPick, prefix = '@' } = {}) {
     list.replaceChildren(...(results.length
       ? results.map((p, i) => h('li', {
         class: 'player-search__item', id: `${listId}-${i}`, role: 'option',
-        // mousedown evita o blur do input antes do clique
-        onmousedown: (event) => event.preventDefault(),
         onclick: () => pick(p),
       },
       h('img', { src: p.avatar_url || PLACEHOLDER, alt: '', referrerpolicy: 'no-referrer', loading: 'lazy' }),
